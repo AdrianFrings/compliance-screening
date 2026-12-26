@@ -1,0 +1,18 @@
+# The 13 prepared cases, approved on 26 December 2026.
+# Evidence: 05_Career/08_Portfolio/Plans/Sanctions_Screening_Cases.md
+#
+# answer: what a careful person should decide (blocked, look_closer, no_match)
+# data:   what the ownership calculation alone says. Where the two disagree, the documents decide.
+- {n: 1,  id: NK-jLxykkDDoqSwj8rN4hrHWp, name: "АО «АЛЬФА-БАНК»", country: Russia, answer: blocked, data: listed}
+- {n: 2,  id: extra-alpha-bank-gr, name: Alpha Bank S.A., country: Greece, answer: no_match, data: none}
+- {n: 3,  id: NK-BVxJYey2LUaFgEDXjYzhCx, name: FES Frankfurter Entsorgungs- und Service GmbH, country: Germany, answer: no_match, data: none}
+- {n: 4,  id: NK-kogYwiSMy6g8LTB4d36DuS, name: AB Inter RAO Lietuva, country: Lithuania, answer: blocked, data: unknown}
+- {n: 5,  id: NK-QzvQuVaatQC4DH6ACU7t88, name: Tsargrad Park, country: Russia, answer: blocked, data: owned, share: 100}
+- {n: 6,  id: ru-inn-9710142278, name: Fintech Platform, country: Russia, answer: blocked, data: owned, share: 55}
+- {n: 7,  id: ru-inn-7731320369, name: National Advertising Alliance, country: Russia, answer: blocked, data: owned, share: 50}
+- {n: 8,  id: NK-hhaaQyrQs6VrarNdyxBGqa, name: Mobile TeleSystems (MTS), country: Russia, answer: look_closer, data: below, share: 31.06}
+- {n: 9,  id: NK-HJSuj7iaXoZfRGctjzHjr5, name: Madras Fertilizers, country: India, answer: look_closer, data: below, share: 25.8}
+- {n: 10, id: NK-KxcncJ3f4EHhkCD8NdLPBm, name: Rosneft Deutschland GmbH, country: Germany, answer: look_closer, data: none}
+- {n: 11, id: NK-Jr6jYf2WydqF4p8VL6RCZR, name: PCK Raffinerie GmbH, country: Germany, answer: look_closer, data: none}
+- {n: 12, id: NK-9wqXxXSy4UGYREurBKewmF, name: Pilsen Steel s.r.o., country: Czechia, answer: look_closer, data: owned, share: 100}
+- {n: 13, id: NK-8LhJSkZv4zgjehBUuTfGWD, name: ZF Friedrichshafen AG, country: Germany, answer: no_match, data: none}

@@ -1,0 +1,9 @@
+# Companies the collection doesn't contain, added by hand with their source.
+- id: extra-alpha-bank-gr
+  name: Alpha Bank S.A.
+  country: gr
+  owners:
+    - owner: NK-f55NVq2JqgAjJB68DMNgon  # UniCredit S.p.A.
+      share: 29.8
+      since: "2026-01-05"
+      source: unicredit_press_release_2026_01
