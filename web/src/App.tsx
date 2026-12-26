@@ -1,15 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { About } from './About'
 import { ask as askServer, getCompany, getWorld, HttpError } from './api'
-import { Architecture } from './Architecture'
 import { Cases } from './Cases'
 import { CompanyView, FinePrint } from './CompanyView'
 import { DocumentPanel } from './DocumentPanel'
 import { Home } from './Home'
+import { HowItWorks } from './HowItWorks'
 import { Brand, Diagram, Menu } from './icons'
 import { Sidebar } from './Sidebar'
 import { StepsPanel } from './steps'
-import { TestResults } from './TestResults'
 import type { Company, Page, Step, Turn, World } from './types'
 import { inert, loadDecisions, saveDecisions, useMedia, type Decisions } from './util'
 
@@ -20,7 +19,7 @@ const viewFromPath = (): View => {
   if (p.startsWith('/company/')) return { page: 'company', id: decodeURIComponent(p.slice(9)) }
   if (/^\/case\/\d+$/.test(p)) return { page: 'case', id: p.slice(6) }
   const page = p.slice(1) as Page
-  return { page: ['ask', 'cases', 'results', 'about'].includes(page) ? page : 'home' }
+  return { page: ['ask', 'cases', 'about'].includes(page) ? page : 'home' }
 }
 const pathOf = (v: View) => (v.page === 'home' ? '/' : `/${v.page}${v.id ? `/${encodeURIComponent(v.id)}` : ''}`)
 /** The conversation a page shows. Questions that name no company are kept under "ask". */
@@ -108,8 +107,8 @@ export function App() {
     if (company && view.page === 'company') setRecent((r) => [{ id: company.id, label: company.label }, ...r.filter((x) => x.id !== company.id)].slice(0, 5))
   }, [company, view.page])
 
-  const title = view.page === 'results' ? 'Test results' : view.page === 'about' ? 'Data and privacy' : view.page === 'cases' ? 'Practice cases' : view.page === 'ask' ? 'Your question' : id ? company?.label ?? prepared?.label ?? '' : ''
-  useEffect(() => { document.title = title ? `${title} | Sanctions screening` : 'Sanctions screening' }, [title])
+  const title = view.page === 'about' ? 'Data and privacy' : view.page === 'cases' ? 'Practice cases' : view.page === 'ask' ? 'Your question' : id ? company?.label ?? prepared?.label ?? '' : ''
+  useEffect(() => { document.title = title ? `${title} | Compliance screening` : 'Compliance screening' }, [title])
 
   /** Without a question: the findings. Without a company: the question names one, or it is about the rules. */
   const run = async (on: string, about: string | undefined, question: string, before: Turn[], first = false) => {
@@ -212,12 +211,11 @@ export function App() {
           <button className="icon only-phone" ref={menuButton} aria-label="Open menu" aria-expanded={menu} aria-controls="side" onClick={() => setMenu(true)}><Menu /></button>
           {title ? <h1 className="title" ref={heading} tabIndex={-1}>{title}</h1> : <div className="bar-brand"><Brand /></div>}
           {mine.length > 0 && !stepsOpen && <button className="steps-button" id="steps-button" onClick={() => { setDoc(null); setSteps(true) }}>Show steps</button>}
-          <button className="steps-button how" disabled={!world} onClick={() => setPicture(true)}><Diagram /><span>How it works</span></button>
+          <button className="steps-button how" onClick={() => setPicture(true)}><Diagram /><span>How it works</span></button>
         </header>
         <div className="body">
           <main className="main" {...inert(covered)}>
-            {view.page === 'results' ? <TestResults />
-              : view.page === 'about' ? <About world={world} />
+            {view.page === 'about' ? <About world={world} />
               : worldFailed || loaded === 'failed' ? (
                 <div className="home"><div><p className="center" role="alert">The page didn’t load completely. <button className="link" onClick={() => { if (id) setCompanies(({ [id]: _, ...rest }) => rest); loadWorld() }}>Try again</button></p></div></div>
               ) : loaded === 'missing' ? (
@@ -231,7 +229,7 @@ export function App() {
                   onNext={() => nextCase && openCase(nextCase.n)} onCompany={open}
                   onOpen={(d, quote, opener) => { docOpener.current = opener; setDoc({ id: d, quote }) }} />
               ) : <Home world={world} onOpen={open} onAsk={askFirst} onCases={() => go({ page: 'cases' })} />}
-            {(view.page === 'results' || view.page === 'about') && <div className="foot"><FinePrint /></div>}
+            {view.page === 'about' && <div className="foot"><FinePrint /></div>}
           </main>
           {world && stepsOpen && (
             <>
@@ -247,7 +245,7 @@ export function App() {
           )}
         </div>
       </div>
-      {picture && world && <Architecture world={world} onClose={() => setPicture(false)} onResults={() => { setPicture(false); go({ page: 'results' }) }} />}
+      {picture && <HowItWorks onClose={() => setPicture(false)} />}
     </div>
   )
 }

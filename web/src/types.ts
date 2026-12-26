@@ -1,5 +1,5 @@
 export type Verdict = 'blocked' | 'look_closer' | 'no_match'
-export type Page = 'home' | 'ask' | 'company' | 'case' | 'cases' | 'results' | 'about'
+export type Page = 'home' | 'ask' | 'company' | 'case' | 'cases' | 'about'
 
 export interface Case { n: number; id: string; name: string; label: string; country: string }
 export interface World {

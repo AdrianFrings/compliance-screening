@@ -1,4 +1,4 @@
-# Sanctions screening
+# Compliance screening
 
 Ask about a company: what it does, who owns it, and whether EU sanctions reach it. The tool works with real data, applies the EU's 50% rule and shows its sources and every step.
 
@@ -26,7 +26,7 @@ There are also 13 practice cases: the visitor decides first whether a company's 
 | Judge the 13 cases | 9 of 13 | **13 of 13** |
 | Answer questions | 32 of 41 | **40 of 41** |
 
-The simple version is the obvious first attempt at each part. The mistakes of the final version are listed in the app under "Test results". The 13 cases were used while building, the questions for the rule search were written after it was finished.
+The simple version is the obvious first attempt at each part. The mistakes of the final version are listed in the app under "How it works". The 13 cases were used while building, the questions for the rule search were written after it was finished.
 
 What the tests changed: the first keyword search made the rule search worse than searching by meaning alone. BM25 and AI-written everyday questions for each legal passage fixed that. The first run with business questions scored 37 of 41. It showed that the name check rejected correct German answers, because German capitalises every noun. That bug, one prompt line and two unfair scoring patterns were fixed before the final run.
 

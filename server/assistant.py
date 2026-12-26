@@ -10,7 +10,7 @@ from server.config import SNAPSHOT
 ROUNDS = 5
 DAY = f"{SNAPSHOT.day} {SNAPSHOT:%B %Y}"
 
-COMMON = f"""You work inside a sanctions screening tool. The question behind every case: are this company's funds frozen under EU rules?
+COMMON = f"""You work inside a compliance screening tool. The question behind every case: are this company's funds frozen under EU rules?
 Today is {DAY}. Plain code has already looked up the owners and applied the 50% rule. You explain what that means and compare it with documents.
 
 Sources
@@ -153,7 +153,7 @@ async def gather(s, sources, steps, query=None):
     steps_out = [steps.start("shares", "Adding up the shares"), steps.done(**screen.shares_step(s))]
     twins = [c for c in await search.companies(s.name, 8) if c["frozen"] and c["id"] not in s.entities and c["match"] > 0.8 and not s.entities[s.id]["frozen"]]
     if twins:
-        lines = "\n".join(f"{c['label']} ({c['countries'] or 'country unknown'}) has a similar name and is listed. It is a separate entry, not {s.name}." for c in twins)
+        lines = "\n".join(f"{c['label']} ({names.countries(c['countries'])}) has a similar name and is listed. It is a separate entry, not {s.name}." for c in twins)
         parts.append(sources.add(f"m:{s.id}", "Listed names that look similar", "", lines, "data", None, f"OpenSanctions collection of {DAY}"))
     notes = await search.rows(f"SELECT {search.FIELDS} FROM passage p JOIN document d ON d.id = p.document WHERE d.kind = 'note' AND %s = ANY(d.about) ORDER BY p.id", (s.id,))
     ids = s.deciding[:5]
@@ -249,8 +249,8 @@ async def about(sources, s, found=()):
     """All there is on a company somebody asked for: owners, listing, business and holdings."""
     parts = [sources.screening(s), await profile.tell(sources, [(s.id, s.name)])]
     if found:
-        names = "\n".join(f"{f['label']} ({f['countries'] or 'country unknown'}){', listed' if f['frozen'] else ', not listed'}" for f in found)
-        parts.append(sources.add(f"m:{s.id}", f"Name search for {s.name}", "", names, "data", None, f"OpenSanctions collection of {DAY}"))
+        lines = "\n".join(f"{f['label']} ({names.countries(f['countries'])}){', listed' if f['frozen'] else ', not listed'}" for f in found)
+        parts.append(sources.add(f"m:{s.id}", f"Name search for {s.name}", "", lines, "data", None, f"OpenSanctions collection of {DAY}"))
     documents = await search.rows(f"SELECT {search.FIELDS} FROM passage p JOIN document d ON d.id = p.document WHERE d.kind IN ('note', 'listing') AND %s = ANY(d.about) ORDER BY d.kind DESC, p.id LIMIT 8", (s.id,))
     return "\n\n".join([*parts, sources.passages(documents) if documents else ""]), documents
 

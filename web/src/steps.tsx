@@ -3,47 +3,39 @@ import { Check, Chevron, Close } from './icons'
 import type { Company, Step, StepKind, Turn } from './types'
 import { count, country, formatDate, FROZEN } from './util'
 
-/** What each step is and how it was built. */
-export const STEPS: Record<StepKind, { title: string; how: string; file: string }> = {
+/** What each step does. */
+export const STEPS: Record<StepKind, { title: string; how: string }> = {
   read: {
     title: 'Read the question',
-    how: 'A first, short AI call names the company the question is about and what is needed to answer it: owners, business facts or sanctions rules. Code then collects exactly that. The call answers nothing itself.',
-    file: 'server/assistant.py',
+    how: 'An AI model reads the question and names the company and the topic: owners, business or sanctions.',
   },
   match: {
     title: 'Match the name',
-    how: 'Cyrillic letters are turned into Latin ones, legal forms such as LLC or AO are removed, and spellings that sound alike become equal. Postgres then finds similar names. Look-alikes are shown, so they aren’t mistaken for the company.',
-    file: 'server/names.py',
+    how: 'Cyrillic letters become Latin ones, and legal forms such as LLC or AO are removed. Postgres then looks for similar names.',
   },
   owners: {
     title: 'Follow the owners',
-    how: 'One recursive SQL query walks from the company to its owners, their owners and so on, up to six steps. It stops at owners on the EU list.',
-    file: 'server/graph.py',
+    how: 'One recursive SQL query walks from the company to its owners and their owners, up to six steps. It stops at owners on the EU list.',
   },
   shares: {
     title: 'Add up the shares',
-    how: 'Plain arithmetic. Shares of several listed owners are added together, and 50% or more counts. A company that counts as owned passes on its whole share. The AI never calculates.',
-    file: 'server/ownership.py',
+    how: 'Code adds up the shares of all listed owners. From 50% the company counts as owned, and it passes on its whole share to the next one.',
   },
   facts: {
     title: 'Collect the evidence',
-    how: 'Business figures from Wikidata and the start of the Wikipedia article, both found by the official company number and never by name. Then the stakes the company holds, notes from public documents, and the EU’s own reasons for listing its owners.',
-    file: 'server/profile.py',
+    how: 'Business figures come from Wikidata and Wikipedia, matched by official company number. Holdings, public documents and the EU’s reasons for a listing are added.',
   },
   search: {
     title: 'Find the rule',
-    how: 'Two searches run through EU regulations, guidance and court rulings. The first compares meaning (multilingual-e5-large embeddings, pgvector), also with everyday questions the AI wrote for each passage beforehand. The second compares keywords (BM25 in SQL), so rare words count more. Their rankings are merged, and laws count more than the background part of a ruling.',
-    file: 'server/search.py',
+    how: 'Two searches run through EU regulations, guidance and court rulings. One compares meaning with multilingual-e5-large and pgvector, the other compares keywords with BM25. The two rankings are merged.',
   },
   ai: {
     title: 'Ask the AI',
-    how: 'The model compares the calculation with the documents. It can search again, look up another company or write the result. A plain Python loop runs its choice, five rounds at most. There is no agent framework.',
-    file: 'server/assistant.py',
+    how: 'GPT-6.1 Terra gets the question and all sources. It can search again, look up another company or write the answer, for five rounds at most.',
   },
   check: {
     title: 'Check every claim',
-    how: 'Code, not AI: every source must exist, every number and name must appear in one, nobody may be called listed who isn’t, and the conclusion must fit the calculation. A failed draft goes back to the AI with the reason, twice at most.',
-    file: 'server/verify.py',
+    how: 'Code looks up every number, name and source of the draft. A draft with a mistake goes back to the AI, twice at most.',
   },
 }
 
@@ -146,7 +138,7 @@ function StepRow({ s }: { s: Step }) {
         <b>{info.title}</b><span className="ms">{s.done && s.ms !== undefined && time(s.ms)}<Chevron /></span>
         <span className="sum">{summary(s)}</span>
       </button>
-      {open && <div className="more"><Detail s={s} /><p>{info.how}</p><p className="as"><code>{info.file}</code></p></div>}
+      {open && <div className="more"><Detail s={s} /><p>{info.how}</p></div>}
     </li>
   )
 }
@@ -167,7 +159,7 @@ export function StepsPanel({ company, turns, date, modal, onClose }: { company?:
           </select>
         )}
         {steps.length > 0 && <ol className="steps card" key={turn?.id ?? 0}>{steps.map((s) => <StepRow key={s.n} s={s} />)}</ol>}
-        {!!a?.seconds && <p className="as total">{a.seconds} seconds and ${a.cost_usd.toFixed(4)}{a.recorded ? `. Recorded on ${formatDate(date)}, so this prepared case costs nothing to view.` : ' in total'}</p>}
+        {!!a?.seconds && <p className="as total">{a.seconds} seconds and ${a.cost_usd.toFixed(4)}{a.recorded ? `. Recorded on ${formatDate(date)}.` : ' in total'}</p>}
       </div>
     </aside>
   )

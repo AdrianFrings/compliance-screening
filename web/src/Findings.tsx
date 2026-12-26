@@ -12,7 +12,8 @@ const ANSWERS: Record<Verdict, string> = {
   no_match: 'Nothing found that points to a listed owner. That is not proof.',
 }
 
-export function AnswerView({ answer, decided, onOpen }: { answer: Answer; decided?: Verdict; onOpen: OpenDocument }) {
+/** children: what is shown between the answer and its sources. */
+export function AnswerView({ answer, decided, onOpen, children }: { answer: Answer; decided?: Verdict; onOpen: OpenDocument; children?: ReactNode }) {
   const { sources } = answer
   const [open, setOpen] = useState<number[]>([])
   const [marked, setMarked] = useState<number | null>(null)
@@ -43,6 +44,7 @@ export function AnswerView({ answer, decided, onOpen }: { answer: Answer; decide
           {answer.next_step && <p className="next-step"><b>To settle it</b>{inline(answer.next_step, marker, 'n-')}</p>}
         </div>
       ) : <div className="ans-text">{blocks(answer.text, marker)}</div>}
+      {children}
       {sources.length > 0 && (
         <div className="src" ref={list} role="group" aria-label="Sources">
           {sources.map((s) => (

@@ -13,19 +13,19 @@ export function TestResults() {
     return () => { live = false }
   }, [attempt])
   return (
-    <div className="page"><div>
+    <div className="results">
       {state === 'loading' ? <p className="as" role="status">Loading the results</p>
         : state === 'none' ? <p>Tests haven’t been run yet.</p>
         : state === 'failed' ? <p>The results didn’t load. <button className="link" onClick={() => setAttempt(attempt + 1)}>Try again</button></p>
         : <View r={state} />}
-    </div></div>
+    </div>
   )
 }
 
 function View({ r }: { r: Results }) {
   return (
     <>
-      <p>Tested on {formatDate(r.date)} with the model {r.model}. “Simple” is the obvious first version of each part, for comparison. “Final” is the version you are using. Both got the same tasks.</p>
+      <p>Tested on {formatDate(r.date)} with the model {r.model}. “Simple” is a first basic version of each part. “Final” is the version on this page.</p>
       <table>
         <caption>What was tested</caption>
         <thead><tr><th scope="col">Part</th><th scope="col" className="num">Simple</th><th scope="col" className="num">Final</th></tr></thead>

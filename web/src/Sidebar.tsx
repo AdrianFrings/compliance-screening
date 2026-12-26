@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Bars, Brand, Close, List, Search } from './icons'
+import { Brand, Close, List, Search } from './icons'
 import type { Page, World } from './types'
 import { formatDate, type Decisions } from './util'
 
@@ -17,7 +17,6 @@ export function Sidebar({ world, page, current, recent, decisions, hidden, onClo
       </div>
       <button className="row" aria-current={page === 'home' ? 'true' : undefined} onClick={onHome}><Search />New question</button>
       <PageLink className="row" page="cases" current={page === 'case' ? 'cases' : page} onPage={onPage}><List />Practice cases{done > 0 && <span className="tally">{done} of {cases.length}</span>}</PageLink>
-      <PageLink className="row" page="results" current={page} onPage={onPage}><Bars />Test results</PageLink>
       <div className="tree">
         {recent.length > 0 && (
           <>

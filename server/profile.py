@@ -2,7 +2,7 @@
 
 from datetime import date
 
-from server import search
+from server import names, search
 from server.config import SNAPSHOT
 
 WIKIDATA = "https://www.wikidata.org/wiki/"
@@ -84,7 +84,7 @@ def add_sources(sources, id_, label, row, held, total):
         wiki = bool(f.get("wikidata"))
         parts.append(sources.add(f"p:{id_}", f"Company facts for {label}", "", "\n".join(about + lines), "web" if wiki else "data", WIKIDATA + f["wikidata"] if wiki else None, "Wikidata" if wiki else day))
     if held:
-        lines = [f"{h['label']} ({h['countries'] or 'country unknown'}{', on the EU asset-freeze list' if h['frozen'] else ''}{', ' + h['about'] if h['about'] else ''}): "
+        lines = [f"{h['label']} ({names.countries(h['countries'])}{', on the EU asset-freeze list' if h['frozen'] else ''}{', ' + h['about'] if h['about'] else ''}): "
                  + (f"{'at least ' if not h['exact'] else ''}{float(h['share']):g}%" if h["share"] else "share not recorded") for h in held]
         more = f"\n{total - len(held)} more are not shown." if total > len(held) else ""
         parts.append(sources.add(f"h:{id_}", f"Companies {label} holds shares in", "", f"The data records {total} companies in which {label} holds shares directly.\n" + "\n".join(lines) + more, "data", None, day))

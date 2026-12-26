@@ -1,4 +1,4 @@
-import { Fragment, useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Composer } from './Composer'
 import { AnswerView, type OpenDocument } from './Findings'
 import { Overview } from './Overview'
@@ -45,13 +45,12 @@ export function CompanyView({ company, turns, practice, decided, world, next, on
         )}
         {!answerFirst && overview}
         {turns.map((t, i) => (
-          <Fragment key={t.id}>
-            <article data-turn={t.id} aria-label={t.question || 'Findings'}>
+            <article key={t.id} data-turn={t.id} aria-label={t.question || 'Findings'}>
               {(t.question || !practice) && <div className="you"><p>{t.question || FROZEN}</p></div>}
-              <TurnBody turn={t} decided={t.question ? undefined : decided} onRetry={t === last ? () => onRetry(t) : undefined} onOpen={onOpen} current={company?.id} onCompany={onCompany} />
+              <TurnBody turn={t} decided={t.question ? undefined : decided} onRetry={t === last ? () => onRetry(t) : undefined} onOpen={onOpen} current={company?.id} onCompany={onCompany}>
+                {i === 0 && answerFirst && overview}
+              </TurnBody>
             </article>
-            {i === 0 && answerFirst && t.state !== 'pending' && overview}
-          </Fragment>
         ))}
         <p className="sr" role="status">{spoken}</p>
       </div>
@@ -102,19 +101,21 @@ function otherCompany(steps: Step[], current?: string) {
   }
 }
 
-function TurnBody({ turn, decided, current, onRetry, onCompany, onOpen }: { turn: Turn; decided?: Verdict; current?: string; onRetry?: () => void; onCompany: (id: string) => void; onOpen: OpenDocument }) {
+function TurnBody({ turn, decided, current, onRetry, onCompany, onOpen, children }: { children?: ReactNode; turn: Turn; decided?: Verdict; current?: string; onRetry?: () => void; onCompany: (id: string) => void; onOpen: OpenDocument }) {
   const a = turn.answer
   const retry = onRetry && <button className="link" onClick={onRetry}>Try again</button>
   if (turn.state === 'pending') return <p className="step" role="status">{turn.steps.at(-1)?.text ?? 'Starting'}</p>
-  if (turn.state === 'stopped') return <p className="problem">Stopped. {retry}</p>
-  if (turn.state === 'failed') return <p className="problem" role="alert">{turn.error} {retry}</p>
+  if (turn.state === 'stopped') return <><p className="problem">Stopped. {retry}</p>{children}</>
+  if (turn.state === 'failed') return <><p className="problem" role="alert">{turn.error} {retry}</p>{children}</>
   if (!a) return null
-  if (a.outcome === 'error') return <p className="problem" role="alert">{a.text} {retry}</p>
+  if (a.outcome === 'error') return <><p className="problem" role="alert">{a.text} {retry}</p>{children}</>
   const other = a.outcome === 'answer' && otherCompany(turn.steps, current)
   return (
     <div className="ans">
-      <AnswerView answer={a} decided={decided} onOpen={onOpen} />
-      {other && <button className="link other" onClick={() => onCompany(other.id!)}>Open {other.name}</button>}
+      <AnswerView answer={a} decided={decided} onOpen={onOpen}>
+        {other && <button className="link other" onClick={() => onCompany(other.id!)}>Open {other.name}</button>}
+        {children}
+      </AnswerView>
     </div>
   )
 }

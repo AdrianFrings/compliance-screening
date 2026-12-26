@@ -13,7 +13,6 @@ export const Chevron = icon(<path d="m9 6 6 6-6 6" />)
 export const Down = icon(<path d="m6 9 6 6 6-6" />)
 export const Person = icon(<><circle cx="12" cy="8" r="4" /><path d="M5 20c.6-3.6 3.4-5.5 7-5.5s6.4 1.9 7 5.5" /></>)
 export const Message = icon(<path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 17h-7l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 5 5z" />)
-export const Bars = icon(<path d="M5 20v-7M12 20V5M19 20v-11" />)
 export const Diagram = icon(<><rect x="4" y="4" width="6" height="5" rx="1.5" /><rect x="14" y="15" width="6" height="5" rx="1.5" /><path d="M7 9v5.5a3 3 0 0 0 3 3h4" /></>)
 export const List = icon(<><path d="M9 6h11M9 12h11M9 18h11" /><path d="m3.5 6 .9.9L6 5.2M3.5 12l.9.9L6 11.2M3.5 18l.9.9L6 17.2" /></>)
 export const Menu = icon(<path d="M4 7h16M4 12h16M4 17h16" />)
@@ -38,4 +37,4 @@ export const Logo = () => (
   </svg>
 )
 
-export const Brand = () => <span className="brand"><Logo /><span>Sanctions screening</span></span>
+export const Brand = () => <span className="brand"><Logo /><span>Compliance screening</span></span>

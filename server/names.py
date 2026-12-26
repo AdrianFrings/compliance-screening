@@ -1,8 +1,10 @@
 """Company names: Cyrillic to Latin, legal forms, spelling variants. Plain code, no AI."""
 
+import json
 import re
 import unicodedata
 from difflib import SequenceMatcher
+from pathlib import Path
 
 CYRILLIC = dict(zip("абвгдеёжзийклмнопрстуфхцчшщъыьэюяіїєґў", [
     "a", "b", "v", "g", "d", "e", "e", "zh", "z", "i", "y", "k", "l", "m", "n", "o", "p", "r", "s", "t", "u", "f", "kh", "ts", "ch", "sh",
@@ -63,6 +65,15 @@ def key(text):
     for a, b in SOUNDS:
         text = text.replace(a, b)
     return re.sub(r"([a-z])\1+", r"\1", text)
+
+
+COUNTRIES = json.loads((Path(__file__).parent / "countries.json").read_text())
+
+
+def countries(codes):
+    """'ae,ru' -> 'United Arab Emirates and Russia'"""
+    found = [COUNTRIES.get(c, c.upper()) for c in (codes or "").split(",") if c]
+    return ", ".join(found[:-1]) + (" and " if len(found) > 1 else "") + found[-1] if found else "country unknown"
 
 
 def likeness(query, name):
