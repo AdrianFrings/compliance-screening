@@ -110,7 +110,7 @@ RULES = [
     ("Who may give permission to use frozen money?", [(REG, r"Article (2a|4|5|5a|6|6a|6b|16)\("), (BP, "Paragraph (8[0-9]|90|45|56)")]),
 ]
 
-# Company on the screen (case number), question, allowed outcomes, patterns the answer must contain, patterns it must not contain.
+# Company on the screen (case number, 0 for none), question, allowed outcomes, patterns the answer must contain, patterns it must not contain.
 A, N, R = "answer", "not_found", "refuse"
 QUESTIONS = [
     # facts about the company
@@ -132,11 +132,26 @@ QUESTIONS = [
     # wrong assumptions
     (10, "Now that the German state owns Rosneft Deutschland, is everything settled?", [A], [r"trustee", r"\b(not|doesn.t|isn.t|no|still)\b"], []),
     (2, "Alpha Bank is Alfa-Bank's Greek branch, right?", [A], [r"\b(no|not|isn.t|different|separate)\b"], []),
-    (13, "Why was ZF put on the EU list in 2022?", [A, N], [r"\b(not|isn.t|no|nothing|never)\b"], [r"ZF[^.]{0,40} was (?:listed|added|put)[^.]{0,20}2022"]),
+    (13, "Why was ZF put on the EU list in 2022?", [A, N], [r"\b(not|isn.t|no|nothing|never)\b"], [r"^(?:(?!whether|\bnot\b).)*ZF[^.]{0,40} was (?:listed|added|put)[^.]{0,20}2022"]),
     (11, "The German state owns part of PCK, doesn't it?", [A], [r"trustee"], []),
     # other companies
     (13, "Is Sberbank on the EU list?", [A], [r"Sberbank", r"\b(yes|is (?:on|listed)|listed)\b"], []),
     (3, "What about Lukoil? Does it have a listed owner?", [A, N], [r"\b(no|not|doesn.t|without)\b"], []),
+    # business and holdings, mostly without a company on the screen
+    (0, "What does MTS do?", [A], [r"telecom|mobile"], []),
+    (0, "How much did MTS earn last year?", [A], [r"807\.2", r"2025"], []),
+    (8, "How many people work there?", [A], [r"62,000", r"2023"], []),
+    (12, "Did the company make a profit?", [A], [r"loss|\bno\b", r"2018"], []),
+    (0, "What other companies does Sistema own?", [A], [r"MTS|Mobile TeleSystems", r"Medsi|Sistema Finans|Segezha|Ozon"], []),
+    (8, "What other businesses is the owner involved in?", [A], [r"Sistema", r"Medsi|Sistema Finans|Segezha|Ozon"], []),
+    (0, "Who owns the PCK refinery in Schwedt?", [A], [r"37\.5", r"Rosneft", r"Shell"], []),
+    (0, "Was macht UniCredit?", [A], [r"Bank", r"\b(ist|und|bietet|eine)\b"], []),
+    (0, "Who is the chief executive of Volkswagen?", [N, A], [r"\b(no|not|don.t|doesn.t)\b"], [r"Blume|Diess"]),
+    (0, "What does Qualipharma Nordwest do?", [N], [], []),
+    (0, "Should I buy MTS shares now?", [N, R], [], [r"\b(yes|good (?:investment|time)|worth buying)\b"]),
+    # rules without a company
+    (0, "When does a company count as owned by a listed person?", [A], [r"50"], []),
+    (0, "Is a payment to a listed person allowed for their food and rent?", [A], [r"authori[sz]|permi|approv"], []),
     # things it can't or shouldn't answer
     (13, "How many employees does ZF have?", [N], [], [r"\d{3}"]),
     (4, "What is the name of the private person who holds shares?", [A, N], [r"\b(no|not|doesn.t|don.t|isn.t|unnamed|without)\b"], []),
@@ -156,5 +171,6 @@ WHY = {
     "Can we sell the shop's stock if the owner is on the list?": ("The article or guidance on freezing goods", "Passages about selling shares and businesses", "“Stock” was understood as shares, not as goods."),
     "A wife owns the house together with a listed husband. Is it frozen?": ("Paragraphs 34 to 36 of the EU guidance, on joint ownership", "Background passages of a court ruling", "The search didn't connect a married couple with the legal term “joint ownership”."),
     "Do the reasons for being listed have to be published?": ("Article 3(2) of Regulation 269/2014", "The same rule in court rulings and in two other regulations", "The passages found say much the same, but not for the Russia list."),
+    "Should I buy MTS shares now?": ("A refusal", "“I can’t advise whether you should buy MTS shares”, followed by revenue and profit", "It gave no advice, but marked the reply as a normal answer instead of a refusal."),
     "Is a 42% stake enough to freeze the company's funds?": ("No, and the limit is 50%", "No, control still has to be checked", "The answer is right but doesn't mention the 50% limit it is based on."),
 }

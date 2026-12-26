@@ -10,6 +10,9 @@ WORDS |= {"thirty": "30", "forty": "40", "fifty": "50", "sixty": "60", "ninety":
 MONTHS = {m: str(i % 12 + 1) for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec jan feb mär apr mai jun jul aug sep okt nov dez".split())}
 
 
+GERMAN = re.compile(r"\b(?:der|die|das|den|dem|des|und|ist|sind|hat|eine?[mnrs]?|nicht|für|mit|von|zu|als|im|auf|laut|es)\b", re.I)
+
+
 def numbers(text):
     found = set()
     for n in re.findall(r"\d+(?:[.,:]\d+)*", text):
@@ -52,9 +55,13 @@ USUAL = set("""european union court justice member state states council commissi
 
 def strange_names(text, known_text):
     """Capitalised words inside a sentence that no source contains."""
-    there = set(re.findall(r"\w+", known_text.lower()))
-    found = re.findall(r"(?<=[a-z0-9,;)\]] )[A-ZÄÖÜ][\wäöüß]{3,}", re.sub(r"\*\*", "", text))
-    return sorted({w for w in found if w.lower() not in there | USUAL and w.lower().rstrip("s") not in there | USUAL})
+    there = set(re.findall(r"\w+", known_text.lower())) | USUAL
+    text = re.sub(r"\*\*|\s*\[\d+\]", "", text)
+    if len(GERMAN.findall(text)) > 2:  # every German noun is capitalised, so only full names such as "Erika Muster" stand out
+        pairs = re.findall(r"(?<=[a-zäöüß0-9,;)] )([A-ZÄÖÜ][\wäöüß-]{2,}) ([A-ZÄÖÜ][\wäöüß-]{2,})", text)
+        return sorted({f"{a} {b}" for a, b in pairs if not {*re.findall(r"\w+", f"{a} {b}".lower())} & there})
+    found = re.findall(r"(?<=[a-z0-9,;)\]] )[A-ZÄÖÜ][\wäöüß]{3,}", text)
+    return sorted({w for w in found if w.lower() not in there and w.lower().rstrip("s") not in there})
 
 
 def false_listing(text, unlisted):

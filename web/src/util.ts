@@ -36,6 +36,7 @@ export function countries(codes: string[]) {
 
 export const count = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`
 
+export const FROZEN = 'Are its funds frozen under EU rules?'
 export const VERDICTS: Record<Verdict, string> = { blocked: 'Blocked', look_closer: 'Look closer', no_match: 'No match found' }
 
 // The visitor's decisions, kept only in this browser: company id -> verdict.

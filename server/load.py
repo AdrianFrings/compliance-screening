@@ -9,6 +9,7 @@ import re
 import sys
 from collections import defaultdict
 from multiprocessing import Pool
+from urllib.parse import quote
 
 import psycopg
 import yaml
@@ -55,6 +56,30 @@ def load_companies(db):
     copy(db, "link (owner, asset, share, exact, since, sources)", ([r[c] for c in ("owner", "asset", "share", "exact", "since", "sources")] for r in links))
     columns = ["entity", "kind", "source", "measure", "regulation", "act", "since", "url", "entry", "reason"]
     copy(db, f"listing ({', '.join(columns)})", ([r[c] or None for c in columns] for r in table("listing")))
+
+
+def sensible(entry, kind):
+    """A figure, or None if it can't be right for a company: some entries lack the word "million"."""
+    if not entry or entry[0] == 0 or kind == "staff" and entry[0] != int(entry[0]) or kind in ("revenue", "assets") and entry[0] < 10_000:
+        return None
+    return [entry[0], {"203": "CZK"}.get(entry[1], entry[1]), entry[2]]
+
+
+def load_facts(db):
+    """Company facts. A text that names a person linked to the company is dropped."""
+    known = json.loads(gzip.open(DATA / "facts.json.gz", "rt").read())
+    summaries = json.loads(gzip.open(DATA / "summaries.json.gz", "rt").read())
+    companies = {r["id"]: [r["registered"] or None, r["closed"] or None, {}] for r in table("company")}
+    for id_, q in known["match"].items():
+        item = known["items"].get(q, {})
+        out = {"wikidata": q} | {k: item.get(k) for k in ("founded", "industry", "products", "seat")} | {k: sensible(item.get(k), k) for k in ("revenue", "profit", "assets", "staff")}
+        if not any(p.lower() in item.get("about", "").lower() for p in item.get("people", [])):
+            out["about"] = item.get("about")
+        if "page" in item and (text := summaries.get(":".join(item["page"]))):
+            out |= {"summary": text, "page": f"https://{item['page'][0]}.wikipedia.org/wiki/{quote(item['page'][1].replace(' ', '_'))}"}
+        companies.setdefault(id_, [None, None, {}])[2] = {k: v for k, v in out.items() if v}
+    there = {r[0] for r in db.execute("SELECT id FROM entity WHERE kind = 'company'")}
+    copy(db, "company (entity, registered, closed, facts)", ([id_, *row[:2], json.dumps(row[2])] for id_, row in companies.items() if id_ in there and (row[2] or row[0] or row[1])))
 
 
 def copy(db, target, rows):
@@ -153,7 +178,7 @@ def app_role(db):
     if not db.execute("SELECT 1 FROM pg_roles WHERE rolname = 'screening_app'").fetchone():
         db.execute("CREATE ROLE screening_app LOGIN")
     db.execute(sql.SQL("ALTER ROLE screening_app PASSWORD {}").format(APP_DB_PASSWORD))
-    db.execute("GRANT SELECT ON entity, alias, link, listing, document, passage, question TO screening_app")
+    db.execute("GRANT SELECT ON entity, alias, link, company, listing, document, passage, question TO screening_app")
     db.execute("GRANT SELECT, INSERT, UPDATE, DELETE ON spending, daily_salt TO screening_app")
 
 
@@ -163,10 +188,11 @@ def main():
         load_companies(db)
         db.execute("CREATE INDEX ON alias (entity); CREATE INDEX ON alias (key); CREATE INDEX ON alias USING gin (key gin_trgm_ops)")
         db.execute("CREATE INDEX ON link (asset); CREATE INDEX ON link (owner); CREATE INDEX ON listing (entity)")
+        load_facts(db)
         load_library(db)
         db.execute("CREATE INDEX ON passage USING gin (words); CREATE INDEX ON passage (document); CREATE INDEX ON document USING gin (about)")
         app_role(db)
-        counts = {t: db.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in ("entity", "alias", "link", "listing", "document", "passage", "question")}
+        counts = {t: db.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in ("entity", "alias", "link", "company", "listing", "document", "passage", "question")}
     with psycopg.connect(OWNER_DSN, autocommit=True) as db:
         db.execute("ANALYZE")
     print(counts)

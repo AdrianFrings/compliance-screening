@@ -74,7 +74,7 @@ function blocks(text: string, marker: (n: number, key: string) => ReactNode) {
 
 function SourceRow({ source: s, open, marked, onToggle, onOpen }: { source: Source; open: boolean; marked: boolean; onToggle: () => void; onOpen: OpenDocument }) {
   const short = s.title.replace(/^Regulation \((EU|EC)\) (?:No )?([\d/]+),.*$/, 'Regulation $2').replace(/^EU Best Practices.*$/, 'EU best practices').replace(/^EU Court of Justice, /, 'EU Court, ')
-  const from = s.kind === 'data' ? 'OpenSanctions' : s.kind === 'calculation' ? 'Calculated by code' : s.detail.split(',')[0]
+  const from = s.kind === 'data' ? 'OpenSanctions' : s.kind === 'calculation' ? 'Calculated by code' : s.kind === 'web' ? s.detail.split(',')[0]! : s.detail.split(',')[0]
   // The date is left out where the version already names it.
   const detail = s.detail.replace(/, \d{4}-\d\d-\d\d(?=, consolidated)/, '').replace(/\d{4}-\d\d-\d\d/g, formatDate).replace(/^./, (c) => c.toUpperCase())
   const legal = ['law', 'guidance', 'ruling'].includes(s.kind)

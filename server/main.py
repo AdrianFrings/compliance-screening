@@ -11,7 +11,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field, StringConstraints
 
-from server import assistant, config, limits, names, screen, search
+from server import assistant, config, limits, names, profile, screen, search
 
 DIST = config.ROOT / "web/dist"
 RESULTS = config.ROOT / "evals/results.json"
@@ -62,7 +62,7 @@ Query = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, ma
 @app.get("/api/search")
 async def find(q: Query):
     return [{"id": r["id"], "label": r["label"], "name": r["name"], "countries": r["countries"].split(",") if r["countries"] else [], "person": r["kind"] == "person",
-             "exact": r["exact"], "has_owners": r["has_owners"]} for r in await search.companies(q, 8)]
+             "exact": r["exact"], "match": r["match"], "has_owners": r["has_owners"]} for r in await search.companies(q, 8)]
 
 
 @app.get("/api/company")
@@ -74,7 +74,7 @@ async def company(id: Annotated[str, StringConstraints(max_length=200)]):
     spellings = [r["name"] for r in await search.rows("SELECT DISTINCT name FROM alias WHERE entity = %s ORDER BY name", (id,))]
     alike = [c for c in await search.companies(s.name, 8) if c["id"] != id and names.plain(c["label"]) and c["match"] > 0.75]
     return {"id": id, "label": s.name, "written": written, "countries": (s.entities[id]["countries"] or "").split(",") if s.entities[id]["countries"] else [],
-            "graph": await screen.graph(s), "steps": [
+            "graph": await screen.graph(s), "profile": await profile.card(id), "steps": [
                 {"n": 1, "kind": "match", "text": "Matching the name", "done": True, "data": {
                     "query": written, "plain": names.plain(written), "spellings": len(spellings), "hits": [{"name": s.name, "country": s.entities[id]["countries"], "chosen": True},
                     *({"name": c["label"], "country": c["countries"], "match": c["match"], "listed": c["frozen"]} for c in alike[:4])]}},
@@ -87,7 +87,7 @@ class Turn(BaseModel):
 
 
 class Ask(BaseModel):
-    company: str = Field(max_length=200)
+    company: str | None = Field(default=None, max_length=200)  # empty: the question names it
     question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=500)] | None = None  # empty: write the findings
     history: list[Turn] = Field(default=[], max_length=3)
 
@@ -102,6 +102,8 @@ def short(outcome, text):
 
 @app.post("/api/ask")
 async def ask(body: Ask, request: Request):
+    if not body.company and not body.question:
+        raise HTTPException(422)
     cookie = request.cookies.get(COOKIE, "")
     visitor = cookie if re.fullmatch(r"[A-Za-z0-9_-]{22,43}", cookie) else secrets.token_urlsafe(24)
     address = await limits.address_key(
@@ -128,14 +130,14 @@ async def ask(body: Ask, request: Request):
             return
         cost = config.RESERVE_USD  # kept if the visitor leaves before the real cost is known
         try:
-            s = await screen.screen(body.company)
-            if not s:
+            s = await screen.screen(body.company) if body.company else None
+            if body.company and not s:
                 cost = 0
                 yield event("answer", short("error", "This company is not in the data."))
                 return
             async for kind, data in assistant.run(s, body.question, [t.model_dump() for t in body.history]):
-                if kind == "step":
-                    yield event("step", data)
+                if kind != "reply":
+                    yield event(kind, data)
                     continue
                 cost = data["cost_usd"]
                 data.pop("_seen")

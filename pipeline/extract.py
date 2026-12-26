@@ -1,4 +1,4 @@
-"""Turn the OpenSanctions "default" collection into four small tables.
+"""Turn the OpenSanctions "default" collection into five small tables.
 
     uv run python -m pipeline.extract path/to/entities.ftm.json
 
@@ -140,14 +140,15 @@ def read_part(job):
             else:
                 names = sorted({*props.get("name", []), *props.get("alias", []), *props.get("weakAlias", [])})
                 countries = sorted({*props.get("jurisdiction", []), *props.get("country", []), *props.get("mainCountry", [])})
-                nodes.append((entity["id"], schema, entity["caption"], names, ",".join(countries)))
+                facts = [min(props.get("incorporationDate") or [""]), max(props.get("dissolutionDate") or [""]), ",".join(props.get("leiCode", [])), ",".join(props.get("ogrnCode", []))]
+                nodes.append((entity["id"], schema, entity["caption"], names, ",".join(countries), facts))
     return nodes, links, listings
 
 
 def hide_people(nodes, frozen, used):
     """Give every entity its public id, name and kind. Unlisted people lose all three."""
-    public, entities, aliases, hidden = {}, [], [], 0
-    for id_, schema, caption, names, countries in nodes:
+    public, entities, aliases, companies, hidden = {}, [], [], [], 0
+    for id_, schema, caption, names, countries, facts in nodes:
         on_list = id_ in frozen
         person = schema == "Person" or bool(SOLE_TRADER.search(caption))
         unclear = schema == "LegalEntity" and not NOT_A_PERSON.search(caption)
@@ -164,7 +165,9 @@ def hide_people(nodes, frozen, used):
         public[id_] = id_
         entities.append([id_, caption, "person" if schema == "Person" else "company", countries, on_list])
         aliases += [[id_, name] for name in {caption, *names}]
-    return public, entities, aliases
+        if schema != "Person" and any(facts):
+            companies.append([id_, *facts])
+    return public, entities, aliases, companies
 
 
 def merge_links(links, public):
@@ -203,12 +206,13 @@ def main(path):
     drop_unconfirmed(listings)
     frozen = {row[0] for row in listings if row[1] == "freeze"}
     used = {id_ for link in links for id_ in link[:2]}
-    public, entities, aliases = hide_people(sorted(nodes), frozen, used)
+    public, entities, aliases, facts = hide_people(sorted(nodes), frozen, used)
     companies = {e[0] for e in entities if e[2] == "company"}
     public_reason = lambda id_: id_ in companies or id_ in used  # people who own nothing here don't need their story told
     DATA.mkdir(exist_ok=True)
     write("entity", ["id", "name", "kind", "countries", "frozen"], entities)
     write("alias", ["entity", "name"], sorted(aliases))
+    write("company", ["id", "registered", "closed", "lei", "ogrn"], facts)
     write("link", ["owner", "asset", "share", "exact", "since", "sources"], sorted(merge_links(links, public), key=lambda r: r[:2]))
     write(
         "listing",

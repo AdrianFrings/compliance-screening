@@ -1,5 +1,6 @@
 """The web server with the real database and a fake AI."""
 
+import gzip
 import json
 import re
 
@@ -48,12 +49,17 @@ def fake(monkeypatch, db, web):
     db.commit()
 
 
+def plan(company="", *needs, rule=""):
+    return "plan", {"company": company, "needs": list(needs), "rule_query": rule}
+
+
 def ask(web, company, question=None):
     web.cookies.clear()
     r = web.post("/api/ask", json={"company": company, "question": question})
     assert r.status_code == 200
     events = [(re.search(r"event: (\w+)", e)[1], json.loads(e.split("data: ", 1)[1])) for e in r.text.split("\n\n") if e]
     assert [k for k, _ in events].count("answer") == 1 and events[-1][0] == "answer"
+    ask.opened = [d for k, d in events if k == "company"]
     return [d for k, d in events if k == "step" and d["done"]], events[-1][1]
 
 
@@ -97,11 +103,57 @@ def test_ai_failure_ends_the_stream(web, fake):
     assert ask(web, ZF)[1]["outcome"] == "error"
 
 
+def test_a_question_finds_its_company(web, fake):
+    fake[0].extend([plan("MTS", "business"), ("give_answer", {"outcome": "answer", "text": "MTS offers mobile services. [3]"})])
+    steps, a = ask(web, None, "What does MTS do?")
+    assert ask.opened == [MTS] and a["outcome"] == "answer" and a["sources"][0]["kind"] == "web"
+    assert [s["kind"] for s in steps] == ["read", "match", "owners", "facts", "ai", "check"]  # no rules, nobody asked for them
+    assert [s["n"] for s in steps] == [1, 2, 3, 4, 5, 6]
+    assert "Revenue in 20" in fake[1][1][1]["content"]
+
+
+def test_a_question_about_the_rules_needs_no_company(web, fake):
+    fake[0].extend([plan("", "sanctions", rule="definition of owning: 50 % or more"), ("give_answer", {"outcome": "answer", "text": "It needs 50% or more. [1]"})])
+    steps, a = ask(web, None, "When does a company count as owned?")
+    assert ask.opened == [] and [s["kind"] for s in steps][:2] == ["read", "search"]
+
+
+def test_question_about_the_company_on_the_screen(web, fake):
+    fake[0].extend([plan("ZF Friedrichshafen AG", "owners", "sanctions", rule="owned"), ("give_answer", {"outcome": "not_found", "text": "The data doesn't say."})])
+    steps, _ = ask(web, ZF, "Is it frozen?")
+    assert [s["kind"] for s in steps] == ["read", "owners", "facts", "shares", "search", "ai", "check"]
+
+
 def test_question_about_another_company(web, fake):
-    fake[0].extend([("look_up_company", {"name": "Sberbank of Russia"}), ("give_answer", {"outcome": "answer", "text": "Nothing here."}), ("give_answer", {"outcome": "not_found", "text": "The data doesn't say."})])
+    fake[0].extend([plan("Sberbank of Russia", "sanctions"), ("look_up_company", {"name": "Lukoil", "why": "To compare."}), ("give_answer", {"outcome": "answer", "text": "Nothing here."}), ("give_answer", {"outcome": "not_found", "text": "The data doesn't say."})])
     steps, a = ask(web, ZF, "Is Sberbank on the list?")
-    assert next(s for s in steps if s["kind"] == "match")["data"]["hits"][0]["listed"]
+    assert ask.opened == [] and next(s for s in steps if s["kind"] == "match")["data"]["hits"][0]["listed"]
+    assert next(s for s in steps if s["kind"] == "ai")["data"]["why"] == ["To compare."]
     assert a["outcome"] == "not_found"
+
+
+def test_unknown_company(web, fake):
+    fake[0].extend([plan("Qwxzyqq Vrrkk", "business"), ("give_answer", {"outcome": "not_found", "text": "This company is not in the data."})])
+    assert ask(web, None, "What does Qwxzyqq Vrrkk do?")[1]["outcome"] == "not_found" and ask.opened == []
+    assert "No company called Qwxzyqq Vrrkk" in fake[1][1][1]["content"]
+
+
+def test_nothing_to_ask(web):
+    assert web.post("/api/ask", json={}).status_code == 422
+
+
+def test_profile(web):
+    p = web.get("/api/company", params={"id": MTS}).json()["profile"]
+    assert "Revenue" in [f["name"] for f in p["facts"]] and p["holds_total"] >= len(p["holds"]) > 0
+
+
+def test_no_names_of_unlisted_people_in_the_facts(db):
+    known = json.loads(gzip.open(config.DATA / "facts.json.gz", "rt").read())
+    listed = {n.lower() for (n,) in db.execute("SELECT a.name FROM alias a JOIN entity e ON e.id = a.entity WHERE e.kind = 'person'")}
+    for id_, facts in db.execute("SELECT entity, facts FROM company WHERE facts ? 'wikidata'"):
+        text = f"{facts.get('about', '')} {facts.get('summary', '')}".lower()
+        for person in known["items"][facts["wikidata"]].get("people", []):
+            assert person.lower() not in text or person.lower() in listed, (id_, person)
 
 
 def test_visitor_budget(web, fake, monkeypatch):

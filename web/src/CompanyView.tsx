@@ -1,15 +1,17 @@
-import { useLayoutEffect, useRef } from 'react'
+import { Fragment, useLayoutEffect, useRef } from 'react'
 import { Composer } from './Composer'
 import { AnswerView, type OpenDocument } from './Findings'
-import { OwnerGraph } from './OwnerGraph'
-import type { Company, Turn, Verdict, World } from './types'
-import { countries, VERDICTS } from './util'
+import { Overview } from './Overview'
+import type { Company, Step, Turn, Verdict, World } from './types'
+import { countries, FROZEN, VERDICTS } from './util'
 
 export const FinePrint = () => <p className="fine">Demo with public data. Not legal advice.</p>
 
-export function CompanyView({ company, turns, decided, world, prepared, next, onDecide, onFindings, onAsk, onStop, onRetry, onNext, onOpen }: {
-  company: Company; turns: Turn[]; decided?: Verdict; world: World; prepared: boolean; next?: string
-  onDecide: (v: Verdict) => void; onFindings: () => void; onAsk: (q: string) => void; onStop: () => void; onRetry: (t: Turn) => void; onNext: () => void; onOpen: OpenDocument
+/** One conversation: about a company, about the rules only, or a practice case, where the visitor decides first. */
+export function CompanyView({ company, turns, practice, decided, world, next, onDecide, onFindings, onAsk, onStop, onRetry, onNext, onCompany, onOpen }: {
+  company?: Company; turns: Turn[]; practice: boolean; decided?: Verdict; world: World; next?: string
+  onDecide: (v: Verdict) => void; onFindings: () => void; onAsk: (q: string) => void; onStop: () => void; onRetry: (t: Turn) => void
+  onNext: () => void; onCompany: (id: string) => void; onOpen: OpenDocument
 }) {
   const scroller = useRef<HTMLDivElement>(null)
   const last = turns.at(-1)
@@ -22,35 +24,39 @@ export function CompanyView({ company, turns, decided, world, prepared, next, on
     const el = last && box?.querySelector<HTMLElement>(`[data-turn="${last.id}"]`)
     if (!box || !el) return
     const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top
-    // The graph stays in view above the findings if there is room.
-    if (last.question || top > box.clientHeight * 0.62) box.scrollTo({ top: box.scrollTop + top - (last.question ? 8 : box.clientHeight * 0.3), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    // The graph stays in view above the findings of a practice case if there is room.
+    if (!practice || last.question || top > box.clientHeight * 0.62) box.scrollTo({ top: box.scrollTop + top - (practice && !last.question ? box.clientHeight * 0.3 : 8), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }, [last?.id, last?.state]) // eslint-disable-line
 
   const spoken = last?.state === 'done' && last.answer
     ? (last.answer.outcome === 'findings' ? `Findings: ${VERDICTS[last.answer.verdict]}. ${last.answer.headline}` : `Answer: ${last.answer.text.replace(/\*\*|\s*\[\d+\]/g, '')}`) : ''
-  const root = company.graph.nodes.find((n) => n.level === 0)!
-  const place = countries(company.countries)
-  const alone = company.graph.nodes.length === 1
+  const overview = company && <Overview key={company.id} company={company} practice={practice} notes={shown} onCompany={onCompany} />
+  // A question asked on the start page is answered first. What is known about the company follows.
+  const answerFirst = !!turns[0]?.first
 
   return (
     <>
       <div className="chat" ref={scroller}>
-        <div className="ask-line">
-          <h2>Are its funds frozen under EU rules?</h2>
-          <p className="as">{[company.written !== company.label && company.written, place].filter(Boolean).join(', ')}</p>
-        </div>
-        <OwnerGraph graph={company.graph} notes={shown} />
-        {alone && !root.listed && <p className="as center">The data has no owners for this company. That is not an all-clear.</p>}
-        {turns.map((t) => (
-          <article key={t.id} data-turn={t.id} aria-label={t.question || 'Findings'}>
-            {t.question && <div className="you"><p>{t.question}</p></div>}
-            <TurnBody turn={t} decided={t.question ? undefined : decided} onRetry={t === last ? () => onRetry(t) : undefined} onOpen={onOpen} />
-          </article>
+        {practice && company && (
+          <div className="ask-line">
+            <h2>{FROZEN}</h2>
+            <p className="as">{[company.written !== company.label && company.written, countries(company.countries)].filter(Boolean).join(', ')}</p>
+          </div>
+        )}
+        {!answerFirst && overview}
+        {turns.map((t, i) => (
+          <Fragment key={t.id}>
+            <article data-turn={t.id} aria-label={t.question || 'Findings'}>
+              {(t.question || !practice) && <div className="you"><p>{t.question || FROZEN}</p></div>}
+              <TurnBody turn={t} decided={t.question ? undefined : decided} onRetry={t === last ? () => onRetry(t) : undefined} onOpen={onOpen} current={company?.id} onCompany={onCompany} />
+            </article>
+            {i === 0 && answerFirst && t.state !== 'pending' && overview}
+          </Fragment>
         ))}
         <p className="sr" role="status">{spoken}</p>
       </div>
       <div className="dock">
-        {!findings && (decided ? (
+        {practice && company && !findings && (decided ? (
           <div className="yes"><p>You decided “{VERDICTS[decided]}”.</p><button className="next" onClick={onFindings}>Show findings</button></div>
         ) : (
           <div className="dec" role="group" aria-labelledby="decision">
@@ -61,16 +67,42 @@ export function CompanyView({ company, turns, decided, world, prepared, next, on
             </div>
           </div>
         ))}
-        {shown && prepared && !busy && turns.length === 1 && next && <div className="yes"><p>Next case: {next}</p><button className="next" onClick={onNext}>Open</button></div>}
-        {!world.live && <p className="notice">The AI is paused at the moment. The prepared cases, the search and the graphs still work.</p>}
-        <Composer key={company.id} busy={busy} placeholder="Ask about this company or the rules" onAsk={onAsk} onStop={onStop} />
+        {practice && shown && !busy && turns.length === 1 && next && <div className="yes"><p>Next case: {next}</p><button className="next" onClick={onNext}>Open</button></div>}
+        {!practice && company && !turns.length && (
+          <div className="chips" role="group" aria-label="Suggested questions">
+            {suggestions(company).map((q) => <button className="chip" key={q} onClick={() => (q === FROZEN ? onFindings() : onAsk(q))}>{q}</button>)}
+          </div>
+        )}
+        {!world.live && <p className="notice">The AI is paused at the moment. Company pages and practice cases still work.</p>}
+        <Composer key={company?.id ?? 'ask'} busy={busy} placeholder={company ? 'Ask about this company, its owners or the rules' : 'Ask another question'} onAsk={onAsk} onStop={onStop} />
         <FinePrint />
       </div>
     </>
   )
 }
 
-function TurnBody({ turn, decided, onRetry, onOpen }: { turn: Turn; decided?: Verdict; onRetry?: () => void; onOpen: OpenDocument }) {
+/** Only questions the data can answer. */
+function suggestions({ graph, profile, label }: Company) {
+  const name = label.length <= 34 ? label : 'this company'
+  const above = graph.nodes.find((n) => n.level === 1 && n.others > 0 && (n.kind === 'company' || n.listed) && n.label.length <= 40)
+  const has = (x: string) => profile.facts.some((f) => f.name === x)
+  return [
+    FROZEN,
+    above && `What else does ${above.label} own?`,
+    has('Revenue') ? `How much does ${name} earn?` : graph.nodes.some((n) => n.level > 1) && `Who is behind ${name} in the end?`,
+    !above && !graph.nodes[0]!.listed && 'When would its funds be frozen?',
+  ].filter((q): q is string => !!q)
+}
+
+/** The other company an answer looked up, if there was one. */
+function otherCompany(steps: Step[], current?: string) {
+  for (const s of steps) if (s.kind === 'match' && s.done && !s.data.failed) {
+    const hit = s.data.hits.find((h) => h.chosen && h.id && h.id !== current)
+    if (hit) return hit
+  }
+}
+
+function TurnBody({ turn, decided, current, onRetry, onCompany, onOpen }: { turn: Turn; decided?: Verdict; current?: string; onRetry?: () => void; onCompany: (id: string) => void; onOpen: OpenDocument }) {
   const a = turn.answer
   const retry = onRetry && <button className="link" onClick={onRetry}>Try again</button>
   if (turn.state === 'pending') return <p className="step" role="status">{turn.steps.at(-1)?.text ?? 'Starting'}</p>
@@ -78,5 +110,11 @@ function TurnBody({ turn, decided, onRetry, onOpen }: { turn: Turn; decided?: Ve
   if (turn.state === 'failed') return <p className="problem" role="alert">{turn.error} {retry}</p>
   if (!a) return null
   if (a.outcome === 'error') return <p className="problem" role="alert">{a.text} {retry}</p>
-  return <div className="ans"><AnswerView answer={a} decided={decided} onOpen={onOpen} /></div>
+  const other = a.outcome === 'answer' && otherCompany(turn.steps, current)
+  return (
+    <div className="ans">
+      <AnswerView answer={a} decided={decided} onOpen={onOpen} />
+      {other && <button className="link other" onClick={() => onCompany(other.id!)}>Open {other.name}</button>}
+    </div>
+  )
 }

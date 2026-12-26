@@ -74,7 +74,8 @@ def likeness(query, name):
     words, there = a.split(), b.split()
     hit = sum(max((SequenceMatcher(None, w, t, autojunk=False).ratio() for t in there), default=0) for w in words) / max(len(words), 1)
     begins = 0.08 if b.startswith(a) else 0
-    return min(0.99, 0.55 * whole + 0.45 * hit + begins)
+    # "ZF" is enough for "ZF Friedrichshafen"
+    return max(0.86 if b.startswith(a + " ") else 0, min(0.99, 0.55 * whole + 0.45 * hit + begins))
 
 
 SMALL = set("the and of for und für der die das de del di et la le per on in at to by von zu".split())

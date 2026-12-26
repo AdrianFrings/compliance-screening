@@ -15,13 +15,17 @@ export const Person = icon(<><circle cx="12" cy="8" r="4" /><path d="M5 20c.6-3.
 export const Message = icon(<path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 17h-7l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 5 5z" />)
 export const Bars = icon(<path d="M5 20v-7M12 20V5M19 20v-11" />)
 export const Diagram = icon(<><rect x="4" y="4" width="6" height="5" rx="1.5" /><rect x="14" y="15" width="6" height="5" rx="1.5" /><path d="M7 9v5.5a3 3 0 0 0 3 3h4" /></>)
+export const List = icon(<><path d="M9 6h11M9 12h11M9 18h11" /><path d="m3.5 6 .9.9L6 5.2M3.5 12l.9.9L6 11.2M3.5 18l.9.9L6 17.2" /></>)
 export const Menu = icon(<path d="M4 7h16M4 12h16M4 17h16" />)
 const DocIcon = icon(<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5" />)
 const DataIcon = icon(<><ellipse cx="12" cy="6" rx="7" ry="3" /><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3" /></>)
 export const Search = icon(<><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></>)
 export const Law = icon(<path d="M12 4v16M8 20h8M5 7h14M5 7l-2.5 6h5zM19 7l-2.5 6h5zM2.5 13a2.5 2.5 0 0 0 5 0M16.5 13a2.5 2.5 0 0 0 5 0" />)
 
+export const Globe = icon(<><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c5 5.3 5 11.7 0 17M12 3.5c-5 5.3-5 11.7 0 17" /></>)
+
 export function SourceIcon({ kind }: { kind: string }) {
+  if (kind === 'web') return <Globe label="Public page" />
   if (kind === 'data' || kind === 'calculation') return <DataIcon label="Data" />
   if (kind === 'law' || kind === 'ruling' || kind === 'guidance' || kind === 'listing') return <Law label="Legal text" />
   return <DocIcon />
