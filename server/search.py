@@ -1,5 +1,7 @@
 """Everything read from the database: company names, owners, and the library."""
 
+import asyncio
+import json
 import re
 
 from psycopg.rows import dict_row
@@ -124,8 +126,43 @@ async def passages(query, limit=6, kinds="rules", about=None, basic=False, trace
     if trace is not None:
         place = lambda ranked, r: next((n for n, x in enumerate(ranked, 1) if x["id"] == r["id"]), None)
         trace.update(query=query, meaning=bool(vector), candidates=len(found), hits=[
-            {"title": r["title"], "heading": r["place"], "by_meaning": place(near, r), "by_words": place(same, r)} for r in out[:limit]])
+            {"key": r["id"], "title": r["title"], "heading": r["place"], "by_meaning": place(near, r), "by_words": place(same, r)} for r in out[:limit]])
     return out[:limit]
+
+
+PICK = {"type": "function", "function": {
+    "name": "pick", "description": "Name the passages that answer the question, best first.",
+    "parameters": {"type": "object", "properties": {"best": {"type": "array", "items": {"type": "integer"}}}, "required": ["best"], "additionalProperties": False}}}
+PICKING = "Pick up to 4 passages that answer the question, best first. Prefer the passage that states the exact rule for the situation asked about. Call pick."
+
+
+async def rules(question, query, limit=4, trace=None):
+    """Two searches, one with the reader's words and one with legal words. Then a small AI reads the best 16 passages and picks."""
+    traces = [{}, {}]
+    if missing := [q for q in dict.fromkeys((question, query)) if q not in _vectors]:
+        try:
+            _vectors.update(zip(missing, map(str, await ai.embed([f"query: {q}" for q in missing])), strict=True))
+        except ai.AIError:
+            pass
+    lists = await asyncio.gather(*(passages(q, 20, "rules", trace=t) for q, t in zip((question, query), traces, strict=True)))
+    score, found = {}, {}
+    for ranked in lists:
+        for rank, r in enumerate(ranked):
+            found[r["id"]] = r
+            score[r["id"]] = score.get(r["id"], 0) + 1 / (20 + rank)
+    top = [found[i] for i in sorted(score, key=score.get, reverse=True)][:16]
+    text = "\n\n".join(f"{n}. {r['title']}, {r['place']}: {r['body'][:900]}" for n, r in enumerate(top, 1))
+    cost, best = 0.0, []
+    try:
+        message, cost = await ai.chat([{"role": "system", "content": PICKING}, {"role": "user", "content": f"Question: {question}\nIn legal words: {query}\n\n{text}"}], [PICK], config.FAST_MODEL)
+        best = [top[i - 1] for i in dict.fromkeys(json.loads(message["tool_calls"][0]["function"]["arguments"])["best"]) if 0 < i <= len(top)]
+    except (ai.AIError, KeyError, IndexError, TypeError, ValueError):
+        pass  # the order of the two searches still works
+    out = (best or top)[:limit]
+    if trace is not None:
+        near = {h["key"]: h for t in reversed(traces) for h in t.get("hits", [])}
+        trace.update(query=query, meaning=traces[0].get("meaning", False), candidates=len({h["key"] for t in traces for h in t.get("hits", [])}), picked_from=len(top) if best else 0, cost_usd=cost, hits=[near[r["id"]] for r in out])
+    return out, cost
 
 
 async def exact(document, place):

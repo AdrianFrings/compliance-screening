@@ -47,7 +47,7 @@ async def chat(messages, tools, model=None, effort="low", usage=None):
         raise AIError("empty answer")
     used = data.get("usage") or {}
     if usage is not None:
-        usage.update(read=used.get("prompt_tokens") or 0, written=used.get("completion_tokens") or 0)
+        usage.update(read=used.get("prompt_tokens") or 0, written=used.get("completion_tokens") or 0, cached=(used.get("prompt_tokens_details") or {}).get("cached_tokens") or 0)
     return data["choices"][0]["message"], used.get("cost") or 0.0
 
 

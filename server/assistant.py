@@ -162,13 +162,13 @@ async def gather(s, sources, steps, query=None):
     parts += [sources.passages(notes) if notes else "No documents about this company in the library.", sources.passages(reasons) if reasons else ""]
     steps_out.append(steps.done(documents=[{"title": n["title"], "publisher": n["publisher"], "date": n["date"]} for n in [*notes, *reasons]]))
 
-    more, text = await rules(sources, steps, query or situation(s), s)
+    more, text, _ = await rules(sources, steps, query or situation(s), s)
     if notes and not query:  # the notes know what is special about this case
         text += "\n\n" + sources.passages(await search.passages(" ".join(n["title"] for n in notes), 4, "rules"))
     return steps_out + more, "\n\n".join(p for p in [*parts, text] if p)
 
 
-async def rules(sources, steps, query, s=None):
+async def rules(sources, steps, query, s=None, question=None):
     """The articles that always matter for this company, and what the library has on the query."""
     trace, base = {}, []
     out = [steps.start("search", "Finding the rule")]
@@ -176,9 +176,10 @@ async def rules(sources, steps, query, s=None):
         base += (await search.exact(f"reg-{regulation.replace('/', '-')}", "Article %"))[:3] if regulation != "269/2014" else [
             *await search.exact("reg-269-2014", "Article 2(1)"), *(await search.exact("reg-269-2014", "Article 2(2)") if s.result.status == "below" else []),
             *(await search.exact("reg-269-2014", "Article 1(i)") if s.result.status in ("owned", "below", "unknown") else [])]
-    unique = {r["id"]: r for r in [*base, *await search.passages(query, 5, "rules", trace=trace)]}
+    found, cost = await search.rules(question, query, trace=trace) if question else (await search.passages(query, 5, "rules", trace=trace), 0.0)
+    unique = {r["id"]: r for r in [*base, *found]}
     out.append(steps.done(**trace))
-    return out, sources.passages(unique.values())
+    return out, sources.passages(unique.values()), cost
 
 
 async def read(s, question, history):
@@ -295,7 +296,8 @@ async def prepare(s, question, history, sources, steps, screenings):
         if known:
             yield steps.start("shares", "Adding up the shares")
             yield steps.done(**screen.shares_step(known))
-        more, text = await rules(sources, steps, plan["rule_query"] or question, known)
+        more, text, price = await rules(sources, steps, plan["rule_query"] or question, known, question)
+        cost += price
         for step in more:
             yield step
         parts.append(text)
@@ -357,7 +359,12 @@ async def run(s, question=None, history=(), model=None, effort="low"):
                         kind = args["kind"] if args["kind"] in search.KINDS else "rules"
                         yield steps.start("search", "Searching again")
                         only = None if kind == "rules" else [i for x in screenings for i in x.entities]
-                        result = sources.passages(await search.passages(wanted, 5, kind, only, trace=trace))
+                        if kind == "rules" and question:
+                            hits, price = await search.rules(question, wanted, trace=trace)
+                            cost += price
+                        else:
+                            hits = await search.passages(wanted, 5, kind, only, trace=trace)
+                        result = sources.passages(hits)
                         yield steps.done(**trace)
                     elif name == "look_up_company":
                         wanted = str(args["name"])[:120]

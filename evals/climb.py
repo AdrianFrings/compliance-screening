@@ -1,0 +1,177 @@
+"""Improve the assistant one change at a time.
+
+uv run python -m evals.climb run NAME [setting=value ...] [--locked]   answers and grades the practice questions (or, once, the locked ones)
+uv run python -m evals.climb compare OLD NEW                          pairs the runs question by question; "base" stands for base, base.2, base.3 ...
+uv run python -m evals.climb regrade NAME                              grades the kept answers again
+uv run python -m evals.climb show NAME                                 prints the wrong answers
+
+A setting is an attribute of server/config.py. Runs are kept in data/climb and continue where they stopped.
+Every call counts towards the limit in budget.py.
+"""
+
+import asyncio
+import json
+import math
+import re
+import statistics
+import sys
+from collections import Counter, defaultdict
+
+import yaml
+
+from evals import budget
+from server import ai, assistant, config, screen, search
+
+RUNS = config.DATA / "climb"
+JUDGE = "anthropic/claude-haiku-5.5"
+GRADE = """You grade one answer of a tool that knows companies, their owners and EU sanctions rules.
+You get the question, what a right answer has to say (written by a person and proven), and the answer.
+right = true if the answer states every fact of the expectation that the question asks for, and nothing in it contradicts the expectation.
+- Other words, another order, another language, rounded figures and additional facts are fine. Details in brackets or beyond the question may be missing.
+- Wrong or missing names, shares, years or amounts that the question asks for: false. A missing yes or no is false only if the conclusion can't be understood.
+- An answer that says the sources don't settle it, although the expectation has the answer: false, unless it still states the expected facts and conclusion.
+- If the expectation says what the answer must not do, false only if it does that.
+Think briefly, then call grade."""
+TOOL = {"type": "function", "function": {"name": "grade", "description": "Hand in the grade.", "parameters": {"type": "object", "properties": {
+    "why": {"type": "string", "description": "What is missing or wrong, at most 25 words"}, "right": {"type": "boolean"}}, "required": ["why", "right"], "additionalProperties": False}}}
+
+
+def load(locked=False):
+    return yaml.safe_load((config.ROOT / f"evals/hard_{'locked' if locked else 'practice'}.yaml").read_text())
+
+
+async def answer(task):
+    s = await screen.screen(task["on"]) if task.get("on") else None
+    history, steps = [{"question": q, "answer": a} for q, a in task.get("before", [])], []
+    async for kind, data in assistant.run(s, task["q"], history):
+        if kind == "step" and data["done"]:
+            d = data.get("data", {})
+            steps.append({"kind": data["kind"], "ms": data["ms"], **{k: d[k] for k in ("cost_usd", "read", "written", "cached", "chose", "problems", "query", "company") if k in d}})
+        elif kind == "reply":
+            return {**{k: data[k] for k in ("outcome", "text", "seconds", "cost_usd")}, "seen": data["_seen"], "steps": steps}
+
+
+async def grade(task, reply):
+    """Fixed checks first, then a second AI from another provider compares with the expected answer."""
+    if reply["outcome"] not in task.get("outcomes", ["answer", "not_found"]):
+        return False, f"outcome {reply['outcome']}"
+    for pattern in task.get("never", []):
+        if re.search(pattern, reply["text"]):
+            return False, f"must not say {pattern}"
+    before = "".join(f"Earlier question: {q}\nEarlier answer: {a}\n" for q, a in task.get("before", []))
+    text = f"{before}Question: {task['q']}\n\nExpected: {task['gold']}\n\nAnswer (type: {reply['outcome']}): {re.sub(r' ?\[\d+\]', '', reply['text'])}"
+    for _ in range(3):
+        message, _ = await ai.chat([{"role": "system", "content": GRADE}, {"role": "user", "content": text}], [TOOL], JUDGE)
+        try:
+            g = json.loads(message["tool_calls"][0]["function"]["arguments"])
+            return bool(g["right"]), str(g["why"])
+        except (KeyError, IndexError, TypeError, ValueError):
+            continue
+    raise ai.AIError("the judge gave no grade")
+
+
+def found(task, reply):
+    """Was a passage that proves the answer among the sources? None if the question needs none."""
+    if not task.get("wanted"):
+        return None
+    return any(re.match(re.escape(d) + " " + p, x) for x in reply["seen"] for d, p in task["wanted"])
+
+
+def read(name):
+    path = RUNS / f"{name}.jsonl"
+    return {r["q"]: r for r in map(json.loads, path.read_text().splitlines())} if path.exists() else {}
+
+
+async def run(name, locked):
+    RUNS.mkdir(exist_ok=True)
+    budget.watch(name)
+    done, tasks, gate = read(name), load(locked), asyncio.Semaphore(10)
+    await search.pool.open(wait=True)
+
+    async def one(task):
+        async with gate:
+            reply = await answer(task)
+            if reply["outcome"] == "error":
+                return
+            right, why = await grade(task, reply)
+        with (RUNS / f"{name}.jsonl").open("a") as f:
+            f.write(json.dumps({"q": task["q"], "kind": task["kind"], "right": right, "why": why, "found": found(task, reply), **reply}, ensure_ascii=False) + "\n")
+
+    results = await asyncio.gather(*(one(t) for t in tasks if t["q"] not in done), return_exceptions=True)
+    await search.pool.close()
+    if bad := [r for r in results if isinstance(r, BaseException)]:
+        print(len(bad), "failed:", Counter(f"{type(b).__name__}: {b}"[:200] for b in bad))
+    if missing := len(tasks) - len(read(name)):
+        print(missing, "answers are missing. Run again.")
+
+
+async def regrade(name):
+    """Grade the kept answers again, after the grading or an expected answer was corrected."""
+    budget.watch(f"grade {name}")
+    rows, tasks, gate = read(name), {t["q"]: t for t in [*load(), *load(True)]}, asyncio.Semaphore(12)
+
+    async def one(r):
+        async with gate:
+            r["right"], r["why"] = await grade(tasks[r["q"]], r)
+
+    await asyncio.gather(*(one(r) for r in rows.values()))
+    (RUNS / f"{name}.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows.values()))
+
+
+def runs(name):
+    """All repeats of a run."""
+    return [r for n in [name, *(f"{name}.{i}" for i in range(2, 9))] if (r := read(n))]
+
+
+def numbers(name):
+    every = [r for one in runs(name) for r in one.values()]
+    seconds = sorted(r["seconds"] for r in every)
+    needed = [r["found"] for r in every if r["found"] is not None]
+    return {"right": sum(r["right"] for r in every) / len(every), "n": len(every), "repeats": len(runs(name)), "usd": statistics.mean(r["cost_usd"] for r in every),
+            "median_s": statistics.median(seconds), "p95_s": seconds[int(len(seconds) * 0.95)], "found": sum(needed) / len(needed) if needed else None}
+
+
+def summary(name):
+    n = numbers(name)
+    each = ", ".join(str(sum(r["right"] for r in one.values())) for one in runs(name))
+    print(f"{name:<22} right {n['right']:.1%} ({each})  rule found {n['found'] or 0:.0%}  ${n['usd']:.5f} per answer, ${n['usd'] / max(n['right'], 0.01):.5f} per right answer  median {n['median_s']:.1f} s, p95 {n['p95_s']:.1f} s")
+
+
+def compare(old, new):
+    a, b = defaultdict(list), defaultdict(list)
+    for name, rows in ((old, a), (new, b)):
+        summary(name)
+        for one in runs(name):
+            for r in one.values():
+                rows[r["q"]].append(r["right"])
+    change = {q: statistics.mean(b[q]) - statistics.mean(a[q]) for q in a if q in b}
+    up, down = sorted(q for q, c in change.items() if c > 0), sorted(q for q, c in change.items() if c < 0)
+    n, k = len(up) + len(down), min(len(up), len(down))
+    chance = min(1, 2 * sum(math.comb(n, i) for i in range(k + 1)) / 2**n) if n else 1
+    print(f"better {len(up)}, worse {len(down)}, chance of such a difference by luck {chance:.0%}")
+    print("  better:", up, "\n  worse:", down)
+
+
+def show(name):
+    for r in read(name).values():
+        if not r["right"]:
+            print(f"\n[{r['kind']}] {r['q']}\n   ({r['outcome']}, {r['seconds']} s, rule found: {r['found']}) {r['text']}\n   grade: {r['why']}")
+
+
+if __name__ == "__main__":
+    command, *rest = sys.argv[1:]
+    if command == "run":
+        for setting in rest[1:]:
+            if "=" in setting:
+                key, value = setting.split("=", 1)
+                setattr(config, key, type(getattr(config, key))(value))
+        asyncio.run(run(rest[0], "--locked" in rest))
+        summary(rest[0])
+        print(f"spent so far ${budget.spent():.2f}")
+    elif command == "regrade":
+        asyncio.run(regrade(rest[0]))
+        summary(rest[0])
+    elif command == "compare":
+        compare(*rest)
+    else:
+        show(rest[0])
