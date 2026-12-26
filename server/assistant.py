@@ -66,7 +66,7 @@ Your task: answer the reader's question with give_answer.
 - Answer in the language of the question."""
 
 READ = """You read a question for a tool that knows companies, their owners, their business and EU sanctions rules. Don't answer it. Call plan.
-- companies: the proper names of the companies or people the question is about, at most 3, the most important first. Only names, without a description or place: "PCK" for "the PCK refinery in Schwedt". Write out abbreviations you know, such as "Volkswagen" for "VW". For a comparison name every company compared. For the company on the screen use exactly its name. Words such as "that one", "its owner", "the parent" or "they" mean a name from the earlier answer or from the list of owners: write that name. Empty if the question is only about rules, or if it names none and none is on the screen.
+- companies: the proper names of the companies or people the question is about, at most 3, the most important first. Only names, without a description or place: "PCK" for "the PCK refinery in Schwedt". Write out an abbreviation such as "VW" as "Volkswagen", and leave every other name as it was written. For a comparison name every company compared. For the company on the screen use exactly its name. Words such as "that one", "its owner", "the parent" or "they" mean a name from the earlier answer or from the list of owners: write that name. Empty if the question is only about rules, or if it names none and none is on the screen.
 - needs: what is needed to answer. "owners" = who owns it. "business" = what it does, revenue, staff, history, or which other companies it holds. "sanctions" = whether it is listed or frozen, and what the rules say. Empty for questions that have nothing to do with any of this. If the text is only a name: owners and business.
 - rule_query: only with "sanctions": a short search query in the words an EU regulation would use. Otherwise empty."""
 PLAN = {"type": "function", "function": {
@@ -190,7 +190,7 @@ async def read(s, question, history):
     """What the question is about and what it needs. Falls back to everything if the AI doesn't say."""
     screen_text = f"On the screen: {s.name}. Its owners: {', '.join(dict.fromkeys(s.label(r['owner']) for r in s.links[:12] if not r['owner'].startswith('private-'))) or 'none recorded'}." if s else "No company on the screen."
     before = "".join(f"\nEarlier question: {t['question']}\nEarlier answer: {re.sub(r' ?\[[0-9]+\]', '', t['answer'])[:400]}" for t in history[-2:])
-    message, cost = await ai.chat([{"role": "system", "content": READ}, {"role": "user", "content": f"{screen_text}{before}\nQuestion: {question}"}], [PLAN], usage=(usage := {}))
+    message, cost = await ai.chat([{"role": "system", "content": READ}, {"role": "user", "content": f"{screen_text}{before}\nQuestion: {question}"}], [PLAN], config.FAST_MODEL, usage=(usage := {}))
     try:
         plan = json.loads(message["tool_calls"][0]["function"]["arguments"])
         plan = {"companies": [w for c in plan["companies"][:3] if (w := str(c).strip()[:120])], "needs": [n for n in plan["needs"] if n in ("owners", "business", "sanctions")], "rule_query": str(plan["rule_query"])[:200]}
@@ -268,7 +268,7 @@ async def prepare(s, question, history, sources, steps, screenings):
     yield steps.start("read", "Reading the question")
     plan, cost, usage = await read(s, question, history)
     needs, parts = plan["needs"], []
-    yield steps.done(company=", ".join(plan["companies"]), needs=needs, model=config.MODEL, cost_usd=round(cost, 6), **usage)
+    yield steps.done(company=", ".join(plan["companies"]), needs=needs, model=config.FAST_MODEL, cost_usd=round(cost, 6), **usage)
     known, on_screen = [], s
     for wanted in plan["companies"]:
         if on_screen and names.plain(wanted) == names.plain(on_screen.name):
@@ -319,7 +319,7 @@ async def prepare(s, question, history, sources, steps, screenings):
     yield "ready", ("\n\n".join(p for p in parts if p) or "No sources were needed for this question.", s, cost)
 
 
-async def run(s, question=None, history=(), model=None, effort="low"):
+async def run(s, question=None, history=(), model=None, effort=None):
     """Yield ("step", {...}) around each step and finally ("reply", {...}). reply["cost_usd"] is always set.
 
     Without a question: the findings for company s. With a question s can be empty, then the question names the company.
@@ -357,7 +357,7 @@ async def run(s, question=None, history=(), model=None, effort="low"):
         for n in range(ROUNDS):
             yield steps.start("ai", "Asking the AI")
             usage = {}
-            message, price = await ai.chat(messages, tools if n < ROUNDS - 1 else [last], model, effort, usage)
+            message, price = await ai.chat(messages, tools if n < ROUNDS - 1 else [last], model, effort or config.EFFORT, usage)
             cost += price
             calls = message.get("tool_calls") or []
             yield steps.done(model=model or config.MODEL, cost_usd=round(price, 6), chose=[intent(c) for c in calls], why=[w for c in calls if (w := reason(c))], **usage)

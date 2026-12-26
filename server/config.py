@@ -21,6 +21,7 @@ APP_DSN = os.environ.get("APP_DSN", "postgresql://screening_app:dev@127.0.0.1:54
 APP_DB_PASSWORD = os.environ.get("APP_DB_PASSWORD", "dev")
 
 MODEL = os.environ.get("MODEL", "openai/gpt-6.1-terra")
+EFFORT = os.environ.get("EFFORT", "low")  # how long the model thinks
 FAST_MODEL = os.environ.get("FAST_MODEL", "openai/gpt-6-luna")  # picks passages, reads questions
 EMBED_MODEL = os.environ.get("EMBED_MODEL", "intfloat/multilingual-e5-large")
 
