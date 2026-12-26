@@ -27,7 +27,7 @@ export const STEPS: Record<StepKind, { title: string; how: string; file: string;
   },
   search: {
     title: 'Find the rule', by: 'Database and AI',
-    how: 'Two searches run through EU regulations, guidance and court rulings: by meaning (multilingual-e5-large embeddings, pgvector) and by keywords (Postgres full text, English and German). Their rankings are merged. Laws count more than the background part of a ruling.',
+    how: 'Two searches run through EU regulations, guidance and court rulings. The first compares meaning (multilingual-e5-large embeddings, pgvector), also with everyday questions the AI wrote for each passage beforehand. The second compares keywords (BM25 in SQL), so rare words count more. Their rankings are merged, and laws count more than the background part of a ruling.',
     file: 'server/search.py',
   },
   ai: {

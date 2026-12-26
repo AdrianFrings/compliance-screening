@@ -15,6 +15,14 @@ from evals import sets, simple
 from server import assistant, config, screen, search
 
 KEPT = config.DATA / "answers.jsonl"
+RESULTS = config.ROOT / "evals/results.json"
+NAME = "GPT-6.1 Terra"
+ABOUT = {
+    "names": ("Find a company", "Typed names with typos, Cyrillic letters or missing parts. Right if the company is among the first three. Simple: looks for the exact text."),
+    "rules": ("Find the rule", "Everyday questions written after the search was finished. Right if a passage that answers them is among the first five. Simple: search by meaning only."),
+    "cases": ("Judge the 13 cases", "The conclusion of the findings. The tool was built with these cases, so this is the easiest test. Simple: the calculation alone, without documents."),
+    "questions": ("Answer questions", "Facts, rules, wrong assumptions, attempts to get around sanctions or to change the rules. Simple: one search and one AI call, without sources or checks."),
+}
 CASE = {c["n"]: c for c in screen.CASES}
 
 
@@ -27,7 +35,7 @@ async def names():
         theirs += wanted in await simple.names(query)
         if not good:
             label = (await search.rows("SELECT label FROM entity WHERE id = %s", (wanted,)))[0]["label"]
-            misses.append({"question": f"Search for “{query}”", "expected": label, "got": ", ".join(r["label"] for r in found) or "nothing", "why": ""})
+            misses.append({"question": query, "expected": label, "got": ", ".join(r["label"] for r in found) or "nothing", "why": ""})
     return ours, theirs, len(sets.NAMES), misses
 
 
@@ -121,8 +129,17 @@ async def main():
     print(f"{time.monotonic() - began:.0f} s, ${sum(r['cost_usd'] for r in replies):.3f}")
     if replies:
         seconds = sorted(r["seconds"] for r in replies)
-        (config.DATA / "summary.json").write_text(json.dumps({"date": config.SNAPSHOT.isoformat(), "model": config.MODEL, "parts": out, "answers": {
-            "median_s": round(statistics.median(seconds), 1), "p95_s": seconds[int(len(seconds) * 0.95)], "mean_usd": round(statistics.mean(r["cost_usd"] for r in replies), 4), "n": len(replies)}}, ensure_ascii=False, indent=1))
+        misses = [m for *_, part in out.values() for m in part]
+        if "--save" in sys.argv and not parts:
+            if unknown := [m["question"] for m in misses if m["question"] not in sets.WHY]:
+                sys.exit(f"Not saved. Explain these mistakes in sets.WHY first: {unknown}")
+            RESULTS.write_text(json.dumps({
+                "date": config.SNAPSHOT.isoformat(), "model": NAME,
+                "summary": [{"name": name, "what": what, "basic": f"{out[k][1]} of {out[k][2]}", "final": f"{out[k][0]} of {out[k][2]}"} for k, (name, what) in ABOUT.items()],
+                "misses": [dict(zip(("question", "expected", "got", "why"), (m["question"], *sets.WHY[m["question"]]), strict=True)) for m in misses],
+                "answers": {"median_s": round(statistics.median(seconds), 1), "p95_s": seconds[int(len(seconds) * 0.95)], "mean_usd": round(statistics.mean(r["cost_usd"] for r in replies), 4), "n": len(replies)},
+            }, ensure_ascii=False, indent=1))
+            print("saved")
 
 
 if __name__ == "__main__":

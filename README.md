@@ -2,20 +2,49 @@
 
 Pick a company and find out who is really behind it. The tool follows real ownership data, applies the EU's 50% rule and shows the evidence. The visitor decides.
 
-**Status:** data import and ownership calculation work. Search, assistant and interface are not built yet.
+![The owner graph of one case](docs/graph.png)
 
-Demo, not legal advice.
+Demo, not legal advice. The app runs locally and is not online yet.
+
+## What it does
+1. **Match the name:** Cyrillic letters, legal forms, typos and look-alikes (Postgres with pg_trgm).
+2. **Follow the owners:** one recursive SQL query, up to six steps.
+3. **You decide** before you see any findings.
+4. **Add up the shares:** plain code, never the AI.
+5. **Find the rule:** search by meaning and keywords in EU regulations, guidance and court rulings.
+6. **Ask the AI:** it compares the calculation with the documents. It can search again or look up another company.
+7. **Check every claim:** code checks sources, numbers, names and the conclusion. Failed drafts go back to the AI.
+
+## Test results
+| Part | Simple version | Final version |
+|---|---|---|
+| Find a company | 10 of 26 | **25 of 26** |
+| Find the rule | 16 of 24 | **20 of 24** |
+| Judge the 13 cases | 9 of 13 | **13 of 13** |
+| Answer questions | 25 of 28 | **27 of 28** |
+
+The simple version is the obvious first attempt at each part. The mistakes of the final version are listed in the app under "Test results". The 13 cases were used while building, the questions for the rule search were written after it was finished.
+
+What the tests changed: the first keyword search made the rule search worse than searching by meaning alone. BM25 and AI-written everyday questions for each legal passage fixed that.
 
 ## Run it
 ```sh
 uv sync
 docker run -d --name screening-dev-db -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=screening \
   -p 127.0.0.1:5440:5432 pgvector/pgvector:pg17
+export OPENROUTER_API_KEY_FILE=path/to/key
 
 uv run python -m pipeline.extract path/to/entities.ftm.json   # about 10 seconds
-uv run python -m server.load
+uv run python -m server.load                                  # about 30 seconds, more the first time
+cd web && npm install && npm run build && cd ..
+uv run uvicorn server.main:app --port 8091
+```
+Tests:
+```sh
 uv run pytest
-uv run python checks/recount.py path/to/entities.ftm.json     # second calculation
+uv run python -m evals.run --save                             # live AI, about $0.20
+uv run python -m evals.cases --save                           # records the findings of the 13 cases
+uv run python checks/recount.py path/to/entities.ftm.json     # second calculation from the raw file
 ```
 The raw file is the OpenSanctions "default" collection of 26 December 2026 (`entities.ftm.json`, 2.6 GB). It is not in Git. Its licence is CC BY-NC 4.0.
 
@@ -33,8 +62,13 @@ The raw file is the OpenSanctions "default" collection of 26 December 2026 (`ent
 ## Files
 | Path | Content |
 |---|---|
-| `pipeline/extract.py` | Raw file to four small tables |
-| `server/ownership.py` | The 50% rule |
-| `server/graph.py` | Finds the owners of one company, up to six steps |
+| `pipeline/` | Raw file to small tables, legal texts, everyday questions |
+| `library/` | The legal texts, as Markdown |
+| `server/ownership.py`, `graph.py` | The 50% rule, and the owners of one company |
+| `server/names.py`, `search.py` | Name matching, search in companies and texts |
+| `server/assistant.py`, `verify.py` | The AI's work, and the check of every claim |
+| `server/main.py`, `limits.py` | Web server, spending limits |
+| `web/` | The page (React, own SVG graph) |
+| `cases/` | The 13 prepared cases, notes from public documents, recorded findings |
+| `evals/` | Test questions, comparison with the simple version, results |
 | `checks/recount.py` | Separate second calculation from the raw file |
-| `cases/` | The 13 prepared cases, and companies added by hand |
