@@ -70,7 +70,10 @@ def is_current(props):
 
 def regulation(props):
     found = re.search(r"CELEX:3(\d{4})R0*(\d+)", " ".join(props.get("sourceUrl", [])))
-    return f"{int(found[2])}/{found[1]}" if found else None
+    if not found:
+        return None
+    year, number = found[1], int(found[2])
+    return f"{year}/{number}" if int(year) >= 2015 else f"{number}/{year}"  # the EU changed the order in 2015
 
 
 def listing(entity):
@@ -83,16 +86,27 @@ def listing(entity):
     elif "eu_journal_sanctions" in sources:
         measure = first(props, "provisions") or ""
         kind, source = ("freeze" if measure == "Asset freeze" else "other"), "EU Official Journal"
+        if kind == "freeze" and "suspended" in (first(props, "status") or "").lower():
+            kind = "suspended"
     else:
         return None
     since = first(props, "listingDate") or first(props, "startDate")
     act = first(props, "reason") if "eu_fsf" in sources else None
+    entry = first(props, "recordId") if source == "EU Official Journal" else None
+    reason = " ".join(props.get("reason", [])) if entry else None
     url = next((u for u in props.get("sourceUrl", []) if "uri=" in u), None)
-    return [kind, source, first(props, "provisions"), regulation(props), act, since, url]
+    return [kind, source, first(props, "provisions"), regulation(props), act, since, url, entry, reason]
 
 
 def drop_unconfirmed(listings):
-    """An asset freeze that is over a year old and still missing from the consolidated list was probably lifted."""
+    """An asset freeze that is over a year old and still missing from the consolidated list was probably lifted.
+
+    A suspended freeze (Opet, listed on 17 December 2026) doesn't apply, whatever the other list says.
+    """
+    suspended = {row[0] for row in listings if row[1] == "suspended"}
+    for row in listings:
+        if row[1] == "freeze" and row[0] in suspended:
+            row[1] = "suspended"
     confirmed = {row[0] for row in listings if row[2] == "EU consolidated list"}
     year_ago = SNAPSHOT.replace(year=SNAPSHOT.year - 1).isoformat()
     for row in listings:
@@ -190,14 +204,16 @@ def main(path):
     frozen = {row[0] for row in listings if row[1] == "freeze"}
     used = {id_ for link in links for id_ in link[:2]}
     public, entities, aliases = hide_people(sorted(nodes), frozen, used)
+    companies = {e[0] for e in entities if e[2] == "company"}
+    public_reason = lambda id_: id_ in companies or id_ in used  # people who own nothing here don't need their story told
     DATA.mkdir(exist_ok=True)
     write("entity", ["id", "name", "kind", "countries", "frozen"], entities)
     write("alias", ["entity", "name"], sorted(aliases))
     write("link", ["owner", "asset", "share", "exact", "since", "sources"], sorted(merge_links(links, public), key=lambda r: r[:2]))
     write(
         "listing",
-        ["entity", "kind", "source", "measure", "regulation", "act", "since", "url"],
-        sorted({tuple(r) for r in listings if public.get(r[0]) == r[0]}, key=str),
+        ["entity", "kind", "source", "measure", "regulation", "act", "since", "url", "entry", "reason"],
+        sorted({(*r[:9], r[9] if public_reason(r[0]) else None) for r in listings if public.get(r[0]) == r[0]}, key=str),
     )
 
 

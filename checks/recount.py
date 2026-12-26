@@ -31,7 +31,7 @@ def lower_end(p):
     return max(found)
 
 
-raw, official, journal = {}, set(), {}
+raw, official, journal, paused = {}, set(), {}, set()
 with open(sys.argv[1], encoding="utf-8") as f:
     for line in f:
         head = line[:400]
@@ -48,10 +48,13 @@ with open(sys.argv[1], encoding="utf-8") as f:
                 official |= set(p.get("entity", []))
             elif "eu_journal_sanctions" in e["datasets"] and p.get("provisions") == ["Asset freeze"]:
                 day = (p.get("listingDate") or p.get("startDate") or [""])[0]
+                if p.get("status") == ["Suspended"]:
+                    paused |= set(p.get("entity", []))
+                    continue
                 for x in p.get("entity", []):
                     journal[x] = max(day, journal.get(x, ""))
 
-listed = official | {x for x, day in journal.items() if day >= YEAR_AGO}
+listed = (official | {x for x, day in journal.items() if day >= YEAR_AGO}) - paused
 
 # Walk every company until nothing changes any more, instead of following the chains outwards.
 holders = {}
