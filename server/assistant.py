@@ -62,13 +62,13 @@ Your task: answer the reader's question with give_answer.
 - Answer in the language of the question."""
 
 READ = """You read a question for a tool that knows companies, their owners, their business and EU sanctions rules. Don't answer it. Call plan.
-- company: the proper name of the company or person the question is about, as written. Only the name, without a description or place: "PCK" for "the PCK refinery in Schwedt". If it is about the company on the screen, use exactly that name. If it means an owner of that company, use the owner's name from the list. Empty if the question names none and none is on the screen, or if it is only about rules.
+- companies: the proper names of the companies or people the question is about, at most 3, the most important first. Only names, without a description or place: "PCK" for "the PCK refinery in Schwedt". Write out abbreviations you know, such as "Volkswagen" for "VW". For a comparison name every company compared. For the company on the screen use exactly its name. Words such as "that one", "its owner", "the parent" or "they" mean a name from the earlier answer or from the list of owners: write that name. Empty if the question is only about rules, or if it names none and none is on the screen.
 - needs: what is needed to answer. "owners" = who owns it. "business" = what it does, revenue, staff, history, or which other companies it holds. "sanctions" = whether it is listed or frozen, and what the rules say. Empty for questions that have nothing to do with any of this. If the text is only a name: owners and business.
 - rule_query: only with "sanctions": a short search query in the words an EU regulation would use. Otherwise empty."""
 PLAN = {"type": "function", "function": {
     "name": "plan", "description": "Say what the question needs.",
-    "parameters": {"type": "object", "properties": {"company": {"type": "string"}, "needs": {"type": "array", "items": {"type": "string", "enum": ["owners", "business", "sanctions"]}}, "rule_query": {"type": "string"}},
-                   "required": ["company", "needs", "rule_query"], "additionalProperties": False}}}
+    "parameters": {"type": "object", "properties": {"companies": {"type": "array", "items": {"type": "string"}, "maxItems": 3}, "needs": {"type": "array", "items": {"type": "string", "enum": ["owners", "business", "sanctions"]}}, "rule_query": {"type": "string"}},
+                   "required": ["companies", "needs", "rule_query"], "additionalProperties": False}}}
 WHY = {"type": "string", "description": "What is still missing, in at most 12 words, for the reader to follow. State no facts."}
 SEARCH = {"type": "function", "function": {
     "name": "search_library", "description": "Search the library. rules: EU regulations, EU best practices, court rulings, the German AWG. facts: the EU's reasons for listings and notes about the companies in this case.",
@@ -185,13 +185,13 @@ async def rules(sources, steps, query, s=None, question=None):
 async def read(s, question, history):
     """What the question is about and what it needs. Falls back to everything if the AI doesn't say."""
     screen_text = f"On the screen: {s.name}. Its owners: {', '.join(dict.fromkeys(s.label(r['owner']) for r in s.links[:12] if not r['owner'].startswith('private-'))) or 'none recorded'}." if s else "No company on the screen."
-    before = "".join(f"\nEarlier question: {t['question']}" for t in history[-2:])
+    before = "".join(f"\nEarlier question: {t['question']}\nEarlier answer: {re.sub(r' ?\[[0-9]+\]', '', t['answer'])[:400]}" for t in history[-2:])
     message, cost = await ai.chat([{"role": "system", "content": READ}, {"role": "user", "content": f"{screen_text}{before}\nQuestion: {question}"}], [PLAN], usage=(usage := {}))
     try:
         plan = json.loads(message["tool_calls"][0]["function"]["arguments"])
-        plan = {"company": str(plan["company"]).strip()[:120], "needs": [n for n in plan["needs"] if n in ("owners", "business", "sanctions")], "rule_query": str(plan["rule_query"])[:200]}
+        plan = {"companies": [w for c in plan["companies"][:3] if (w := str(c).strip()[:120])], "needs": [n for n in plan["needs"] if n in ("owners", "business", "sanctions")], "rule_query": str(plan["rule_query"])[:200]}
     except (KeyError, IndexError, ValueError, TypeError):
-        plan = {"company": "", "needs": ["owners", "business", "sanctions"], "rule_query": question}
+        plan = {"companies": [], "needs": ["owners", "business", "sanctions"], "rule_query": question}
     return plan, cost, usage
 
 
@@ -264,12 +264,16 @@ async def prepare(s, question, history, sources, steps, screenings):
     yield steps.start("read", "Reading the question")
     plan, cost, usage = await read(s, question, history)
     needs, parts = plan["needs"], []
-    yield steps.done(company=plan["company"], needs=needs, model=config.MODEL, cost_usd=round(cost, 6), **usage)
-    known, wanted, found = s, plan["company"], ()
-    if wanted and not (s and names.plain(wanted) == names.plain(s.name)):
+    yield steps.done(company=", ".join(plan["companies"]), needs=needs, model=config.MODEL, cost_usd=round(cost, 6), **usage)
+    known, on_screen = [], s
+    for wanted in plan["companies"]:
+        if on_screen and names.plain(wanted) == names.plain(on_screen.name):
+            known.append((on_screen, ()))
+            continue
         yield steps.start("match", f"Looking for {wanted}")
         found = await search.companies(wanted, 5)
-        chosen = await screen.screen(found[0]["id"]) if found and found[0]["match"] > 0.7 else None
+        best = next((f for f in found if f["match"] > 0.85 and f["known"]), None) if "business" in needs else None
+        chosen = await screen.screen((best or found[0])["id"]) if found and found[0]["match"] > 0.7 else None
         yield steps.done(**found_step(wanted, found, chosen and chosen.id))
         if chosen:
             if not s:
@@ -277,21 +281,28 @@ async def prepare(s, question, history, sources, steps, screenings):
                 yield "company", s.id
             if chosen.id not in [x.id for x in screenings]:
                 screenings.append(chosen)
+            known.append((chosen, found))
         else:
             parts.append(f"No company called {wanted} is in the data." + (f" Similar names: {', '.join(f['label'] for f in found)}." if found else ""))
-        known = chosen or s
+    if not known and s:
+        known = [(s, ())]
     if known and needs:
         yield steps.start("owners", "Following the owners")
-        yield steps.done(**screen.owners_step(known))
+        yield steps.done(**screen.owners_step(known[0][0]))
         yield steps.start("facts", "Collecting what is known")
-        text, documents = await about(sources, known, found)
-        parts.append(text)
-        if s and s is not known:
+        documents = []
+        for company, found in known:
+            text, more = await about(sources, company, found)
+            parts.append(text)
+            documents += more
+        if s not in [k for k, _ in known]:
             parts.append(sources.screening(s))
         if "business" in needs and "owners" in needs:  # "and what else do they own?"
-            above = [(r["owner"], known.label(r["owner"])) for r in known.links if r["step"] == 1 and not r["owner"].startswith("private-")][:3]
+            main = known[0][0]
+            above = [(r["owner"], main.label(r["owner"])) for r in main.links if r["step"] == 1 and not r["owner"].startswith("private-")][:3]
             parts.append(await profile.tell(sources, above))
         yield steps.done(documents=[{"title": x["title"], "publisher": x["detail"].split(",")[0], "date": ""} for x in sources.items if x["kind"] == "web" or x["key"].startswith("h:")] + [{"title": d["title"], "publisher": d["publisher"], "date": d["date"]} for d in documents])
+    known = known[0][0] if known else None
     if "sanctions" in needs:
         if known:
             yield steps.start("shares", "Adding up the shares")

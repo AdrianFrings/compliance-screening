@@ -144,6 +144,11 @@ def compare(old, new):
         for one in runs(name):
             for r in one.values():
                 rows[r["q"]].append(r["right"])
+    kinds = {t["q"]: t["kind"] for t in [*load(), *load(True)]}
+    for kind in dict.fromkeys(kinds.values()):
+        x, y = ([v for q, v in rows.items() if kinds.get(q) == kind] for rows in (a, b))
+        if x and y:
+            print(f"   {kind:<10} {statistics.mean(map(statistics.mean, x)):.0%} -> {statistics.mean(map(statistics.mean, y)):.0%}")
     change = {q: statistics.mean(b[q]) - statistics.mean(a[q]) for q in a if q in b}
     up, down = sorted(q for q, c in change.items() if c > 0), sorted(q for q, c in change.items() if c < 0)
     n, k = len(up) + len(down), min(len(up), len(down))
