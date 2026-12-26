@@ -1,0 +1,145 @@
+# What public documents say about the case companies, in our own words. Each note was checked against
+# its source on 26 December 2026. No note claims more than the source does.
+# about: the companies it belongs to.  link: what it adds to one line in the graph (owner, asset, text).
+- id: alpha-bank-unicredit
+  about: [extra-alpha-bank-gr]
+  title: UniCredit's stake in Alpha Bank
+  publisher: UniCredit press release
+  date: 2026-01-05
+  url: https://www.unicreditgroup.eu/en/press-media/press-releases-price-sensitive/2026/january/unicredit-increases-its-direct-stake-and-voting-rights-in-alpha-.html
+  text: >
+    UniCredit, an Italian bank, holds about 29.8% of Alpha Bank S.A. in Athens and is its largest shareholder.
+    Alpha Bank S.A. is a Greek bank. It is a different company from Alfa-Bank in Moscow.
+- id: fes-owners
+  about: [NK-BVxJYey2LUaFgEDXjYzhCx]
+  title: Remondis keeps 49% of FES
+  publisher: ZfK, trade journal for municipal companies
+  date: "2020"
+  url: https://www.zfk.de/entsorgung/abfallwirtschaft/remondis-sichert-sich-49-prozent-anteil-an-fes
+  text: >
+    The City of Frankfurt holds 51% of the waste company FES. After a tender in 2020 it awarded the other 49% to Remondis again, for 20 years.
+- id: inter-rao-lietuva-shareholders
+  about: [NK-kogYwiSMy6g8LTB4d36DuS, NK-5M4KpbbD6EZ3PuM2ExxEdu]
+  title: Shareholders of Inter RAO Lietuva
+  publisher: Company website
+  date: 2026-12-26
+  url: https://interrao.lt/en/for-investors/shareholders-structure/
+  text: >
+    RAO Nordic Oy, a Finnish company controlled by Inter RAO, is the main shareholder of AB Inter RAO Lietuva with 51%.
+    Scaent Baltic, a Lithuanian company, holds 29.11%. Other shareholders hold 19.89%.
+  link: {owner: NK-5M4KpbbD6EZ3PuM2ExxEdu, asset: NK-kogYwiSMy6g8LTB4d36DuS, text: 51%}
+- id: inter-rao-data
+  about: [NK-kogYwiSMy6g8LTB4d36DuS]
+  title: Limits of the ownership data for Inter RAO Lietuva
+  publisher: Our own check of the data
+  date: 2026-12-26
+  text: >
+    The ownership data names RAO Nordic and Inter RAO as owners of Inter RAO Lietuva but gives no percentages.
+    It also mixes the company up with its Latvian sister company, SIA Inter RAO Latvia. The company's own shareholder page has the percentages.
+    In May 2026 the minority shareholders voted to split off their part of the company. We found no source saying whether this has happened.
+- id: tsargrad-chain
+  about: [NK-QzvQuVaatQC4DH6ACU7t88]
+  title: Where the Tsargrad chain comes from
+  publisher: Our own check of the data
+  date: 2026-12-26
+  text: >
+    All three links between Tsargrad Park and its final owner come from the Russian company register, with 100% each.
+    We found no second source for the lowest link, Imenie Tsargrad as owner of Tsargrad Park.
+- id: fintech-platform-founding
+  about: [ru-inn-9710142278]
+  title: Banks found a joint payment company
+  publisher: Forbes Russia
+  date: 2025-01
+  url: https://www.forbes.ru/tekhnologii/528732-sber-al-fa-bank-i-t-bank-sozdali-docernuu-kompaniu-dla-razvitia-plateznyh-resenij
+  text: >
+    Forbes Russia reported in January 2025 that Sber, Alfa-Bank and T-Bank founded a joint company for payment technology, Fintech Platform.
+    According to the Russian company register, T-Bank and Alfa-Bank hold 27.5% each and Digital Assets LLC holds 45%.
+- id: naa-founding
+  about: [ru-inn-7731320369]
+  title: Four broadcasters found the National Advertising Alliance
+  publisher: Vesti.ru
+  date: "2016"
+  url: https://www.vesti.ru/article/1687921
+  text: >
+    The National Advertising Alliance was founded in 2016 by National Media Group, VGTRK, Channel One and Gazprom-Media with 25% each.
+    It sells television advertising for them.
+- id: mts-shareholders
+  about: [NK-hhaaQyrQs6VrarNdyxBGqa]
+  title: MTS shareholder structure
+  publisher: MTS investor relations
+  date: 2026-09
+  url: https://ir.mts.ru/en/investors/shares/shareholder_structure/
+  text: >
+    Sistema holds 42.09% of MTS. This includes 11.03% held by its subsidiary Sistema Telecom Assets.
+    The free float is 52.23%, spread over many investors. MTS and its own subsidiaries hold the rest.
+    The ownership data shows only Sistema's direct stake of 31.06%.
+  link: {owner: NK-iug77aFLjrD5aszCuhtyhb, asset: NK-hhaaQyrQs6VrarNdyxBGqa, text: 42.09%}
+- id: madras-shareholders
+  about: [NK-HJSuj7iaXoZfRGctjzHjr5]
+  title: Madras Fertilizers shareholding pattern
+  publisher: Emkay Global, stock broker
+  date: 2026-09
+  url: https://www.emkayglobal.com/company-info/shareholding/madras-fertilizers-ltd
+  text: >
+    The Government of India holds 59.5% of Madras Fertilizers. Naftiran Intertrade holds 25.77%. The rest is traded on the stock exchange.
+- id: rosneft-trusteeship
+  about: [NK-KxcncJ3f4EHhkCD8NdLPBm, NK-Jr6jYf2WydqF4p8VL6RCZR]
+  title: Germany places Rosneft's German companies under trusteeship
+  publisher: Federal Ministry for Economic Affairs and Energy, press release
+  date: 2026-02-28
+  url: https://www.bundeswirtschaftsministerium.de/Redaktion/DE/Pressemitteilungen/2026/02/20260228-bundesregierung-ordnet-treuhandverwaltung-ueber-deutsche-rosneft-toechter-auf-neuer-rechtsgrundlage-an.html
+  text: >
+    The German government has placed Rosneft Deutschland GmbH and RN Refining & Marketing GmbH under trusteeship. The legal basis is section 6a of the Foreign Trade Act (AWG).
+    The Federal Network Agency is the trustee. The voting rights of the shareholders pass to it, and their power to dispose of the companies is restricted. Trusteeship is not ownership.
+    According to the ministry, the EU's transaction ban on Rosneft also covers EU subsidiaries that act for it or on its instructions.
+    EU law makes an exception for companies under public trusteeship. The trusteeship therefore protects both companies from falling under the ban themselves.
+- id: rosneft-listing
+  about: [NK-KxcncJ3f4EHhkCD8NdLPBm, NK-Jr6jYf2WydqF4p8VL6RCZR]
+  title: Which EU measures apply to Rosneft
+  publisher: Our own check of the EU lists
+  date: 2026-12-26
+  text: >
+    Rosneft is not on the EU's asset-freeze list in Annex I of Regulation 269/2014. It is subject to the transaction ban in Article 5aa of Regulation 833/2014, which is a different measure.
+    A transaction ban forbids doing business with a company. It does not freeze the company's funds.
+- id: pck-owners
+  about: [NK-Jr6jYf2WydqF4p8VL6RCZR]
+  title: Shareholders of PCK Raffinerie
+  publisher: PCK company website
+  date: 2026-12-26
+  url: https://www.pck.de/en/company
+  text: >
+    Rosneft Deutschland holds 37.5% of the refinery company PCK, Shell holds 37.5% and AET holds 25%.
+- id: pck-calculation
+  about: [NK-Jr6jYf2WydqF4p8VL6RCZR]
+  title: Rosneft's combined part of PCK
+  publisher: Our own check of the data
+  date: 2026-12-26
+  text: >
+    AET belongs to RN Refining & Marketing for two thirds (66.7%) and to Eni for one third. RN Refining & Marketing is a German subsidiary of Rosneft.
+    Together, Rosneft's two German companies stand behind 54.17% of PCK (37.5% directly plus two thirds of AET's 25%).
+    The ownership data names the German state as owner of RN Refining & Marketing. That is a mistake: the state is only the trustee.
+- id: pilsen-steel-sale
+  about: [NK-9wqXxXSy4UGYREurBKewmF]
+  title: Max Aicher takes over the bankrupt Pilsen Steel
+  publisher: ČT24, Czech public television
+  date: 2020-06-30
+  url: https://ct24.ceskatelevize.cz/clanek/ekonomika/zkrachovalou-firmu-pilsen-steel-prevezme-nemecka-skupina-max-aicher-47807
+  text: >
+    Pilsen Steel went bankrupt in June 2019. The insolvency administrator sold the steelworks to Max Aicher Pilsen, part of the German group Max Aicher, from 1 July 2020.
+    About 40 employees moved to the new owner. Vnesheconombank, today VEB.RF, was one of the largest creditors and agreed to the sale.
+- id: pilsen-steel-data
+  about: [NK-9wqXxXSy4UGYREurBKewmF]
+  title: Limits of the ownership data for Pilsen Steel
+  publisher: Our own check of the data
+  date: 2026-12-26
+  text: >
+    The ownership data still shows VEB.RF as owner of 100% of Pilsen Steel s.r.o. since July 2015. It doesn't mention the bankruptcy or the sale of the steelworks.
+    We found no source saying who owns the old company Pilsen Steel s.r.o. today. A current extract from the Czech company register would settle it.
+- id: zf-owners
+  about: [NK-8LhJSkZv4zgjehBUuTfGWD]
+  title: Shareholders of ZF
+  publisher: ZF company website
+  date: 2026-12-26
+  url: https://www.zf.com/mobile/en/company/company.html
+  text: >
+    ZF Friedrichshafen AG belongs to two foundations: the Zeppelin Foundation holds 93.8% and the Dr. Jürgen and Irmgard Ulderup Foundation holds 6.2%.
