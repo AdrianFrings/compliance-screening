@@ -1,17 +1,21 @@
-DROP TABLE IF EXISTS listing, link, alias, entity CASCADE;
+CREATE EXTENSION IF NOT EXISTS vector;
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+DROP TABLE IF EXISTS passage, document, listing, link, alias, entity CASCADE;
 
 CREATE TABLE entity (
     id        text PRIMARY KEY,
     name      text NOT NULL,
+    label     text NOT NULL,              -- short name in Latin letters
     kind      text NOT NULL CHECK (kind IN ('company', 'person', 'unknown')),
     countries text,
     frozen    boolean NOT NULL,           -- on an EU asset-freeze list
     -- second lock behind pipeline/extract.py: nobody unlisted can have a name
-    CHECK (kind = 'company' OR frozen OR name IN ('Private person', 'Name withheld'))
+    CHECK (kind = 'company' OR frozen OR (name IN ('Private person', 'Name withheld') AND label = name))
 );
 CREATE TABLE alias (
     entity text NOT NULL REFERENCES entity,
-    name   text NOT NULL
+    name   text NOT NULL,
+    key    text NOT NULL                  -- how it sounds, without legal form (server/names.py)
 );
 CREATE TABLE link (
     owner   text NOT NULL REFERENCES entity,
@@ -24,11 +28,36 @@ CREATE TABLE link (
 );
 CREATE TABLE listing (
     entity     text NOT NULL REFERENCES entity,
-    kind       text NOT NULL CHECK (kind IN ('freeze', 'other', 'unconfirmed')),
+    kind       text NOT NULL CHECK (kind IN ('freeze', 'suspended', 'other', 'unconfirmed')),
     source     text NOT NULL,
     measure    text,
     regulation text,
     act        text,
     since      text,
-    url        text
+    url        text,
+    entry      text,                      -- number in the regulation's annex
+    reason     text                       -- the EU's own words
 );
+CREATE TABLE document (
+    id        text PRIMARY KEY,
+    title     text NOT NULL,
+    short     text NOT NULL,
+    kind      text NOT NULL CHECK (kind IN ('law', 'guidance', 'ruling', 'listing', 'note')),
+    publisher text NOT NULL,
+    date      text NOT NULL,
+    version   text,
+    url       text,
+    about     text[] NOT NULL DEFAULT '{}'  -- companies a note or listing belongs to
+);
+CREATE TABLE passage (
+    id        serial PRIMARY KEY,
+    document  text NOT NULL REFERENCES document,
+    place     text NOT NULL,              -- "Article 2", "Paragraph 63"
+    body      text NOT NULL,
+    embedding vector(1024) NOT NULL,
+    words     tsvector GENERATED ALWAYS AS (
+        to_tsvector('english', place || ' ' || body) || to_tsvector('german', place || ' ' || body)) STORED
+);
+
+CREATE TABLE IF NOT EXISTS spending (who text, day date, usd double precision NOT NULL, PRIMARY KEY (who, day));
+CREATE TABLE IF NOT EXISTS daily_salt (day date PRIMARY KEY, salt text NOT NULL);

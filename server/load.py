@@ -1,36 +1,168 @@
-"""Load data/*.csv.gz into Postgres.   uv run python -m server.load"""
+"""Load the tables, the legal texts and the case notes into Postgres.   uv run python -m server.load"""
 
+import asyncio
+import csv
 import gzip
+import hashlib
+import json
+import re
+import sys
+from collections import defaultdict
+from multiprocessing import Pool
 
 import psycopg
 import yaml
+from psycopg import sql
 
-from server.config import DATA, OWNER_DSN, ROOT
+from server import ai
+from server.config import APP_DB_PASSWORD, DATA, OWNER_DSN, ROOT
+from server.names import display, key
 
-TABLES = ["entity", "alias", "link", "listing"]
+VECTORS = DATA / "vectors.jsonl.gz"  # embeddings already paid for, by hash of the text
+WORDS = 230  # per passage
+
+
+def table(name):
+    csv.field_size_limit(10**7)
+    with gzip.open(DATA / f"{name}.csv.gz", "rt", encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def labelled(job):
+    name, others = job
+    return display(name, others)
+
+
+def load_companies(db):
+    entities, aliases = table("entity"), table("alias")
+    links = [{**r, "share": r["share"] or None, "since": r["since"] or None} for r in table("link")]
+    for extra in yaml.safe_load((ROOT / "cases/extra.yaml").read_text()):
+        entities.append({"id": extra["id"], "name": extra["name"], "kind": "company", "countries": extra["country"], "frozen": "False"})
+        aliases.append({"entity": extra["id"], "name": extra["name"]})
+        links += [{"owner": o["owner"], "asset": extra["id"], "share": o["share"], "exact": "True", "since": o["since"], "sources": o["source"]} for o in extra["owners"]]
+    fixed = yaml.safe_load((ROOT / "cases/names.yaml").read_text())
+    aliases += [{"entity": id_, "name": name} for id_, name in fixed.items()]
+    others = defaultdict(list)
+    for a in aliases:
+        others[a["entity"]].append(a["name"])
+    with Pool() as pool:
+        labels = pool.map(labelled, [(e["name"], others[e["id"]]) for e in entities], 2000)
+        keys = pool.map(key, [a["name"] for a in aliases], 5000)
+    copy(db, "entity (id, name, label, kind, countries, frozen)",
+         ([e["id"], e["name"], fixed.get(e["id"], label), e["kind"], e["countries"] or None, e["frozen"]] for e, label in zip(entities, labels, strict=True)))
+    copy(db, "alias (entity, name, key)", ([a["entity"], a["name"], k] for a, k in zip(aliases, keys, strict=True)))
+    copy(db, "link (owner, asset, share, exact, since, sources)", ([r[c] for c in ("owner", "asset", "share", "exact", "since", "sources")] for r in links))
+    columns = ["entity", "kind", "source", "measure", "regulation", "act", "since", "url", "entry", "reason"]
+    copy(db, f"listing ({', '.join(columns)})", ([r[c] or None for c in columns] for r in table("listing")))
+
+
+def copy(db, target, rows):
+    with db.cursor().copy(f"COPY {target} FROM STDIN") as out:
+        for row in rows:
+            out.write_row(row)
+
+
+def split(body, size=WORDS):
+    """Cut a long text at line ends into passages of roughly equal size."""
+    parts, now = [], []
+    lines = [s for line in body.split("\n") if line.strip() for s in ([line] if len(line.split()) <= size else re.split(r"(?<=[.;]) (?=[A-Z(a-z])", line))]
+    for line in lines:
+        if now and sum(len(x.split()) for x in now) + len(line.split()) > size:
+            parts.append("\n".join(now))
+            now = []
+        now.append(line)
+    return parts + ["\n".join(now)] if now else parts
+
+
+def library():
+    """(document, [(place, text)]) for every legal text."""
+    for path in sorted((ROOT / "library").glob("*.md")):
+        _, head, body = path.read_text(encoding="utf-8").split("---\n", 2)
+        doc = {k: str(v) for k, v in yaml.safe_load(head).items()} | {"id": path.stem, "about": []}
+        parts = [p.split("\n", 1) for p in body.split("\n## ") if p.strip()]
+        yield doc, [(place.removeprefix("## ").strip().replace(" | ", ", "), text) for place, text in ((p[0].strip(), p[1]) for p in parts) for text in split(text)]
+
+
+def notes():
+    for n in yaml.safe_load((ROOT / "cases/notes.yaml").read_text()):
+        yield {"id": n["id"], "title": n["title"], "short": n["title"], "kind": "note", "publisher": n["publisher"], "date": str(n["date"]), "url": n.get("url"), "about": n["about"]}, [(n["publisher"], n["text"].strip())]
+
+
+def listings(db):
+    """The EU's reasons for every company it froze, and for listed people who own a company."""
+    rows = db.execute("""SELECT DISTINCT ON (l.entity) l.entity, e.label, l.regulation, l.entry, l.since, l.url, l.reason, l.kind
+                         FROM listing l JOIN entity e ON e.id = l.entity
+                         WHERE l.reason IS NOT NULL AND l.kind IN ('freeze', 'suspended') ORDER BY l.entity, l.since""").fetchall()
+    for id_, label, regulation, entry, since, url, reason, kind in rows:
+        doc = {"id": f"listing-{id_}", "title": f"EU listing of {label}", "short": f"Listing of {label}", "kind": "listing", "publisher": f"Regulation {regulation}, Annex, entry {entry}",
+               "date": since, "url": url, "version": "The freeze is suspended." if kind == "suspended" else None, "about": [id_]}
+        head = f"{label}. Listed since {since} in Regulation {regulation}, entry {entry}." + (" The asset freeze is suspended." if kind == "suspended" else "")
+        yield doc, [("Reasons", f"{head}\n{part}") for part in split(reason)]
+
+
+def vectors(texts):
+    """Embeddings for all texts. Only new texts are sent to the model."""
+    stored = {}
+    if VECTORS.exists():
+        with gzip.open(VECTORS, "rt") as f:
+            stored = {r["h"]: r["v"] for r in map(json.loads, f)}
+    hashed = {hashlib.sha256(t.encode()).hexdigest()[:24]: t for t in texts}
+    new = [h for h in hashed if h not in stored]
+    print(f"embeddings: {len(hashed):,} needed, {len(new):,} new", flush=True)
+
+    async def fetch():
+        gate = asyncio.Semaphore(6)
+
+        async def batch(part):
+            async with gate:
+                return part, await ai.embed([f"passage: {hashed[h]}" for h in part])
+
+        for done in asyncio.as_completed([batch(new[i:i + 48]) for i in range(0, len(new), 48)]):
+            part, found = await done
+            stored.update({h: [round(x, 5) for x in v] for h, v in zip(part, found, strict=True)})
+
+    try:
+        if new:
+            asyncio.run(fetch())
+    finally:
+        with gzip.open(VECTORS, "wt", compresslevel=4) as f:
+            f.writelines(json.dumps({"h": h, "v": v}) + "\n" for h, v in stored.items())
+    return [stored[hashlib.sha256(t.encode()).hexdigest()[:24]] for t in texts]
+
+
+def load_library(db):
+    documents = [*library(), *notes(), *listings(db)]
+    rows = [(doc["id"], place, text) for doc, parts in documents for place, text in parts]
+    title = {doc["id"]: doc["title"] for doc, _ in documents}
+    found = vectors([f"{title[d]}, {place}\n{text}" for d, place, text in rows])
+    columns = ["id", "title", "short", "kind", "publisher", "date", "version", "url", "about"]
+    copy(db, f"document ({', '.join(columns)})", ([doc.get(c) for c in columns] for doc, _ in documents))
+    copy(db, "passage (document, place, body, embedding)", ([*row, str(v)] for row, v in zip(rows, found, strict=True)))
+
+
+def app_role(db):
+    """The web server may read everything and only write its spending limits."""
+    if not db.execute("SELECT 1 FROM pg_roles WHERE rolname = 'screening_app'").fetchone():
+        db.execute("CREATE ROLE screening_app LOGIN")
+    db.execute(sql.SQL("ALTER ROLE screening_app PASSWORD {}").format(APP_DB_PASSWORD))
+    db.execute("GRANT SELECT ON entity, alias, link, listing, document, passage TO screening_app")
+    db.execute("GRANT SELECT, INSERT, UPDATE, DELETE ON spending, daily_salt TO screening_app")
 
 
 def main():
     with psycopg.connect(OWNER_DSN) as db:
         db.execute((ROOT / "server/schema.sql").read_text())
-        for table in TABLES:
-            with gzip.open(DATA / f"{table}.csv.gz", "rb") as f, db.cursor().copy(f"COPY {table} FROM STDIN (FORMAT csv, HEADER)") as out:
-                while chunk := f.read(1 << 20):
-                    out.write(chunk)
-        for extra in yaml.safe_load((ROOT / "cases/extra.yaml").read_text()):
-            db.execute("INSERT INTO entity VALUES (%(id)s, %(name)s, 'company', %(country)s, false)", extra)
-            db.execute("INSERT INTO alias VALUES (%(id)s, %(name)s)", extra)
-            for link in extra["owners"]:
-                db.execute(
-                    "INSERT INTO link VALUES (%(owner)s, %(asset)s, %(share)s, true, %(since)s, %(source)s)",
-                    link | {"asset": extra["id"]},
-                )
-        db.execute("CREATE INDEX ON alias (entity); CREATE INDEX ON link (asset); CREATE INDEX ON listing (entity)")
-        counts = {t: db.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in TABLES}
+        load_companies(db)
+        db.execute("CREATE INDEX ON alias (entity); CREATE INDEX ON alias (key); CREATE INDEX ON alias USING gin (key gin_trgm_ops)")
+        db.execute("CREATE INDEX ON link (asset); CREATE INDEX ON link (owner); CREATE INDEX ON listing (entity)")
+        load_library(db)
+        db.execute("CREATE INDEX ON passage USING gin (words); CREATE INDEX ON passage (document); CREATE INDEX ON document USING gin (about)")
+        app_role(db)
+        counts = {t: db.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in ("entity", "alias", "link", "listing", "document", "passage")}
     with psycopg.connect(OWNER_DSN, autocommit=True) as db:
         db.execute("ANALYZE")
     print(counts)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
