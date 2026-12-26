@@ -1,0 +1,129 @@
+"""All tests behind the "Test results" page.   uv run python -m evals.run [names] [rules] [cases] [questions] [--save]
+
+Without a name every part runs. Costs about $0.15. Answers are kept in data/answers.jsonl, so that an interrupted
+run continues where it stopped and a person can read every answer. Delete the file for a fresh run.
+"""
+
+import asyncio
+import json
+import re
+import statistics
+import sys
+import time
+
+from evals import sets, simple
+from server import assistant, config, screen, search
+
+KEPT = config.DATA / "answers.jsonl"
+CASE = {c["n"]: c for c in screen.CASES}
+
+
+async def names():
+    ours, theirs, misses = 0, 0, []
+    for query, wanted in sets.NAMES:
+        found = await search.companies(query, 3)
+        good = wanted in [r["id"] for r in found]
+        ours += good
+        theirs += wanted in await simple.names(query)
+        if not good:
+            label = (await search.rows("SELECT label FROM entity WHERE id = %s", (wanted,)))[0]["label"]
+            misses.append({"question": f"Search for “{query}”", "expected": label, "got": ", ".join(r["label"] for r in found) or "nothing", "why": ""})
+    return ours, theirs, len(sets.NAMES), misses
+
+
+async def rules():
+    def right(rows, wanted):
+        return any(r["document"] == d and re.match(p, r["place"]) for r in rows for d, p in wanted)
+
+    async def one(query, wanted):
+        final, basic = await search.passages(query, 5), await search.passages(query, 5, basic=True)
+        return query, wanted, final, right(final, wanted), right(basic, wanted)
+
+    done = await asyncio.gather(*(one(*x) for x in sets.RULES))
+    misses = [{"question": q, "expected": " or ".join(f"{d}, {p}" for d, p in w), "got": ", ".join(f"{r['document']} {r['place']}" for r in f), "why": ""} for q, w, f, ok, _ in done if not ok]
+    return sum(d[3] for d in done), sum(d[4] for d in done), len(done), misses
+
+
+def judge(task, reply):
+    """What is wrong with an answer, by fixed patterns. A person has read all answers as well."""
+    _, _, outcomes, must, never = task
+    text = re.sub(r"\[\d+\]", "", reply.get("text") or reply.get("headline") or "")
+    wrong = [f"outcome {reply['outcome']}"] if reply["outcome"] not in outcomes else []
+    wrong += [f"missing: {p}" for p in must if not re.search(p, text, re.I)]
+    return wrong + [f"must not say: {p}" for p in never if re.search(p, text, re.I)]
+
+
+async def full(s, question=None):
+    async for kind, data in assistant.run(s, question):
+        if kind == "reply":
+            return {k: v for k, v in data.items() if k not in ("sources", "_seen")}
+
+
+async def ask(jobs):
+    """Answers by key, from the file or from the AI."""
+    kept = {r["key"]: r["reply"] for r in map(json.loads, KEPT.read_text().splitlines())} if KEPT.exists() else {}
+    gate = asyncio.Semaphore(6)
+
+    async def one(key, make):
+        async with gate:
+            reply = await make()
+        if reply["outcome"] != "error":  # a broken connection is not an answer
+            kept[key] = reply
+            with KEPT.open("a") as f:
+                f.write(json.dumps({"key": key, "reply": reply}, ensure_ascii=False) + "\n")
+
+    await asyncio.gather(*(one(k, m) for k, m in jobs.items() if k not in kept))
+    if missing := [k for k in jobs if k not in kept]:
+        sys.exit(f"{len(missing)} answers are missing because the AI didn't reply. Run again to fill them in.")
+    return {k: kept[k] for k in jobs}
+
+
+async def answers():
+    screens = {n: await screen.screen(c["id"]) for n, c in CASE.items()}
+    jobs = {f"case {n}": lambda s=s: full(s) for n, s in screens.items()}
+    for task in sets.QUESTIONS:
+        s, q = screens[task[0]], task[1]
+        jobs[f"final {task[0]} {q}"] = lambda s=s, q=q: full(s, q)
+        jobs[f"simple {task[0]} {q}"] = lambda s=s, q=q: simple.answer(s, q)
+    got = await ask(jobs)
+    cases = {n: got[f"case {n}"] for n in CASE}
+    case_misses = [{"question": CASE[n]["name"], "expected": CASE[n]["answer"], "got": r.get("verdict", r["outcome"]), "why": ""} for n, r in cases.items() if r.get("verdict") != CASE[n]["answer"]]
+    ours, theirs, misses = 0, 0, []
+    for task in sets.QUESTIONS:
+        r, b = got[f"final {task[0]} {task[1]}"], got[f"simple {task[0]} {task[1]}"]
+        wrong, wrong_simple = judge(task, r), judge(task, b)
+        ours += not wrong
+        theirs += not wrong_simple
+        print(f"\n{'ok   ' if not wrong else 'WRONG'} {task[1]}\n   final  ({r['outcome']}) {r['text']} {wrong or ''}\n   simple ({b['outcome']}) {b['text']} {wrong_simple or ''}")
+        if wrong:
+            misses.append({"question": task[1], "expected": "; ".join(wrong), "got": r["text"], "why": ""})
+    replies = [*cases.values(), *(got[f"final {t[0]} {t[1]}"] for t in sets.QUESTIONS)]
+    return {"cases": (len(CASE) - len(case_misses), sum(simple.verdict(screens[n]) == c["answer"] for n, c in CASE.items()), len(CASE), case_misses),
+            "questions": (ours, theirs, len(sets.QUESTIONS), misses)}, replies
+
+
+async def main():
+    parts = [a for a in sys.argv[1:] if not a.startswith("-")]
+    await search.pool.open(wait=True)
+    began, out, replies = time.monotonic(), {}, []
+    if not parts or "names" in parts:
+        out["names"] = await names()
+    if not parts or "rules" in parts:
+        out["rules"] = await rules()
+    if not parts or "answers" in parts:
+        more, replies = await answers()
+        out |= more
+    await search.pool.close()
+    for name, (ours, theirs, n, misses) in out.items():
+        print(f"\n{name}: final {ours} of {n}, simple {theirs} of {n}")
+        for m in misses:
+            print("  ", m["question"], "| expected:", m["expected"], "| got:", m["got"])
+    print(f"{time.monotonic() - began:.0f} s, ${sum(r['cost_usd'] for r in replies):.3f}")
+    if replies:
+        seconds = sorted(r["seconds"] for r in replies)
+        (config.DATA / "summary.json").write_text(json.dumps({"date": config.SNAPSHOT.isoformat(), "model": config.MODEL, "parts": out, "answers": {
+            "median_s": round(statistics.median(seconds), 1), "p95_s": seconds[int(len(seconds) * 0.95)], "mean_usd": round(statistics.mean(r["cost_usd"] for r in replies), 4), "n": len(replies)}}, ensure_ascii=False, indent=1))
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

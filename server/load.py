@@ -19,6 +19,7 @@ from server.config import APP_DB_PASSWORD, DATA, OWNER_DSN, ROOT
 from server.names import display, key
 
 VECTORS = DATA / "vectors.jsonl.gz"  # embeddings already paid for, by hash of the text
+QUESTIONS = ROOT / "library/questions.json"
 WORDS = 230  # per passage
 
 
@@ -100,6 +101,10 @@ def listings(db):
         yield doc, [("Reasons", f"{head}\n{part}") for part in split(reason)]
 
 
+def mark(document, place, text):
+    return hashlib.sha256(f"{document}|{place}|{text}".encode()).hexdigest()[:16]
+
+
 def vectors(texts):
     """Embeddings for all texts. Only new texts are sent to the model."""
     stored = {}
@@ -134,10 +139,13 @@ def load_library(db):
     documents = [*library(), *notes(), *listings(db)]
     rows = [(doc["id"], place, text) for doc, parts in documents for place, text in parts]
     title = {doc["id"]: doc["title"] for doc, _ in documents}
-    found = vectors([f"{title[d]}, {place}\n{text}" for d, place, text in rows])
+    everyday = json.loads(QUESTIONS.read_text()) if QUESTIONS.exists() else {}
+    asked = [(n, q) for n, row in enumerate(rows, 1) for q in everyday.get(mark(*row), [])]
+    found = vectors([f"{title[d]}, {place}\n{text}" for d, place, text in rows] + [q for _, q in asked])
     columns = ["id", "title", "short", "kind", "publisher", "date", "version", "url", "about"]
     copy(db, f"document ({', '.join(columns)})", ([doc.get(c) for c in columns] for doc, _ in documents))
-    copy(db, "passage (document, place, body, embedding)", ([*row, str(v)] for row, v in zip(rows, found, strict=True)))
+    copy(db, "passage (id, document, place, body, embedding)", ([n, *row, str(v)] for n, (row, v) in enumerate(zip(rows, found[:len(rows)], strict=True), 1)))
+    copy(db, "question (passage, text, embedding)", ([n, q, str(v)] for (n, q), v in zip(asked, found[len(rows):], strict=True)))
 
 
 def app_role(db):
@@ -145,7 +153,7 @@ def app_role(db):
     if not db.execute("SELECT 1 FROM pg_roles WHERE rolname = 'screening_app'").fetchone():
         db.execute("CREATE ROLE screening_app LOGIN")
     db.execute(sql.SQL("ALTER ROLE screening_app PASSWORD {}").format(APP_DB_PASSWORD))
-    db.execute("GRANT SELECT ON entity, alias, link, listing, document, passage TO screening_app")
+    db.execute("GRANT SELECT ON entity, alias, link, listing, document, passage, question TO screening_app")
     db.execute("GRANT SELECT, INSERT, UPDATE, DELETE ON spending, daily_salt TO screening_app")
 
 
@@ -158,7 +166,7 @@ def main():
         load_library(db)
         db.execute("CREATE INDEX ON passage USING gin (words); CREATE INDEX ON passage (document); CREATE INDEX ON document USING gin (about)")
         app_role(db)
-        counts = {t: db.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in ("entity", "alias", "link", "listing", "document", "passage")}
+        counts = {t: db.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in ("entity", "alias", "link", "listing", "document", "passage", "question")}
     with psycopg.connect(OWNER_DSN, autocommit=True) as db:
         db.execute("ANALYZE")
     print(counts)

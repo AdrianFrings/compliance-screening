@@ -1,6 +1,6 @@
 CREATE EXTENSION IF NOT EXISTS vector;
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
-DROP TABLE IF EXISTS passage, document, listing, link, alias, entity CASCADE;
+DROP TABLE IF EXISTS question, passage, document, listing, link, alias, entity CASCADE;
 
 CREATE TABLE entity (
     id        text PRIMARY KEY,
@@ -50,13 +50,18 @@ CREATE TABLE document (
     about     text[] NOT NULL DEFAULT '{}'  -- companies a note or listing belongs to
 );
 CREATE TABLE passage (
-    id        serial PRIMARY KEY,
+    id        int PRIMARY KEY,
     document  text NOT NULL REFERENCES document,
     place     text NOT NULL,              -- "Article 2", "Paragraph 63"
     body      text NOT NULL,
     embedding vector(1024) NOT NULL,
     words     tsvector GENERATED ALWAYS AS (
         to_tsvector('english', place || ' ' || body) || to_tsvector('german', place || ' ' || body)) STORED
+);
+CREATE TABLE question (  -- everyday questions a legal passage answers, written by the AI and used only to find it
+    passage   int NOT NULL REFERENCES passage,
+    text      text NOT NULL,
+    embedding vector(1024) NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS spending (who text, day date, usd double precision NOT NULL, PRIMARY KEY (who, day));
