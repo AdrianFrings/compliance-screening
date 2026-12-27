@@ -80,9 +80,12 @@ function AskBox({ model, onOpen, onAsk }: { model: string; onOpen: (id: string) 
           ))}
         </ul>
       ) : (
-        <ul className="ideas" aria-label="Example questions">
-          {EXAMPLES[topic]![2].map((q) => <li key={q}><button type="button" onClick={() => onAsk(q)}><Search />{q}</button></li>)}
-        </ul>
+        <>
+          <p className="ideas-title" id="ideas">Example questions about {EXAMPLES[topic]![0].toLowerCase()}</p>
+          <ul className="ideas" aria-labelledby="ideas">
+            {EXAMPLES[topic]![2].map((q) => <li key={q}><button type="button" onClick={() => onAsk(q)}><Search />{q}</button></li>)}
+          </ul>
+        </>
       )}
       <p className="sr" role="status">{hits.length ? `${hits.length} matching companies` : ''}</p>
     </form>

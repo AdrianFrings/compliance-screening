@@ -25,7 +25,7 @@ svg.i{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .side{width:228px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 8px 12px}
 .side>*{flex:none}
 .side-top{display:flex;align-items:center;justify-content:space-between;min-height:30px;margin-bottom:14px}
-.home-link{text-decoration:none;border-radius:8px;padding:4px 7px;display:flex;align-items:center;gap:8px;min-width:0;font-weight:600;font-size:14px;letter-spacing:-.03em;white-space:nowrap}
+.home-link{text-decoration:none;border-radius:8px;padding:4px 7px;display:flex;align-items:center;gap:8px;min-width:0;font-size:13px;letter-spacing:-.01em;white-space:nowrap}
 .narrow .home-link span{display:none}
 .logo{width:24px;height:24px}
 .side .icon{color:var(--soft)}
@@ -85,6 +85,8 @@ svg.i{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .model{color:var(--soft);font-size:13px;white-space:nowrap}
 .find-box ul{list-style:none;padding:6px;border-top:1px solid var(--line);min-height:127px}
 .find-box li,.ideas button{display:flex;align-items:center;gap:11px;width:100%;border-radius:9px;font-size:14.5px;line-height:1.35}
+.ideas-title{border-top:1px solid var(--line);color:var(--soft);font-size:12.5px;padding:11px 18px 0}
+.ideas-title+ul{border-top:0;padding-top:3px}
 .find-box li[role=option],.ideas button{padding:9px 11px;cursor:pointer}
 .find-box li svg,.ideas svg{color:var(--soft);width:16px;height:16px}
 .find-box li[aria-selected=true],.ideas button:hover{background:var(--tint)}
