@@ -11,7 +11,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field, StringConstraints
 
-from server import assistant, config, limits, names, profile, screen, search
+from server import assistant, config, limits, local, names, profile, screen, search
 
 DIST = config.ROOT / "web/dist"
 RESULTS = config.ROOT / "evals/results.json"
@@ -27,6 +27,8 @@ async def lifespan(app):
     row = (await search.rows("""SELECT (SELECT count(*) FROM entity WHERE kind = 'company') AS companies, (SELECT count(*) FROM link) AS links,
                                 (SELECT count(*) FROM entity WHERE frozen) AS listed, (SELECT count(*) FROM document) AS documents, (SELECT count(*) FROM passage) AS passages"""))[0]
     app.state.counts = row
+    if config.EMBED_FOLDER:
+        await local.embed(["query: ready"])  # loads the model before the first visitor
     yield
     await search.pool.close()
 

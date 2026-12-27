@@ -13,6 +13,7 @@ Every call counts towards the limit in budget.py.
 import asyncio
 import json
 import math
+import os
 import re
 import statistics
 import sys
@@ -91,7 +92,7 @@ def read(name):
 async def run(name, part):
     RUNS.mkdir(exist_ok=True)
     budget.watch(name)
-    done, tasks, gate = read(name), load(part), asyncio.Semaphore(10)
+    done, tasks, gate = read(name), load(part), asyncio.Semaphore(int(os.environ.get("AT_ONCE", "10")))
     await search.pool.open(wait=True)
 
     async def one(task):

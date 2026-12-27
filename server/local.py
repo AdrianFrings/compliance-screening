@@ -4,10 +4,13 @@ The vectors of the library come from the full model. The 8-bit version is close 
 """
 
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
 from functools import cache
 from pathlib import Path
 
 from server import config
+
+_worker = ThreadPoolExecutor(1)  # one at a time: the model is loaded once and uses both cores itself
 
 
 @cache
@@ -17,6 +20,7 @@ def _model():
 
     folder, options = Path(config.EMBED_FOLDER), onnxruntime.SessionOptions()
     options.intra_op_num_threads = 2
+    options.enable_cpu_mem_arena = False  # keeps the memory flat
     tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json"))
     tokenizer.enable_truncation(512)
     return onnxruntime.InferenceSession(str(folder / "model.onnx"), options, providers=["CPUExecutionProvider"]), tokenizer
@@ -34,5 +38,6 @@ def _vector(text):
 
 
 async def embed(texts):
-    """One text at a time, in a thread, so that the server keeps answering."""
-    return [await asyncio.to_thread(_vector, t) for t in texts]
+    """In a thread, so that the server keeps answering."""
+    loop = asyncio.get_running_loop()
+    return [await loop.run_in_executor(_worker, _vector, t) for t in texts]
