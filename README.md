@@ -4,7 +4,7 @@ Ask about a company: what it does, who owns it, and whether EU sanctions reach i
 
 ![The owner graph of one case](docs/graph.png)
 
-Demo, not legal advice. The app runs locally and is not online yet.
+Demo, not legal advice. Online at [screening.adrianfrings.com](https://screening.adrianfrings.com).
 
 ## What it does
 1. **Read the question:** a short AI call names the companies and what is needed (owners, business facts, rules).
@@ -110,7 +110,7 @@ ssh -L 8095:127.0.0.1:8095 SERVER                             # then open http:/
 ```
 Without `EMBED_FOLDER` the vectors come from OpenRouter.
 
-For a public address add `compose.public.yaml`. It connects the app to the reverse proxy (host `screening`, port 8000) and reads visitor addresses from Cloudflare.
+For a public address put `COMPOSE_FILE=compose.yaml:compose.public.yaml` into `.env`. This connects the app to the reverse proxy (host `screening`, port 8000) and reads visitor addresses from Cloudflare. The proxy entry is `deploy/proxy.conf`. It accepts requests from Cloudflare only.
 
 ## How the calculation works
 - **50% or more counts.** Shares of several listed owners are added up.

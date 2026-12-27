@@ -19,7 +19,7 @@ export function About({ world }: { world: World | null }) {
       <h2>Found a mistake?</h2>
       <p>Please report it through the contact details at <a href="https://adrianfrings.com">adrianfrings.com</a>. A wrong entry will be corrected or removed.</p>
       <h2>Privacy</h2>
-      <p>There are no accounts and there is no tracking. Please don’t enter personal data. To be answered, a question is sent to an AI provider through the service OpenRouter, together with the last few questions and answers of the same conversation. This site doesn’t save questions, answers or searches.</p>
+      <p>There are no accounts and there is no tracking. Please don’t enter personal data. To be answered, a question is sent to an AI provider through the service OpenRouter, together with the last few questions and answers of the same conversation. This site doesn’t save questions, answers or searches. The site is delivered through Cloudflare, which processes your IP address and the content of requests on the way.</p>
       <p>AI answers cost a little money, so there is a limit per visitor. To enforce it, the site sets one cookie with a random number and makes a hash of your IP address that changes every day. For both, it stores only how much the answers have cost so far. Your decisions are stored only in your browser. “Start over” in the menu deletes them.</p>
     </div></div>
   )
