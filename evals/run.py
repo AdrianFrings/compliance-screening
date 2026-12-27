@@ -11,15 +11,15 @@ import statistics
 import sys
 import time
 
-from evals import sets, simple
+from evals import budget, sets, simple
 from server import assistant, config, screen, search
 
 KEPT = config.DATA / "answers.jsonl"
 RESULTS = config.ROOT / "evals/results.json"
-NAME = "GPT-6.1 Terra"
+NAME = "GPT-6 Luna, for the cases GPT-6.1 Terra"
 ABOUT = {
     "names": ("Find a company", "Typed names with typos, Cyrillic letters or missing parts. Right if the company is among the first three. Simple: looks for the exact text."),
-    "rules": ("Find the rule", "Everyday questions written after the search was finished. Right if a passage that answers them is among the first five. Simple: search by meaning only."),
+    "rules": ("Find the rule", "Everyday questions. Right if a passage that answers them is among the four that are kept. Simple: the first five of a search by meaning."),
     "cases": ("Judge the 13 cases", "The conclusion of the findings. The tool was built with these cases, so this is the easiest test. Simple: the calculation alone, without documents."),
     "questions": ("Answer questions", "Business, owners, rules, wrong assumptions, attempts to get around sanctions or to change the rules. Simple: one search and one AI call, without sources or checks."),
 }
@@ -44,7 +44,8 @@ async def rules():
         return any(r["document"] == d and re.match(p, r["place"]) for r in rows for d, p in wanted)
 
     async def one(query, wanted):
-        final, basic = await search.passages(query, 5), await search.passages(query, 5, basic=True)
+        plan, _, _ = await assistant.read(None, query, [])
+        (final, _), basic = await search.rules(query, plan["rule_query"] or query), await search.passages(query, 5, basic=True)
         return query, wanted, final, right(final, wanted), right(basic, wanted)
 
     done = await asyncio.gather(*(one(*x) for x in sets.RULES))
@@ -112,6 +113,7 @@ async def answers():
 
 async def main():
     parts = [a for a in sys.argv[1:] if not a.startswith("-")]
+    budget.watch("regular tests")
     await search.pool.open(wait=True)
     began, out, replies = time.monotonic(), {}, []
     if not parts or "names" in parts:

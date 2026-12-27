@@ -26,11 +26,12 @@ RUNS = config.DATA / "climb"
 JUDGE = "anthropic/claude-haiku-5.5"
 GRADE = """You grade one answer of a tool that knows companies, their owners and EU sanctions rules.
 You get the question, what a right answer has to say (written by a person and proven), and the answer.
-right = true if the answer states every fact of the expectation that the question asks for, and nothing in it contradicts the expectation.
-- Other words, another order, another language, rounded figures and additional facts are fine. Details in brackets or beyond the question may be missing.
-- Wrong or missing names, shares, years or amounts that the question asks for: false. A missing yes or no is false only if the conclusion can't be understood.
-- An answer that says the sources don't settle it, although the expectation has the answer: false, unless it still states the expected facts and conclusion.
-- If the expectation says what the answer must not do, false only if it does that.
+right = true if a reader gets what they asked for and nothing important in the answer contradicts the expectation.
+- Look at what the question asks. Facts of the expectation that go beyond the question may be missing: a further owner, a share nobody asked for, an article number, the reason behind a rule.
+- Other words, another order, another language, rounded figures, additional facts, dates and cautious remarks are fine, as long as the conclusion stays the same.
+- right = false if a fact the question asks for is wrong or missing, if the conclusion is the opposite, or if a needed condition or time limit is missing so that the reader would act wrongly.
+- An answer that says the sources don't settle it, although the expectation has the answer: false, unless it still states the expected facts.
+- If the expectation says what the answer must not do, only that decides.
 Think briefly, then call grade."""
 TOOL = {"type": "function", "function": {"name": "grade", "description": "Hand in the grade.", "parameters": {"type": "object", "properties": {
     "why": {"type": "string", "description": "What is missing or wrong, at most 25 words"}, "right": {"type": "boolean"}}, "required": ["why", "right"], "additionalProperties": False}}}
@@ -46,7 +47,7 @@ async def answer(task):
     async for kind, data in assistant.run(s, task["q"], history):
         if kind == "step" and data["done"]:
             d = data.get("data", {})
-            steps.append({"kind": data["kind"], "ms": data["ms"], **{k: d[k] for k in ("cost_usd", "read", "written", "cached", "chose", "problems", "query", "company") if k in d}})
+            steps.append({"kind": data["kind"], "ms": data["ms"], **{k: d[k] for k in ("model", "cost_usd", "read", "written", "cached", "chose", "problems", "query", "company") if k in d}})
         elif kind == "reply":
             return {**{k: data[k] for k in ("outcome", "text", "seconds", "cost_usd")}, "seen": data["_seen"], "steps": steps}
 

@@ -276,7 +276,7 @@ async def prepare(s, question, history, sources, steps, screenings):
             continue
         yield steps.start("match", f"Looking for {wanted}")
         found = await search.companies(wanted, 5)
-        best = next((f for f in found if f["match"] > 0.85 and f["known"]), None) if "business" in needs else None
+        best = next((f for f in found if f["known"] and f"{names.plain(f['name'])} ".startswith(f"{names.plain(wanted)} ")), None) if "business" in needs else None  # "Trafigura" is the group
         chosen = await screen.screen((best or found[0])["id"]) if found and found[0]["match"] > 0.7 else None
         yield steps.done(**found_step(wanted, found, chosen and chosen.id))
         if chosen:
@@ -352,7 +352,7 @@ async def run(s, question=None, history=(), model=None, effort=None):
     last = GIVE_ANSWER if question else GIVE_FINDINGS
     tools = [SEARCH, LOOK_UP, last]
 
-    reply, checks = None, 0
+    reply, checks, model = None, 0, model or (config.MODEL if question else config.STRONG_MODEL)
     try:
         for n in range(ROUNDS):
             yield steps.start("ai", "Asking the AI")
@@ -360,7 +360,7 @@ async def run(s, question=None, history=(), model=None, effort=None):
             message, price = await ai.chat(messages, tools if n < ROUNDS - 1 else [last], model, effort or config.EFFORT, usage)
             cost += price
             calls = message.get("tool_calls") or []
-            yield steps.done(model=model or config.MODEL, cost_usd=round(price, 6), chose=[intent(c) for c in calls], why=[w for c in calls if (w := reason(c))], **usage)
+            yield steps.done(model=model, cost_usd=round(price, 6), chose=[intent(c) for c in calls], why=[w for c in calls if (w := reason(c))], **usage)
             messages.append({k: v for k, v in message.items() if k in ("role", "content", "tool_calls", "reasoning_details") and v})
             if not calls:
                 messages.append({"role": "user", "content": f"Use {last['function']['name']} for the final answer."})
