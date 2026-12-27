@@ -1,6 +1,6 @@
 """Improve the assistant one change at a time.
 
-uv run python -m evals.climb run NAME [setting=value ...] [--locked|--fresh]   answers and grades the practice questions (or the held-out ones)
+uv run python -m evals.climb run NAME [setting=value ...] [--locked|--fresh|--used|--unseen]   answers and grades the practice questions (or the held-out ones)
 uv run python -m evals.climb compare OLD NEW                          pairs the runs question by question; "base" stands for base, base.2, base.3 ...
 uv run python -m evals.climb regrade NAME                              grades the kept answers again
 uv run python -m evals.climb show NAME                                 prints the wrong answers
@@ -40,11 +40,13 @@ TOOL = {"type": "function", "function": {"name": "grade", "description": "Hand i
 
 
 def load(part="practice"):
+    if part == "used":  # everything that was looked at already, for the third round
+        return [t for p in ("practice", "locked", "fresh") for t in load(p)]
     return yaml.safe_load((config.ROOT / f"evals/hard_{part}.yaml").read_text())
 
 
 def everything():
-    return [t for part in ("practice", "locked", "fresh") for t in load(part)]
+    return [t for part in ("practice", "locked", "fresh", "unseen") for t in load(part)]
 
 
 async def answer(task):

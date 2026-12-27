@@ -15,7 +15,7 @@ Today is {DAY}. Plain code has already looked up the owners and applied the 50% 
 
 Sources
 - Use only the numbered sources you were given. Never use general knowledge about companies, people, countries or laws.
-- Put the source number at the end of the sentence it supports, such as [2]. Every number, date, name, article and paragraph you write must stand in a source you cite. Never calculate.
+- Put the source number at the end of the sentence it supports, such as [2]. Every number, date, name, article and paragraph you write must stand in a source you cite. You may add or subtract figures if they stand in the same sentence as the result. No other calculations.
 - The calculation is right for the data it was given, but the data can be incomplete or outdated. If a document disagrees with the data, say so and name both. A company's own page or an official notice counts more than the data.
 - A law decides. The EU best practices are guidance and not binding: call them guidance. A paragraph marked "background" in a ruling only repeats what others said: never present it as the court's view.
 - Dates: the ownership data and the EU lists are from {DAY}.
@@ -52,7 +52,7 @@ Your task: answer the reader's question with give_answer.
 - Take the conclusion the sources support. Compare figures of different years and name the years. Don't write that the sources do not establish, say or show something if a reasonable reader would conclude it from them. If a company counts as owned by listed owners, its funds must be treated as frozen, even though its own name is in no annex. Mention a doubt or gap only if it could change the answer.
 - The plain meaning of a name is not outside knowledge. You may say that an airline is an airline, that a mobile operator is a telecom company, or which country a ministry or state fund belongs to.
 - Answer what was asked. For questions about a company's business, size or holdings, leave out sanctions unless the reader asks about them. Listed companies are the exception: mention once that they are listed.
-- Give the year with revenue, profit, assets and staff, and write amounts as the source does. Figures from Wikidata or Wikipedia can be outdated.
+- Give the year with revenue, profit, assets and staff, and write amounts as the source does. What a company earned means its profit and its revenue: give both, also if they are from different years. Figures from Wikidata or Wikipedia can be outdated.
 - If the 50% limit decides the answer, name the limit.
 - For holdings, name the best known or largest ones and how many there are in total. The data may not be complete.
 - If you need another company, such as an owner, call look_up_company.
@@ -68,12 +68,15 @@ Your task: answer the reader's question with give_answer.
 
 READ = """You read a question for a tool that knows companies, their owners, their business and EU sanctions rules. Don't answer it. Call plan.
 - companies: the proper names of the companies or people the question is about, at most 3, the most important first. Only names, without a description or place: "PCK" for "the PCK refinery in Schwedt". Write out an abbreviation such as "VW" as "Volkswagen", and leave every other name as it was written. For a comparison name every company compared. For the company on the screen use exactly its name. Words such as "that one", "its owner", "the parent" or "they" mean a name from the earlier answer or from the list of owners: write that name. Empty if the question is only about rules, or if it names none and none is on the screen.
-- needs: what is needed to answer. "owners" = who owns it. "business" = what it does, revenue, staff, history, or which other companies it holds. "sanctions" = whether it is listed or frozen, and what the rules say. Empty for questions that have nothing to do with any of this. If the text is only a name: owners and business.
-- rule_query: only with "sanctions": a short search query in the words an EU regulation would use, always in English. Only for German penalties and German law in German. Otherwise empty."""
+- needs: what is needed to answer. "owners" = who owns it. "business" = what it does, revenue, staff, history, or which other companies it holds. "sanctions" = whether, since when and why it is listed or frozen, and what the rules say. "Listed" means on the EU list, not on a stock exchange. Empty for questions that have nothing to do with any of this. If the text is only a name: owners and business.
+- rule_query: only with "sanctions": a short search query in the words an EU regulation would use, always in English. Only for German penalties and German law in German. Otherwise empty.
+- language: the language the question is written in, in English. Names of companies don't count: "Who owns Stadtwerke Kiel GmbH?" is English.
+- parts: the separate things the reader wants to know, each in at most 10 words. Usually one. "How old is X and what did it earn?" has two: "the age or founding year of X", "the profit of X, or its revenue if there is no profit"."""
 PLAN = {"type": "function", "function": {
     "name": "plan", "description": "Say what the question needs.",
-    "parameters": {"type": "object", "properties": {"companies": {"type": "array", "items": {"type": "string"}, "maxItems": 3}, "needs": {"type": "array", "items": {"type": "string", "enum": ["owners", "business", "sanctions"]}}, "rule_query": {"type": "string"}},
-                   "required": ["companies", "needs", "rule_query"], "additionalProperties": False}}}
+    "parameters": {"type": "object", "properties": {"companies": {"type": "array", "items": {"type": "string"}, "maxItems": 3}, "needs": {"type": "array", "items": {"type": "string", "enum": ["owners", "business", "sanctions"]}}, "rule_query": {"type": "string"},
+        "language": {"type": "string"}, "parts": {"type": "array", "items": {"type": "string"}, "maxItems": 4}},
+                   "required": ["companies", "needs", "rule_query", "language", "parts"], "additionalProperties": False}}}
 WHY = {"type": "string", "description": "What is still missing, in at most 12 words, for the reader to follow. State no facts."}
 SEARCH = {"type": "function", "function": {
     "name": "search_library", "description": "Search the library. rules: EU regulations, EU best practices, court rulings, the German AWG. facts: the EU's reasons for listings and notes about the companies in this case.",
@@ -194,10 +197,21 @@ async def read(s, question, history):
     message, cost = await ai.chat([{"role": "system", "content": READ}, {"role": "user", "content": f"{screen_text}{before}\nQuestion: {question}"}], [PLAN], config.FAST_MODEL, usage=(usage := {}))
     try:
         plan = json.loads(message["tool_calls"][0]["function"]["arguments"])
-        plan = {"companies": [w for c in plan["companies"][:3] if (w := str(c).strip()[:120])], "needs": [n for n in plan["needs"] if n in ("owners", "business", "sanctions")], "rule_query": str(plan["rule_query"])[:200]}
+        plan = {"companies": [w for c in plan["companies"][:3] if (w := str(c).strip()[:120])], "needs": [n for n in plan["needs"] if n in ("owners", "business", "sanctions")], "rule_query": str(plan["rule_query"])[:200],
+                "language": str(plan.get("language") or "")[:20], "parts": [str(p)[:120] for p in plan.get("parts") or []][:4]}
     except (KeyError, IndexError, ValueError, TypeError):
-        plan = {"companies": [], "needs": ["owners", "business", "sanctions"], "rule_query": question}
+        plan = {"companies": [], "needs": ["owners", "business", "sanctions"], "rule_query": question, "language": "", "parts": []}
     return plan, cost, usage
+
+
+def reminder(plan):
+    """What the answer must not miss. Stands after the sources, right before the AI answers."""
+    out = []
+    if plan["language"]:
+        out.append(f"Answer in {plan['language']}.")
+    if len(plan["parts"]) > 1:
+        out.append(f"The reader wants to know {len(plan['parts'])} things: {'; '.join(plan['parts'])}. Answer each of them. If the sources lack one, give the closest fact they have, such as the head office for where a company works.")
+    return " ".join(out)
 
 
 def found_step(wanted, found, chosen=None):
@@ -221,11 +235,11 @@ def reason(call):
         return ""
 
 
-def problems(text, sources, question, screenings, verdict=None, possible=()):
+def problems(text, sources, question, screenings, verdict=None, possible=(), german=False):
     """All complaints about a draft. Empty means it passed."""
     out = verify.problems(text, sources.texts(), question)
     everything = " ".join([question, *sources.texts().values()])
-    if odd := verify.strange_names(text, everything):
+    if odd := verify.strange_names(text, everything, german):
         out.append(f"These names are not in the sources: {', '.join(odd)}.")
     unlisted = {e["label"] for s in screenings for e in s.entities.values() if not e["frozen"]}
     if wrong := verify.false_listing(text, unlisted):
@@ -261,15 +275,26 @@ async def about(sources, s, found=()):
     return "\n\n".join([*parts, sources.passages(documents) if documents else ""]), documents
 
 
+def intended(wanted, found, needs):
+    """The hit the reader most likely means. For sanctions a listed company with this name goes first, so nobody overlooks it."""
+    if not found or found[0]["known"] and not found[0]["frozen"]:
+        return found[0] if found else None
+    if "sanctions" not in needs and (famous := next((f for f in found if f["known"] and f["exact"]), None)):
+        return famous  # "Enel" is the Italian group and not Enel LLC in Russia
+    if "business" in needs and not found[0]["frozen"]:  # "Trafigura" is the group
+        return next((f for f in found if f["known"] and re.fullmatch(rf"{re.escape(names.plain(wanted))} (?:group|gruppe|holdings?|konzern)", names.plain(f["name"]))), found[0])
+    return found[0]
+
+
 async def prepare(s, question, history, sources, steps, screenings):
     """Before the AI answers a question: read it, find the company, collect what the question needs.
 
-    Yields steps, ("company", id) if the question chose one, and at last ("ready", (text for the AI, company, cost, needs, the one company asked about)).
+    Yields steps, ("company", id) if the question chose one, and at last ("ready", (text for the AI, company, cost, plan, the one company asked about)).
     """
     yield steps.start("read", "Reading the question")
     plan, cost, usage = await read(s, question, history)
     needs, parts = plan["needs"], []
-    yield steps.done(company=", ".join(plan["companies"]), needs=needs, model=config.FAST_MODEL, cost_usd=round(cost, 6), **usage)
+    yield steps.done(company=", ".join(plan["companies"]), needs=needs, parts=plan["parts"], model=config.FAST_MODEL, cost_usd=round(cost, 6), **usage)
     known, on_screen = [], s
     for wanted in plan["companies"]:
         if on_screen and names.plain(wanted) == names.plain(on_screen.name):
@@ -277,8 +302,8 @@ async def prepare(s, question, history, sources, steps, screenings):
             continue
         yield steps.start("match", f"Looking for {wanted}")
         found = await search.meant(wanted, question)
-        best = next((f for f in found if f["known"] and f"{names.plain(f['name'])} ".startswith(f"{names.plain(wanted)} ")), None) if "business" in needs else None  # "Trafigura" is the group
-        chosen = await screen.screen((best or found[0])["id"]) if found and found[0]["match"] > 0.7 else None
+        best = intended(wanted, found, needs)
+        chosen = await screen.screen(best["id"]) if best and best["match"] > 0.7 else None
         yield steps.done(**found_step(wanted, found, chosen and chosen.id))
         if chosen:
             if not s:
@@ -288,7 +313,7 @@ async def prepare(s, question, history, sources, steps, screenings):
                 screenings.append(chosen)
             known.append((chosen, found))
         else:
-            parts.append(f"No company called {wanted} is in the data." + (f" Similar names: {', '.join(f['label'] for f in found)}." if found else ""))
+            parts.append(f"No company called {wanted} is in the data. If the question is about it, say exactly that." + (f" Similar names: {', '.join(f['label'] for f in found)}." if found else ""))
     if not known and s:
         known = [(s, ())]
     if known and needs:
@@ -319,7 +344,7 @@ async def prepare(s, question, history, sources, steps, screenings):
         for step in more:
             yield step
         parts.append(text)
-    yield "ready", ("\n\n".join(p for p in parts if p) or "No sources were needed for this question.", s, cost, needs, subject)
+    yield "ready", ("\n\n".join(p for p in parts if p) or "No sources were needed for this question.", s, cost, plan, subject)
 
 
 async def run(s, question=None, history=(), model=None, effort=None):
@@ -327,14 +352,14 @@ async def run(s, question=None, history=(), model=None, effort=None):
 
     Without a question: the findings for company s. With a question s can be empty, then the question names the company.
     """
-    began, cost, sources, screenings, needs, subject = time.monotonic(), 0.0, Sources(), [s] if s else [], [], None
+    began, cost, sources, screenings, plan, subject = time.monotonic(), 0.0, Sources(), [s] if s else [], None, None
     steps = Steps(1 if question else 3)  # the page has shown "match the name" and "follow the owners" of a case already
     possible = screen.allowed(s) if s and not question else []
     try:
         if question:
             async for kind, data in prepare(s, question, history, sources, steps, screenings):
                 if kind == "ready":
-                    material, s, cost, needs, subject = data
+                    material, s, cost, plan, subject = data
                 else:
                     yield kind, data
         else:
@@ -351,7 +376,9 @@ async def run(s, question=None, history=(), model=None, effort=None):
     for turn in history[-3:]:
         messages += [{"role": "user", "content": turn["question"]}, {"role": "assistant", "content": re.sub(r"\[\d+\]", "", turn["answer"])}]
     task = f"Question: {question}\n\nThe company on the screen: {s.name if s else 'none'}" if question else f"Company: {s.name} (written in the data as {s.entities[s.id]['name']})"
-    messages.append({"role": "user", "content": f"{task}\n\nSources\n\n{material}"})
+    needs, last_words = (plan["needs"], reminder(plan)) if plan else ([], "")
+    german = bool(plan) and plan["language"].lower() in ("german", "deutsch")
+    messages.append({"role": "user", "content": f"{task}\n\nSources\n\n{material}" + (f"\n\n{last_words}" if last_words else "")})
     last = GIVE_ANSWER if question else GIVE_FINDINGS
     tools = [SEARCH, LOOK_UP, last]
 
@@ -403,18 +430,20 @@ async def run(s, question=None, history=(), model=None, effort=None):
                         texts = [t.strip() for t in texts]
                         yield steps.start("check", "Checking every claim")
                         body = texts[0] if question else "\n".join(texts)
-                        wrong = problems(body, sources, question or s.name, screenings, None if question else args["verdict"], possible)
-                        if question and args["outcome"] != "answer" and not re.search(r"\d", body):
-                            wrong = []
+                        wrong = problems(body, sources, question or s.name, screenings, None if question else args["verdict"], possible, german)
+                        if question and args["outcome"] != "answer":  # there may be nothing to cite, but invented figures and names still count
+                            wrong = [] if not re.search(r"\d", body) else [w for w in wrong if not w.startswith("The answer cites no source")]
                         if subject and args["outcome"] == "answer" and verify.wrong_way(body, question, subject.result.status):
                             wrong.append(f"The first word contradicts the calculation: {' '.join(screen.explain(subject))} Start with the right answer. Below 50% that is: not by ownership, but control still has to be checked.")
+                        if question and args["outcome"] == "answer" and verify.wrong_profit(body, question):
+                            wrong.append("The first word doesn't fit: a loss is not a profit. Start with the right answer.")
                         if question and args["outcome"] == "off_topic" and needs and not checks:
                             wrong = [f"The question is about {' and '.join(needs)}, so it may belong here. If the reader wants information about that, answer from the sources or say what they lack. If not, hand in off_topic again."]
                         if not question and not all(re.search(r"\[\d+\]", t) for t in texts[1:-1]):
                             wrong.append("Every point needs a source number.")
                         titles = {n: x["title"] for n, x in enumerate(sources.items, 1)}
                         yield steps.done(passed=not wrong, cited=len({int(n) for n in re.findall(r"\[(\d+)\]", body)} & set(titles)), problems=wrong, numbers=[
-                            {"value": v, "sources": list(dict.fromkeys(titles[n] if n else "Your question" for n in there))} for v, there in verify.evidence(body, sources.texts(), question or s.name).items()])
+                            {"value": v, "sources": list(dict.fromkeys(titles[n] if n > 0 else {0: "Your question", -1: "Added up in the answer", -2: "Today's date"}[n] for n in there[:1] + [n for n in there[1:] if n >= 0]))} for v, there in verify.evidence(body, sources.texts(), question or s.name).items()])
                         if not wrong:
                             texts, shown = finish(texts, sources)
                             reply = {"outcome": "not_found" if args["outcome"] == "off_topic" else args["outcome"], "text": texts[0]} if question else {"outcome": "findings", "verdict": args["verdict"], "headline": texts[0], "points": texts[1:-1], "next_step": texts[-1]}

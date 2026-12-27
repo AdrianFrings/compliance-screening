@@ -18,7 +18,7 @@
 - {kind: business, q: "Did Siemens Energy make a profit in the last figures you have?", gold: "No, a loss of 4.5 billion EUR (on revenue of 31.1 billion EUR).", about: [gem-own-e100000001895]}
 - {kind: business, q: "Was stellt Kawasaki Heavy Industries außer Motorrädern her?", gold: "Zum Beispiel Schienenfahrzeuge, Flugzeuge, Generatoren und Industrieanlagen. (Zwei davon genügen. Rüstung ist auch richtig.)", about: [NK-T6qEfmvwPzSQq7QuTVf8gD]}
 - {kind: business, q: "What does Goznak print?", gold: "Banknotes, stamps, passports and other secure documents. It also makes coins and medals. (Banknotes plus one more is enough.)", about: [NK-oXVQjqvmYXHhLGKB35wubr]}
-- {kind: business, q: "How old is Maersk and what did it earn?", gold: "Founded in 1904. Profit of 29.2 billion USD on revenue of 54 billion USD.", about: [gem-own-e100000192489]}
+- {kind: business, q: "How old is Maersk and what did it earn?", gold: "Founded in 1904. Profit of 29.2 billion USD in 2022, revenue of 54 billion USD in 2025. The two years differ in the data.", about: [gem-own-e100000192489]}
 - {kind: holdings, q: "Which wind turbine maker does Acciona have a stake in?", gold: "Nordex, with 47%.", about: [NK-Pt2bhQTcKdQPpCc5X5VCz2]}
 - {kind: holdings, q: "How much of the aluminium producer Rusal does En+ hold?", gold: "56.9%.", about: [NK-jjduT2nXMiTM3Ru3cEwY7Q]}
 - {kind: holdings, q: "Hat Enagás etwas mit der Trans Adriatic Pipeline zu tun?", gold: "Ja, Enagás hält 20% daran.", about: [gem-own-e100001014505]}

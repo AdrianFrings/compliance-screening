@@ -5,7 +5,7 @@ import json
 from server import ai, config
 
 BOOK = config.DATA / "spend.jsonl"
-LIMIT_USD = 5.00
+LIMIT_USD = 8.00
 RESERVE_USD = 0.02  # per call that is still running
 _spent, _read, _open, _real, what = 0.0, 0, 0, ai._post, ""
 
