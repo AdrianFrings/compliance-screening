@@ -51,6 +51,7 @@ Your task: answer the reader's question with give_answer.
 - Be concrete. Name the companies and shares of every link that decides the answer. For a rule give its conditions, time limits and exceptions as the source states them.
 - Take the conclusion the sources support. Compare figures of different years and name the years. Don't write that the sources do not establish, say or show something if a reasonable reader would conclude it from them. If a company counts as owned by listed owners, its funds must be treated as frozen, even though its own name is in no annex. Mention a doubt or gap only if it could change the answer.
 - The plain meaning of a name is not outside knowledge. You may say that an airline is an airline, that a mobile operator is a telecom company, or which country a ministry or state fund belongs to.
+- If the name search shows that another company with the same name is listed, say in one sentence that this is a different company.
 - Answer what was asked. For questions about a company's business, size or holdings, leave out sanctions unless the reader asks about them. Listed companies are the exception: mention once that they are listed.
 - Give the year with revenue, profit, assets and staff, and write amounts as the source does. What a company earned means its profit and its revenue: give both, also if they are from different years. Figures from Wikidata or Wikipedia can be outdated.
 - If the 50% limit decides the answer, name the limit.
@@ -265,22 +266,33 @@ def finish(texts, sources):
     return out, shown
 
 
+def german_amounts(text):
+    """31.2 billion EUR -> 31,2 Milliarden EUR. The sources are English, and the AI often copies their amounts."""
+    words = {"million": "Millionen", "billion": "Milliarden", "trillion": "Billionen"}
+    return re.sub(r"(\d+)(?:[.,](\d{1,2}))? (million|billion|trillion)\b", lambda m: m[1] + (f",{m[2]}" if m[2] else "") + " " + words[m[3]], text)
+
+
+def also_called(hit):
+    """ also called "AMD" for Aran Modern Devices, if that is why the search found it."""
+    return f', also called "{hit["name"]}",' if hit["exact"] and names.plain(hit["name"]) != names.plain(hit["label"]) else ""
+
+
 async def about(sources, s, found=()):
     """All there is on a company somebody asked for: owners, listing, business and holdings."""
     parts = [sources.screening(s), await profile.tell(sources, [(s.id, s.name)])]
     if found:
-        lines = "\n".join(f"{f['label']} ({names.countries(f['countries'])}){', listed' if f['frozen'] else ', not listed, but a listed owner holds shares in it' if f['listed_owner'] else ', not listed'}" for f in found)
+        lines = "\n".join(f"{f['label']}{also_called(f)} ({names.countries(f['countries'])}){', listed' if f['frozen'] else ', not listed, but a listed owner holds shares in it' if f['listed_owner'] else ', not listed'}" for f in found)
         parts.append(sources.add(f"m:{s.id}", f"Name search for {s.name}", "", lines, "data", None, f"OpenSanctions collection of {DAY}"))
     documents = await search.rows(f"SELECT {search.FIELDS} FROM passage p JOIN document d ON d.id = p.document WHERE d.kind IN ('note', 'listing') AND %s = ANY(d.about) ORDER BY d.kind DESC, p.id LIMIT 8", (s.id,))
     return "\n\n".join([*parts, sources.passages(documents) if documents else ""]), documents
 
 
 def intended(wanted, found, needs):
-    """The hit the reader most likely means. For sanctions a listed company with this name goes first, so nobody overlooks it."""
-    if not found or found[0]["known"] and not found[0]["frozen"]:
-        return found[0] if found else None
-    if "sanctions" not in needs and (famous := next((f for f in found if f["known"] and f["exact"]), None)):
-        return famous  # "Enel" is the Italian group and not Enel LLC in Russia
+    """The hit the reader most likely means. A listed company with the same name is still named among the sources."""
+    if not found:
+        return None
+    if famous := next((f for f in found if f["known"] and f["exact"]), None):
+        return famous  # "Enel" is the Italian group and not Enel LLC in Russia, "AMD" not a company in Iran
     if "business" in needs and not found[0]["frozen"]:  # "Trafigura" is the group
         return next((f for f in found if f["known"] and re.fullmatch(rf"{re.escape(names.plain(wanted))} (?:group|gruppe|holdings?|konzern)", names.plain(f["name"]))), found[0])
     return found[0]
@@ -446,6 +458,7 @@ async def run(s, question=None, history=(), model=None, effort=None):
                             {"value": v, "sources": list(dict.fromkeys(titles[n] if n > 0 else {0: "Your question", -1: "Added up in the answer", -2: "Today's date"}[n] for n in there[:1] + [n for n in there[1:] if n >= 0]))} for v, there in verify.evidence(body, sources.texts(), question or s.name).items()])
                         if not wrong:
                             texts, shown = finish(texts, sources)
+                            texts = [german_amounts(t) for t in texts] if german else texts
                             reply = {"outcome": "not_found" if args["outcome"] == "off_topic" else args["outcome"], "text": texts[0]} if question else {"outcome": "findings", "verdict": args["verdict"], "headline": texts[0], "points": texts[1:-1], "next_step": texts[-1]}
                             reply["sources"] = shown
                             break

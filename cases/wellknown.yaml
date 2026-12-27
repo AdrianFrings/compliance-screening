@@ -1,0 +1,118 @@
+# Well-known companies whose number is missing in Wikidata or in the OpenSanctions collection, so they can't be matched by it.
+# Matched by hand on 27 December 2026 through the Wikipedia article: name, country and business fit.
+# With an id the company is in the collection and only gets facts and names. Without one it is added; then no owners are known.
+# seat: from the Wikipedia article, where Wikidata names a building or an old address. without: figures that can't be right or are very old.
+- {q: Q3895, name: "Adidas", country: "de"}
+- {q: Q201691, name: "Beiersdorf", country: "de"}
+- {q: Q26678, name: "BMW", id: kprusi-9860b6018bddc98bb3d1e5373932226fefab4df9, also: ["BMW Group"]}
+- {q: Q828445, name: "Brenntag", country: "de"}
+- {q: Q157617, name: "Commerzbank", id: NK-cH7fVpJrQAKMyPxRNP2j99, also: ["Commerzbank AG"], seat: ["Frankfurt"]}
+- {q: Q163241, name: "Continental", id: ir-br-co-8b8b37c4cf4113c7e0d70d029382fefe462f9ead, also: ["Continental"]}
+- {q: Q1157624, name: "Daimler Truck", country: "de"}
+- {q: Q157852, name: "Deutsche Börse", id: NK-bk5oZjuWXzoqqr7twsf2Gc, also: ["Deutsche Börse AG"]}
+- {q: Q157645, name: "DHL Group", country: "de", also: ["Deutsche Post", "Deutsche Post DHL", "DHL"], seat: ["Bonn"]}
+- {q: Q9396, name: "Deutsche Telekom", id: NK-2J5cVp5BDdPCbfTTmYywDc, also: ["Telekom", "Deutsche Telekom AG"]}
+- {q: Q705361, name: "Fresenius", country: "de"}
+- {q: Q650259, name: "Fresenius Medical Care", id: NK-XJ4wJd3R6kSgfPC46fngdq}
+- {q: Q446895, name: "GEA Group", id: ir-br-co-0ffc865c4b7b8f0bccb873d76636ada6a8b55c18}
+- {q: Q657359, name: "Hannover Re", id: ir-br-co-36bbe5e80eda1406cc8521541dd32c31c74ab9c2, also: ["Hannover Rück"]}
+- {q: Q311394, name: "Infineon", country: "de", also: ["Infineon Technologies"]}
+- {q: Q156959, name: "Merck KGaA", id: NK-mhkGRCGsXLiX3yVWUJKmPc, also: ["Merck", "Merck Group"]}
+- {q: Q128929, name: "MTU Aero Engines", id: NK-dYEfkkHaqfgp9SUMpbVFrS, also: ["MTU"]}
+- {q: Q40993, name: "Porsche AG", id: NK-CtfvuvNRzCyKoxbNbp5kkq, also: ["Porsche"]}
+- {q: Q315287, name: "Qiagen", id: ir-br-co-94a77b19b5d608f8df5e01a8e80c920015da4b14}
+- {q: Q552581, name: "SAP", id: NK-chGncboJ7mWPnkYo39nLG3, also: ["SAP"]}
+- {q: Q2261455, name: "Scout24", country: "de", also: ["ImmoScout24"]}
+- {q: Q81230, name: "Siemens", id: NK-S2NnfrQJR2unaj3xKRz7vU, also: ["Siemens AG"]}
+- {q: Q472451, name: "Siemens Healthineers", country: "de"}
+- {q: Q73251, name: "Symrise", country: "de"}
+- {q: Q1202053, name: "Vonovia", country: "de"}
+- {q: Q136570, name: "Zalando", country: "de"}
+- {q: Q125054, name: "Aldi", country: "de", also: ["Aldi Süd", "Aldi Nord"], seat: ["Essen", "Mülheim an der Ruhr"]}
+- {q: Q151954, name: "Lidl", country: "de"}
+- {q: Q712034, name: "Schwarz Gruppe", country: "de", also: ["Schwarz Group"]}
+- {q: Q573266, name: "REWE Group", country: "de", also: ["Rewe"]}
+- {q: Q701755, name: "Edeka", country: "de", also: ["Edeka Zentrale"], seat: ["Hamburg"]}
+- {q: Q466688, name: "Otto Group", country: "de", also: ["Otto GmbH", "Otto Versand"]}
+- {q: Q266572, name: "dm-drogerie markt", country: "de", also: ["dm"]}
+- {q: Q316004, name: "Rossmann", country: "de"}
+- {q: Q9322, name: "Deutsche Bahn", country: "de", also: ["Deutsche Bahn AG"], seat: ["Berlin"]}
+- {q: Q524424, name: "DZ Bank", id: ir-br-co-2c7e2fe84fb450b9ea57b8e7fe5937efe5f5a140}
+- {q: Q23384493, name: "Delivery Hero", country: "de"}
+- {q: Q23014836, name: "HelloFresh", country: "de"}
+- {q: Q27479372, name: "N26", country: "de"}
+- {q: Q157064, name: "Puma", country: "de"}
+- {q: Q491627, name: "Hugo Boss", country: "de"}
+- {q: Q695230, name: "Miele", id: ir-br-co-530936f46cc781385b7154b4fd51768e0b65f234}
+- {q: Q169552, name: "Haribo", country: "de"}
+- {q: Q688668, name: "Dr. Oetker", country: "de", also: ["Oetker"]}
+- {q: Q163560, name: "Axel Springer", country: "de", also: ["Axel Springer SE"]}
+- {q: Q256290, name: "Knorr-Bremse", country: "de"}
+- {q: Q282186, name: "Carl Zeiss", country: "de", also: ["Zeiss"]}
+- {q: Q724429, name: "Trumpf", country: "de"}
+- {q: Q679750, name: "Würth", country: "de", also: ["Adolf Würth"]}
+- {q: Q63725648, name: "Celonis", country: "de"}
+- {q: Q105475811, name: "Trade Republic", country: "de"}
+- {q: Q478214, name: "Tesla", country: "us", also: ["Tesla Motors"]}
+- {q: Q128896, name: "AMD", country: "us", also: ["Advanced Micro Devices"]}
+- {q: Q37156, name: "IBM", id: ir-br-co-cc4949fbfb20fedbcc3e61fba2097cc00fb0d68b, also: ["International Business Machines"]}
+- {q: Q19900, name: "Oracle", country: "us", also: ["Oracle Corporation"]}
+- {q: Q941127, name: "Salesforce", country: "us", seat: ["San Francisco"]}
+- {q: Q907311, name: "Netflix", country: "us"}
+- {q: Q689141, name: "Spotify", country: "se"}
+- {q: Q483959, name: "PayPal", country: "us"}
+- {q: Q328840, name: "Visa", country: "us", seat: ["San Francisco"]}
+- {q: Q489921, name: "Mastercard", country: "us"}
+- {q: Q310207, name: "McKinsey & Company", country: "us", also: ["McKinsey"]}
+- {q: Q135635, name: "Boston Consulting Group", country: "us", also: ["BCG"]}
+- {q: Q764850, name: "Bain & Company", country: "us", also: ["Bain"]}
+- {q: Q491748, name: "Deloitte", id: ir-br-co-36291a1c513fe657996eba73a122bece01e4beef}
+- {q: Q488048, name: "PwC", country: "gb", also: ["PricewaterhouseCoopers"]}
+- {q: Q489097, name: "EY (Ernst & Young)", id: ir-br-co-24e31f08bc591a0cd33cebdeb07c408af9c31f06, also: ["EY"], seat: ["London"]}
+- {q: Q493751, name: "KPMG", country: "nl,gb"}
+- {q: Q338825, name: "Accenture", country: "ie"}
+- {q: Q1034621, name: "Capgemini", country: "fr"}
+- {q: Q21708200, name: "OpenAI", country: "us", without: ["assets"]}
+- {q: Q116758847, name: "Anthropic", country: "us", without: ["profit"]}
+- {q: Q160746, name: "Nestlé", id: ir-br-co-131949f451cd55d0548699c0d67c05fbee3f8fd8, also: ["Nestlé S.A."]}
+- {q: Q3295867, name: "The Coca-Cola Company", id: ir-br-co-a92f0db28971b0b94b4c86f851d91d277028da96, also: ["Coca-Cola"]}
+- {q: Q334800, name: "PepsiCo", country: "us"}
+- {q: Q38076, name: "McDonald's", country: "us"}
+- {q: Q37158, name: "Starbucks", country: "us"}
+- {q: Q483915, name: "Nike", country: "us"}
+- {q: Q54078, name: "IKEA", country: "nl,se"}
+- {q: Q188326, name: "H&M", country: "se", also: ["Hennes & Mauritz"]}
+- {q: Q44504, name: "Inditex", country: "es", also: ["Zara"]}
+- {q: Q156077, name: "L'Oréal", id: ir-br-co-cda9f546e3af7a6da58faef9f3f6011ba524204c}
+- {q: Q157062, name: "Unilever", id: ir-br-co-a18cb6d47cce60aaf357e64f3098bc3311413bbb}
+- {q: Q206921, name: "Pfizer", id: NK-EForz4hy4chFAFLp5mRuMk}
+- {q: Q507154, name: "Novartis", id: ir-br-co-c1bedb85756cc7af2f0120138a8524055750baad, without: ["profit"]}
+- {q: Q212646, name: "Roche", country: "ch", also: ["Hoffmann-La Roche"]}
+- {q: Q333718, name: "Johnson & Johnson", id: ir-br-co-b1a7ce55da1b14a641009515d3ff1b8cc694ae1f}
+- {q: Q483551, name: "Walmart", country: "us", also: ["Walmart Inc."]}
+- {q: Q41187, name: "Sony", id: ir-br-co-fe455c0ca32aa940e07e9dc9eac5ae161604c0ba}
+- {q: Q8093, name: "Nintendo", country: "jp"}
+- {q: Q55606242, name: "ByteDance", country: "cn", also: ["TikTok"]}
+- {q: Q190464, name: "HSBC", id: ir-br-co-bdaa3b850fe8c125df7b305cc20dc75553cc3abc, seat: ["London"]}
+- {q: Q645708, name: "ING", country: "nl", also: ["ING Group", "ING-DiBa"]}
+- {q: Q6496310, name: "Banco Santander", id: NK-iGnpwwKPjVrawwWkYvXDQE, also: ["Santander"]}
+- {q: Q52618, name: "Ericsson", id: ir-br-co-e1362f1e58e9d39bcb8e3654b639c9c2594cd534}
+- {q: Q1418, name: "Nokia", id: NK-GyKrvqYv6wRtE2id6rNdeM}
+- {q: Q170416, name: "Philips", country: "nl", also: ["Royal Philips"], seat: ["Amsterdam"]}
+- {q: Q297879, name: "ASML", country: "nl"}
+- {q: Q66, name: "Boeing", id: NK-GvNa8teaWadLgnrdFriAKc, seat: ["Arlington"]}
+- {q: Q44294, name: "Ford Motor Company", id: kprusi-d8744f27fb12994b738e53327b17d0eedfa2a35c, also: ["Ford"]}
+- {q: Q81965, name: "General Motors", id: kprusi-f53be4946d01f0858047381220a69d2ec92814f5}
+- {q: Q163810, name: "Volvo Group", id: NK-LCpUNKnEoBmC2UBa6mDmWN, also: ["Volvo"]}
+- {q: Q6686, name: "Renault", id: NK-LK963ChfBKhCXAPZzDV3qD}
+- {q: Q27586, name: "Ferrari", id: ir-br-co-d55c39b93864d79acd78afdaa960efb8450ecd17}
+- {q: Q698639, name: "Red Bull", country: "at", without: ["revenue", "profit"]}
+# Complete already, only the everyday name was missing.
+- {id: NK-jBpUBsja2GVrKB4g5CuqDW, name: "Mercedes-Benz Group", also: ["Mercedes", "Mercedes-Benz", "Daimler"]}
+- {id: NK-oFrYCZ7Dc7dd4Mfq7MC27A, name: "Lufthansa", also: ["Deutsche Lufthansa"]}
+- {id: NK-MYbYvEV2GzkLeVVa8vY7D5, name: "Robert Bosch", also: ["Bosch"]}
+- {id: NK-6zqANccaYyjee3wtPMK8Mz, name: "Toyota Motor", also: ["Toyota"]}
+- {id: NK-ZAC8H7nuoaKkSRxg34ZJot, name: "Meta Platforms", also: ["Meta", "Facebook"]}
+- {id: gem-own-e100002001046, name: "The Walt Disney Company", also: ["Disney", "Walt Disney"]}
+- {id: lei-549300B2FTG34FILDR98, name: "Uber", also: ["Uber Technologies"]}
+- {id: NK-o9FseFP8HWaE8ZaGVVLhYe, name: "JPMorgan Chase", also: ["JPMorgan", "JP Morgan"]}

@@ -63,6 +63,8 @@ def facts(row):
         out.append(("Employees", f"{f['staff'][0]:,.0f}", f["staff"][2]))
     if f.get("seat"):
         out.append(("Head office", ", ".join(f["seat"]), None))
+    if f.get("parent"):
+        out.append(("Parent company", ", ".join(f["parent"][:2]), None))
     if f.get("founded"):
         out.append(("Founded", f["founded"], None))
     elif row["registered"]:

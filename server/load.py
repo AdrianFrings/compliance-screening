@@ -43,6 +43,12 @@ def load_companies(db):
         aliases.append({"entity": extra["id"], "name": extra["name"]})
         links += [{"owner": o["owner"], "asset": extra["id"], "share": o["share"], "exact": "True", "since": o["since"], "sources": o["source"]} for o in extra["owners"]]
     fixed = yaml.safe_load((ROOT / "cases/names.yaml").read_text())
+    for c in yaml.safe_load((ROOT / "cases/wellknown.yaml").read_text()):
+        id_ = c.get("id") or f"wikidata-{c['q']}"
+        if "id" not in c:
+            entities.append({"id": id_, "name": c["name"], "kind": "company", "countries": c["country"], "frozen": "False"})
+        fixed[id_] = c["name"]
+        aliases += [{"entity": id_, "name": name} for name in c.get("also", [])]
     aliases += [{"entity": id_, "name": name} for id_, name in fixed.items()]
     others = defaultdict(list)
     for a in aliases:
@@ -69,10 +75,12 @@ def load_facts(db):
     """Company facts. A text that names a person linked to the company is dropped."""
     known = json.loads(gzip.open(DATA / "facts.json.gz", "rt").read())
     summaries = json.loads(gzip.open(DATA / "summaries.json.gz", "rt").read())
+    by_hand = {c.get("id") or f"wikidata-{c['q']}": c for c in yaml.safe_load((ROOT / "cases/wellknown.yaml").read_text()) if "q" in c}
     companies = {r["id"]: [r["registered"] or None, r["closed"] or None, {}] for r in table("company")}
     for id_, q in known["match"].items():
-        item = known["items"].get(q, {})
-        out = {"wikidata": q} | {k: item.get(k) for k in ("founded", "industry", "products", "seat")} | {k: sensible(item.get(k), k) for k in ("revenue", "profit", "assets", "staff")}
+        hand, item = by_hand.get(id_, {}), known["items"].get(q, {})
+        item = {k: v for k, v in item.items() if k not in hand.get("without", [])} | ({"seat": hand["seat"]} if "seat" in hand else {})
+        out = {"wikidata": q} | {k: item.get(k) for k in ("founded", "industry", "products", "seat", "parent")} | {k: sensible(item.get(k), k) for k in ("revenue", "profit", "assets", "staff")}
         if not any(p.lower() in item.get("about", "").lower() for p in item.get("people", [])):
             out["about"] = item.get("about")
         if "page" in item and (text := summaries.get(":".join(item["page"]))):

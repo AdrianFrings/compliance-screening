@@ -23,7 +23,7 @@ export const STEPS: Record<StepKind, { title: string; how: string }> = {
   },
   facts: {
     title: 'Collect the evidence',
-    how: 'Business figures come from Wikidata and Wikipedia, matched by official company number. Holdings, public documents and the EU’s reasons for a listing are added.',
+    how: 'Business figures come from Wikidata and Wikipedia, matched by official company number or by hand. Holdings, public documents and the EU’s reasons for a listing are added.',
   },
   search: {
     title: 'Find the rule',

@@ -124,7 +124,8 @@ For a public address add `compose.public.yaml`. It connects the app to the rever
 - **Duplicates:** the same link from several sources counts once.
 
 ## Company facts
-- **Matched by official number only** (LEI or Russian register number), never by name. That gives about 3,450 companies. Four practice companies were matched by hand (`cases/wikidata.yaml`).
+- **Matched by official number** (LEI or Russian register number), never by a name search. That gives about 3,450 companies. Four practice companies were matched by hand (`cases/wikidata.yaml`).
+- **About 110 well-known companies** were checked by hand and are linked to a fixed Wikidata entry (`cases/wellknown.yaml`). Many are in no ownership register of the collection, so their answers say that no owners are recorded.
 - **Figures always carry a year.** Entries that can't be right, such as a revenue of 16 yuan, are left out.
 - **No names of people.** The AI shortens the Wikipedia introductions without them, and code checks every number and name against the original.
 - Wikidata is CC0, Wikipedia is CC BY-SA 4.0. Each text links to its article.

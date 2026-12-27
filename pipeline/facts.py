@@ -24,6 +24,7 @@ AMOUNTS = {"P2139": "revenue", "P2295": "profit", "P2403": "assets", "P1128": "s
 THINGS = {"P452": "industry", "P1056": "products", "P159": "seat"}
 PEOPLE = "P112 P169 P127 P3320 P488 P1037 P138 P3342 P1830".split()  # founder, chief executive, owner, board, chair, director ...
 LABEL = 'OPTIONAL {{ ?{0} rdfs:label ?en FILTER(lang(?en) = "en") }} OPTIONAL {{ ?{0} rdfs:label ?mul FILTER(lang(?mul) = "mul") }} BIND(COALESCE(?en, ?mul) AS ?label)'
+PARENT = {"parent": "?i p:P749 ?s . ?s a wikibase:BestRank ; ps:P749 ?t . FILTER NOT EXISTS { ?s pq:P582 ?ended } " + 'BIND("parent" AS ?k) ' + LABEL.format("t")}
 
 # Everything about up to 400 companies in one query each, instead of thousands of small requests.
 QUERIES = {
@@ -35,6 +36,11 @@ QUERIES = {
                  OPTIONAL { ?en schema:about ?i ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?en_title } OPTIONAL { ?de schema:about ?i ; schema:isPartOf <https://de.wikipedia.org/> ; schema:name ?de_title }""",
     "people": f"VALUES ?p {{ {' '.join('wdt:' + p for p in PEOPLE)} }} ?i ?p ?t . ?t wdt:P31 wd:Q5 . " + LABEL.format("t"),
 }
+
+
+def known_id(company):
+    """The id of a well-known company: its own in the collection, or a new one."""
+    return company.get("id") or f"wikidata-{company['q']}"
 
 
 async def get(client, url, params, tries=6):
@@ -85,7 +91,7 @@ def collect(items, kind, found):
             old, year = x.get(r["k"]), r["d"][:4]
             if (r.get("label") or r["k"] == "staff") and (not old or year > old[2]):  # the latest year counts, amounts without a year don't
                 x[r["k"]] = [float(r["a"]), r.get("label"), year]
-        elif kind == "things" and r.get("label"):
+        elif kind in ("things", "parent") and r.get("label"):
             if r["label"] not in x.setdefault(r["k"], []):
                 x[r["k"]].append(r["label"])
         elif kind == "people" and r.get("label"):
@@ -113,11 +119,13 @@ async def main():
             if not kept["match"]:
                 kept["match"] = await match(client)
             by_hand = yaml.safe_load((ROOT / "cases/wikidata.yaml").read_text())
-            work = list(enumerate(parts({q for id_, q in kept["match"].items() if id_ not in by_hand}, 400), 1)) + [(f" by hand {' '.join(sorted(by_hand.values()))}", sorted(by_hand.values()))]
-            kept["match"] |= by_hand
+            famous = {known_id(c): c["q"] for c in yaml.safe_load((ROOT / "cases/wellknown.yaml").read_text()) if "q" in c}
+            work = list(enumerate(parts({q for id_, q in kept["match"].items() if id_ not in by_hand and id_ not in famous}, 400), 1)) + [(f" by hand {' '.join(sorted(by_hand.values()))}", sorted(by_hand.values()))]
+            work.append((f" well known {' '.join(sorted(famous.values()))}", sorted(famous.values())))
+            kept["match"] |= by_hand | famous
             print(f"{len(kept['match']):,} companies found in Wikidata", flush=True)
             for n, part in work:
-                for kind, body in QUERIES.items():
+                for kind, body in (QUERIES | PARENT if "well known" in str(n) else QUERIES).items():
                     if f"{kind}{n}" not in kept["done"]:
                         collect(kept["items"], kind, await rows(client, f"SELECT * WHERE {{ VALUES ?i {{ {' '.join('wd:' + q for q in part)} }} {body} }}"))
                         kept["done"].append(f"{kind}{n}")

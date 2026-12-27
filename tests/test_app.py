@@ -7,7 +7,7 @@ import re
 import pytest
 from fastapi.testclient import TestClient
 
-from server import ai, config, limits, screen, search
+from server import ai, assistant, config, limits, screen, search
 from server.main import app
 
 NAA, MTS, ROSNEFT, ZF = "ru-inn-7731320369", "NK-hhaaQyrQs6VrarNdyxBGqa", "NK-KxcncJ3f4EHhkCD8NdLPBm", "NK-8LhJSkZv4zgjehBUuTfGWD"
@@ -283,7 +283,7 @@ def test_a_two_part_question_reaches_the_ai_as_two_parts(web, fake):
 
 
 @pytest.mark.parametrize(("wanted", "needs", "picked"), [
-    ("Siemens", ["business"], "a"), ("Trafigura", ["business"], "c"), ("Enel", ["owners"], "c"), ("Enel", ["sanctions"], "a")])
+    ("Siemens", ["business"], "a"), ("Trafigura", ["business"], "c"), ("Enel", ["owners"], "c"), ("Enel", ["sanctions"], "c")])
 def test_the_company_the_reader_means(wanted, needs, picked):
     from server.assistant import intended
 
@@ -291,3 +291,8 @@ def test_the_company_the_reader_means(wanted, needs, picked):
     found = {"Siemens": [hit("a", "Siemens"), hit("b", "Siemens Energy", True)], "Trafigura": [hit("a", "Trafigura"), hit("c", "Trafigura Group", True)],
              "Enel": [hit("a", "Enel", frozen=True), hit("c", "Enel", True)]}[wanted]
     assert intended(wanted, found, needs)["id"] == picked
+
+
+def test_german_amounts():
+    assert assistant.german_amounts("Umsatz: 31.2 billion EUR (2023), Gewinn 45 million USD.") == "Umsatz: 31,2 Milliarden EUR (2023), Gewinn 45 Millionen USD."
+    assert assistant.german_amounts("1,5 Billionen Euro und 4,500 Mitarbeiter") == "1,5 Billionen Euro und 4,500 Mitarbeiter"
