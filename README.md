@@ -16,7 +16,7 @@ Demo, not legal advice. Online at [screening.adrianfrings.com](https://screening
 7. **Ask the AI:** it answers from these sources. It can search again or look up another company.
 8. **Check every claim:** code checks sources, numbers and names. Failed drafts go back to the AI.
 
-There are also 13 practice cases: the visitor decides first whether a company's funds are frozen, then compares.
+There are also 13 example cases: the visitor decides first whether a company's funds are frozen, then compares.
 
 ## Test results
 40 held-out questions, two runs per version. Before: baseline pipeline with GPT-6.1 Terra. Now: pipeline after the first round with GPT-6 Luna. Paired sign test on accuracy: 6 questions better, 5 worse, p = 1.00.
@@ -124,7 +124,7 @@ For a public address put `COMPOSE_FILE=compose.yaml:compose.public.yaml` into `.
 - **Duplicates:** the same link from several sources counts once.
 
 ## Company facts
-- **Matched by official number** (LEI or Russian register number), never by a name search. That gives about 3,450 companies. Four practice companies were matched by hand (`cases/wikidata.yaml`).
+- **Matched by official number** (LEI or Russian register number), never by a name search. That gives about 3,450 companies. Four companies of the example cases were matched by hand (`cases/wikidata.yaml`).
 - **About 110 well-known companies** were checked by hand and are linked to a fixed Wikidata entry (`cases/wellknown.yaml`). Many are in no ownership register of the collection, so their answers say that no owners are recorded.
 - **Figures always carry a year.** Entries that can't be right, such as a revenue of 16 yuan, are left out.
 - **No names of people.** The AI shortens the Wikipedia introductions without them, and code checks every number and name against the original.

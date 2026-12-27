@@ -3,7 +3,7 @@ export type Page = 'home' | 'ask' | 'company' | 'case' | 'cases' | 'about'
 
 export interface Case { n: number; id: string; name: string; label: string; country: string }
 export interface World {
-  date: string; live: boolean; cases: Case[]
+  date: string; live: boolean; model: string; cases: Case[]
   counts: { companies: number; links: number; listed: number; documents: number; passages: number }
 }
 export interface Hit { id: string; label: string; name: string; countries: string[]; person: boolean; exact: boolean; match: number; has_owners: boolean }

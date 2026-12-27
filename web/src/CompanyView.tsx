@@ -2,15 +2,17 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Composer } from './Composer'
 import { AnswerView, type OpenDocument } from './Findings'
 import { Overview } from './Overview'
+import { Building, Chevron } from './icons'
+import { StepIcon } from './steps'
 import type { Company, Step, Turn, Verdict, World } from './types'
-import { countries, FROZEN, VERDICTS } from './util'
+import { count, countries, FROZEN, modelName, VERDICTS } from './util'
 
 export const FinePrint = () => <p className="fine">Demo with public data. Not legal advice.</p>
 
-/** One conversation: about a company, about the rules only, or a practice case, where the visitor decides first. */
-export function CompanyView({ company, turns, practice, decided, world, next, onDecide, onFindings, onAsk, onStop, onRetry, onNext, onCompany, onOpen }: {
+/** One conversation: about a company, about the rules only, or an example case, where the visitor decides first. */
+export function CompanyView({ company, turns, practice, decided, world, next, onDecide, onFindings, onAsk, onStop, onSteps, onRetry, onNext, onCompany, onOpen }: {
   company?: Company; turns: Turn[]; practice: boolean; decided?: Verdict; world: World; next?: string
-  onDecide: (v: Verdict) => void; onFindings: () => void; onAsk: (q: string) => void; onStop: () => void; onRetry: (t: Turn) => void
+  onDecide: (v: Verdict) => void; onFindings: () => void; onAsk: (q: string) => void; onStop: () => void; onSteps: () => void; onRetry: (t: Turn) => void
   onNext: () => void; onCompany: (id: string) => void; onOpen: OpenDocument
 }) {
   const scroller = useRef<HTMLDivElement>(null)
@@ -24,7 +26,7 @@ export function CompanyView({ company, turns, practice, decided, world, next, on
     const el = last && box?.querySelector<HTMLElement>(`[data-turn="${last.id}"]`)
     if (!box || !el) return
     const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top
-    // The graph stays in view above the findings of a practice case if there is room.
+    // The graph stays in view above the findings of an example case if there is room.
     if (!practice || last.question || top > box.clientHeight * 0.62) box.scrollTo({ top: box.scrollTop + top - (practice && !last.question ? box.clientHeight * 0.3 : 8), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }, [last?.id, last?.state]) // eslint-disable-line
 
@@ -47,7 +49,7 @@ export function CompanyView({ company, turns, practice, decided, world, next, on
         {turns.map((t, i) => (
             <article key={t.id} data-turn={t.id} aria-label={t.question || 'Findings'}>
               {(t.question || !practice) && <div className="you"><p>{t.question || FROZEN}</p></div>}
-              <TurnBody turn={t} decided={t.question ? undefined : decided} onRetry={t === last ? () => onRetry(t) : undefined} onOpen={onOpen} current={company?.id} onCompany={onCompany}>
+              <TurnBody turn={t} decided={t.question ? undefined : decided} onRetry={t === last ? () => onRetry(t) : undefined} onOpen={onOpen} onSteps={onSteps} earlier={t.question ? 0 : company?.steps.length} current={company?.id} onCompany={onCompany}>
                 {i === 0 && answerFirst && overview}
               </TurnBody>
             </article>
@@ -72,8 +74,11 @@ export function CompanyView({ company, turns, practice, decided, world, next, on
             {suggestions(company).map((q) => <button className="chip" key={q} onClick={() => (q === FROZEN ? onFindings() : onAsk(q))}>{q}</button>)}
           </div>
         )}
-        {!world.live && <p className="notice">The AI is paused at the moment. Company pages and practice cases still work.</p>}
-        <Composer key={company?.id ?? 'ask'} busy={busy} placeholder={company ? 'Ask about this company, its owners or the rules' : 'Ask another question'} onAsk={onAsk} onStop={onStop} />
+        {!world.live && <p className="notice">The AI is paused at the moment. Company pages and example cases still work.</p>}
+        <Composer key={company?.id ?? 'ask'} busy={busy} placeholder={company ? 'Ask about this company, its owners or the rules' : 'Ask another question'} onAsk={onAsk} onStop={onStop}>
+          {company && <span className="about"><Building /><span>{company.label}</span></span>}
+          <span className="model">{modelName(world.model)}</span>
+        </Composer>
         <FinePrint />
       </div>
     </>
@@ -101,10 +106,14 @@ function otherCompany(steps: Step[], current?: string) {
   }
 }
 
-function TurnBody({ turn, decided, current, onRetry, onCompany, onOpen, children }: { children?: ReactNode; turn: Turn; decided?: Verdict; current?: string; onRetry?: () => void; onCompany: (id: string) => void; onOpen: OpenDocument }) {
+function TurnBody({ turn, earlier = 0, decided, current, onRetry, onCompany, onOpen, onSteps, children }: { children?: ReactNode; turn: Turn; earlier?: number; decided?: Verdict; current?: string; onRetry?: () => void; onCompany: (id: string) => void; onOpen: OpenDocument; onSteps: () => void }) {
   const a = turn.answer
   const retry = onRetry && <button className="link" onClick={onRetry}>Try again</button>
-  if (turn.state === 'pending') return <p className="step" role="status">{turn.steps.at(-1)?.text ?? 'Starting'}</p>
+  if (turn.state === 'pending') return (
+    <div className="ran-list" role="status">
+      {turn.steps.length ? turn.steps.map((s) => <p key={s.n} className={s.done ? undefined : 'now'}><StepIcon kind={s.kind} />{s.text}</p>) : <p className="now"><StepIcon kind="read" />Starting</p>}
+    </div>
+  )
   if (turn.state === 'stopped') return <><p className="problem">Stopped. {retry}</p>{children}</>
   if (turn.state === 'failed') return <><p className="problem" role="alert">{turn.error} {retry}</p>{children}</>
   if (!a) return null
@@ -112,6 +121,7 @@ function TurnBody({ turn, decided, current, onRetry, onCompany, onOpen, children
   const other = a.outcome === 'answer' && otherCompany(turn.steps, current)
   return (
     <div className="ans">
+      {turn.steps.length > 0 && <button className="ran" onClick={onSteps}><StepIcon kind="check" />{count(earlier + turn.steps.length, 'step')}{!!a.seconds && ` in ${a.seconds} seconds`}<Chevron /></button>}
       <AnswerView answer={a} decided={decided} onOpen={onOpen}>
         {other && <button className="link other" onClick={() => onCompany(other.id!)}>Open {other.name}</button>}
         {children}

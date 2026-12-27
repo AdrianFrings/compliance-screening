@@ -6,13 +6,13 @@ import { CompanyView, FinePrint } from './CompanyView'
 import { DocumentPanel } from './DocumentPanel'
 import { Home } from './Home'
 import { HowItWorks } from './HowItWorks'
-import { Brand, Diagram, Menu } from './icons'
+import { Back, Diagram, Logo, Menu, RightPanel } from './icons'
 import { Sidebar } from './Sidebar'
 import { StepsPanel } from './steps'
 import type { Company, Page, Step, Turn, World } from './types'
 import { inert, loadDecisions, saveDecisions, useMedia, type Decisions } from './util'
 
-/** id: the company. For a practice case its number, until the cases are loaded. */
+/** id: the company. For an example case its number, until the cases are loaded. */
 interface View { page: Page; id?: string }
 const viewFromPath = (): View => {
   const p = location.pathname.replace(/\/+$/, '')
@@ -37,6 +37,7 @@ export function App() {
   const [recent, setRecent] = useState<{ id: string; label: string }[]>([])
   const [decisions, setDecisions] = useState<Decisions>(loadDecisions)
   const [menu, setMenu] = useState(false)
+  const [narrow, setNarrow] = useState(false)
   const [doc, setDoc] = useState<{ id: string; quote: string } | null>(null)
   const [steps, setSteps] = useState<boolean | null>(null) // null: open if there is room
   const [picture, setPicture] = useState(false)
@@ -107,7 +108,7 @@ export function App() {
     if (company && view.page === 'company') setRecent((r) => [{ id: company.id, label: company.label }, ...r.filter((x) => x.id !== company.id)].slice(0, 5))
   }, [company, view.page])
 
-  const title = view.page === 'about' ? 'Data and privacy' : view.page === 'cases' ? 'Practice cases' : view.page === 'ask' ? 'Your question' : id ? company?.label ?? prepared?.label ?? '' : ''
+  const title = view.page === 'about' ? 'Data and privacy' : view.page === 'cases' ? 'Example cases' : view.page === 'ask' ? 'Your question' : id ? company?.label ?? prepared?.label ?? '' : ''
   useEffect(() => { document.title = title ? `${title} | Compliance screening` : 'Compliance screening' }, [title])
 
   /** Without a question: the findings. Without a company: the question names one, or it is about the rules. */
@@ -193,6 +194,7 @@ export function App() {
   const stepsOpen = mine.length > 0 && !doc && (steps ?? roomy)
   const modal = (!!doc || stepsOpen) && !wide
   const covered = modal || (phone && menu)
+  const openSteps = () => { setDoc(null); setSteps(true) }
   const closeSteps = () => {
     setSteps(false)
     requestAnimationFrame(() => document.getElementById('steps-button')?.focus())
@@ -201,7 +203,7 @@ export function App() {
   return (
     <div className="app">
       <div className="side-wrap" {...inert(modal)}>
-        <Sidebar world={world} page={view.page} current={view.id} recent={recent} decisions={decisions} hidden={phone && !menu}
+        <Sidebar world={world} narrow={narrow && !phone} onNarrow={() => setNarrow(!narrow)} page={view.page} current={view.id} recent={recent} decisions={decisions} hidden={phone && !menu}
           onClose={closeMenu} onHome={home} onOpen={open} onPage={(p) => go({ page: p })}
           onReset={() => { stop(); setDecisions({}); saveDecisions({}); setTurns({}); home() }} />
       </div>
@@ -209,9 +211,10 @@ export function App() {
       <div className="stage">
         <header className="bar" {...inert(covered)}>
           <button className="icon only-phone" ref={menuButton} aria-label="Open menu" aria-expanded={menu} aria-controls="side" onClick={() => setMenu(true)}><Menu /></button>
-          {title ? <h1 className="title" ref={heading} tabIndex={-1}>{title}</h1> : <div className="bar-brand"><Brand /></div>}
-          {mine.length > 0 && !stepsOpen && <button className="steps-button" id="steps-button" onClick={() => { setDoc(null); setSteps(true) }}>Show steps</button>}
-          <button className="steps-button how" onClick={() => setPicture(true)}><Diagram /><span>How it works</span></button>
+          {view.page !== 'home' && !phone && <button className="icon" aria-label="Back to the start page" onClick={home}><Back /></button>}
+          {title ? <h1 className="title" ref={heading} tabIndex={-1}>{title}</h1> : <div className="bar-brand"><Logo /></div>}
+          {mine.length > 0 && <button className="icon framed" id="steps-button" aria-label={stepsOpen ? 'Hide the steps' : 'Show the steps'} aria-expanded={stepsOpen} onClick={() => (stepsOpen ? setSteps(false) : openSteps())}><RightPanel /></button>}
+          <button className="how" onClick={() => setPicture(true)}><Diagram /><span>How it works</span></button>
         </header>
         <div className="body">
           <main className="main" {...inert(covered)}>
@@ -224,7 +227,7 @@ export function App() {
               : talk ? (company || mine.length > 0) && (
                 <CompanyView key={talk} company={company} turns={mine} practice={!!prepared} decided={prepared && decisions[prepared.id]} world={world} next={nextCase?.label}
                   onDecide={(v) => { setDecisions((d) => { const n = { ...d, [id!]: v }; saveDecisions(n); return n }); void run(talk, id, '', mine) }}
-                  onFindings={() => void run(talk, id, '', mine)} onAsk={(q) => void run(talk, id, q, mine)} onStop={stop}
+                  onFindings={() => void run(talk, id, '', mine)} onAsk={(q) => void run(talk, id, q, mine)} onStop={stop} onSteps={openSteps}
                   onRetry={(t) => void run(talk, id, t.question, mine.filter((x) => x.id !== t.id), t.first)}
                   onNext={() => nextCase && openCase(nextCase.n)} onCompany={open}
                   onOpen={(d, quote, opener) => { docOpener.current = opener; setDoc({ id: d, quote }) }} />

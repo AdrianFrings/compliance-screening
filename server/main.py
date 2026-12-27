@@ -55,7 +55,7 @@ async def headers(request: Request, call_next):
 async def world():
     live = bool(config.API_KEY) and not await limits.day_is_used_up()
     labels = {r["id"]: r["label"] for r in await search.rows("SELECT id, label FROM entity WHERE id = ANY(%s)", ([c["id"] for c in screen.CASES],))}
-    return {"date": config.SNAPSHOT.isoformat(), "live": live, "counts": app.state.counts,
+    return {"date": config.SNAPSHOT.isoformat(), "live": live, "model": config.MODEL, "counts": app.state.counts,
             "cases": [{"n": c["n"], "id": c["id"], "name": c["name"], "label": labels[c["id"]], "country": c["country"]} for c in screen.CASES]}
 
 

@@ -51,7 +51,7 @@ export function Composer({ initial = '', placeholder, busy = false, onAsk, onSto
         }}
       />
       <div>
-        {children}
+        <span className="tools">{children}</span>
         <span className="as left">{left <= 80 && `${left} characters left`}</span>
         {busy
           ? <button type="button" key="stop" className="send" aria-label="Stop" onClick={onStop}><Stop /></button>

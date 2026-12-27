@@ -2,7 +2,7 @@ import { FinePrint } from './CompanyView'
 import type { World } from './types'
 import { VERDICTS, type Decisions } from './util'
 
-/** The prepared cases: look at the owners, decide, then compare with the findings. */
+/** The example cases: look at the owners, decide, then compare with the findings. */
 export function Cases({ world, decisions, onOpen }: { world: World; decisions: Decisions; onOpen: (n: number) => void }) {
   return (
     <div className="page"><div>
