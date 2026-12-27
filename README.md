@@ -2,7 +2,7 @@
 
 Ask about a company: what it does, who owns it, and whether EU sanctions reach it. The tool works with real data, applies the EU's 50% rule and shows its sources and every step.
 
-![The owner graph of one case](docs/graph.png)
+![An answer with sources, owner graph and steps](docs/answer.png)
 
 Demo, not legal advice. Online at [screening.adrianfrings.com](https://screening.adrianfrings.com).
 
