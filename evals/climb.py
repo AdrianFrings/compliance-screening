@@ -139,40 +139,58 @@ def summary(name):
     print(f"{name:<22} right {n['right']:.1%} ({each})  rule found {n['found'] or 0:.0%}  ${n['usd']:.5f} per answer, ${n['usd'] / max(n['right'], 0.01):.5f} per right answer  median {n['median_s']:.1f} s, p95 {n['p95_s']:.1f} s")
 
 
+def by_question(name):
+    out = defaultdict(list)
+    for one in runs(name):
+        for r in one.values():
+            out[r["q"]].append(r["right"])
+    return out
+
+
+def paired(old, new):
+    """Questions that got better and worse, and the p-value of a two-sided sign test."""
+    a, b = by_question(old), by_question(new)
+    change = {q: statistics.mean(b[q]) - statistics.mean(a[q]) for q in a if q in b}
+    up, down = sorted(q for q, c in change.items() if c > 0), sorted(q for q, c in change.items() if c < 0)
+    n, k = len(up) + len(down), min(len(up), len(down))
+    return up, down, min(1, 2 * sum(math.comb(n, i) for i in range(k + 1)) / 2**n) if n else 1
+
+
 def compare(old, new):
-    a, b = defaultdict(list), defaultdict(list)
-    for name, rows in ((old, a), (new, b)):
-        summary(name)
-        for one in runs(name):
-            for r in one.values():
-                rows[r["q"]].append(r["right"])
-    kinds = {t["q"]: t["kind"] for t in [*load(), *load(True)]}
+    summary(old)
+    summary(new)
+    a, b, kinds = by_question(old), by_question(new), {t["q"]: t["kind"] for t in [*load(), *load(True)]}
     for kind in dict.fromkeys(kinds.values()):
         x, y = ([v for q, v in rows.items() if kinds.get(q) == kind] for rows in (a, b))
         if x and y:
             print(f"   {kind:<10} {statistics.mean(map(statistics.mean, x)):.0%} -> {statistics.mean(map(statistics.mean, y)):.0%}")
-    change = {q: statistics.mean(b[q]) - statistics.mean(a[q]) for q in a if q in b}
-    up, down = sorted(q for q, c in change.items() if c > 0), sorted(q for q, c in change.items() if c < 0)
-    n, k = len(up) + len(down), min(len(up), len(down))
-    chance = min(1, 2 * sum(math.comb(n, i) for i in range(k + 1)) / 2**n) if n else 1
-    print(f"better {len(up)}, worse {len(down)}, chance of such a difference by luck {chance:.0%}")
+    up, down, chance = paired(old, new)
+    print(f"better {len(up)}, worse {len(down)}, sign test p = {chance:.3f}")
     print("  better:", up, "\n  worse:", down)
 
 
 PAGE = config.ROOT / "evals/improvement.json"
-STEPS = [("base", "First version, strong model"), ("luna", "First version, cheap model"), ("1-luna", "Two searches, a small AI picks"), ("2-luna", "Every company asked about"), ("3-luna", "Clearer instructions for the answer"), ("6-luna", "Final version")]
+STEPS = ["base", "luna", "1-luna", "2-luna", "3-luna", "6-luna"]  # described in Improvement.tsx, in this order
 MODELS = [("GPT-6 Luna", "luna", "6-luna"), ("Mistral 5 Flash", None, "4-mistral"), ("DeepSeek V4.1 Flash", None, "4-deepseek"), ("Claude Haiku 5.5", "haiku", "4-haiku"), ("GPT-6.1 Terra", "base", "4-terra")]
 
 
 def report():
-    """What the page shows about the improvement."""
+    """The numbers the page shows. The texts about them are in web/src/Improvement.tsx."""
     def row(name):
-        n = numbers(name)
-        return {"right": round(n["right"], 3), "usd": round(n["usd"], 6), "median_s": round(n["median_s"], 1), "p95_s": round(n["p95_s"], 1), "runs": n["repeats"]}
+        n, every = numbers(name), [r for one in runs(name) for r in one.values()]
+        steps = lambda kind: [s for r in every for s in r["steps"] if s["kind"] == kind]
+        plan, answer = (sum(s.get("cost_usd", 0) for s in steps(k)) / len(every) for k in ("read", "ai"))
+        return {"right": round(n["right"], 5), "hit": round(n["found"], 5), "usd": round(n["usd"], 6), "median_s": round(n["median_s"], 1), "p95_s": round(n["p95_s"], 1), "runs": n["repeats"],
+                "plan_usd": round(plan, 6), "answer_usd": round(answer, 6), "rerank_usd": round(max(n["usd"] - plan - answer, 0), 6),
+                "calls": round(len(steps("ai")) / len(every), 2), "tokens_in": round(sum(s["read"] for s in steps("ai")) / len(every)), "tokens_out": round(sum(s["written"] for s in steps("ai")) / len(every))}
+
+    def test(old, new):
+        up, down, chance = paired(old, new)
+        return {"better": len(up), "worse": len(down), "p": round(chance, 4)}
 
     PAGE.write_text(json.dumps({
-        "practice": len(load()), "locked": len(load(True)), "old": row("locked-old"), "new": row("locked-final"),
-        "steps": [{"name": label, **row(name)} for name, label in STEPS],
+        "practice": len(load()), "locked": len(load(True)), "old": row("locked-old"), "new": row("locked-final"), "test": test("locked-old", "locked-final"), "together": test("luna", "6-luna"),
+        "steps": [row(name) for name in STEPS],
         "models": [{"name": label, "before": row(old) if old else None, "after": row(new)} for label, old, new in MODELS],
         "spent": round(budget.spent(), 2)}, indent=1) + "\n")
     print(PAGE.read_text())

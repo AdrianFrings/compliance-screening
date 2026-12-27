@@ -19,39 +19,45 @@ Demo, not legal advice. The app runs locally and is not online yet.
 There are also 13 practice cases: the visitor decides first whether a company's funds are frozen, then compares.
 
 ## Test results
-**Same quality at about a tenth of the cost.** 40 questions stayed locked while the assistant was improved. Old and new version answered them twice each:
+40 held-out questions, two runs per version. Before: baseline pipeline with GPT-6.1 Terra. Now: current pipeline with GPT-6 Luna. Paired sign test on accuracy: 6 questions better, 5 worse, p = 1.00.
 
-| | Before | After |
+| | Before | Now |
 |---|---|---|
-| Right answers | 88% | **89%** |
-| Cost of 1,000 answers | $4.53 | **$0.49** |
-| Typical time | 5.2 s | **3.3 s** |
-| Slowest 5% take over | 17.3 s | **9.1 s** |
+| Accuracy | 88% | **89%** |
+| Cost per 1,000 answers | $4.53 | **$0.49** |
+| Latency p50 / p95 | 5.2 / 17.3 s | **3.3 / 9.1 s** |
 
-On 80 practice questions a cheap model (GPT-6 Luna) started at 75%, the strong one (GPT-6.1 Terra) at 89%. The cheap model reached 91% in three steps:
-1. **Two searches, a small AI picks the passages (76%).** The right rule was found in 88% of cases instead of 67%.
-2. **Every company the question means is looked up at once (85%).** This helped comparisons and follow-up questions.
-3. **Clearer instructions for the answer (91%).** The model hedged too much and said "not found" too often.
+Pipeline changes on 80 development questions, two or three runs each:
 
-With these changes six model settings scored between 91% and 95%, so cost and speed decided. Three ideas were left out: shorter search timeouts, more thinking time, and a second try by the strong model.
+| Configuration | Accuracy | Retrieval hit rate | $ per 1,000 |
+|---|---|---|---|
+| Baseline, GPT-6.1 Terra: tool-calling loop, one rewritten query, hybrid search (e5-large + BM25, RRF k = 20), top 5 | 89% | 81% | 4.27 |
+| Baseline, GPT-6 Luna: only the model changed | 75% | 67% | 0.34 |
+| + Query fusion and LLM reranking: question and legal query searched separately, top 16 reranked, up to 4 kept | 76% | 88% | 0.47 |
+| + Multi-entity query planning: up to three companies, references resolved from the last two turns | 85% | 90% | 0.45 |
+| + Answer prompt: every link with its share, the supported conclusion, `not_found` only if no source answers any part | 91% | 97% | 0.45 |
+| + Entity ranking and name check | 91% | 92% | 0.43 |
 
-**How far to trust this:**
-- Every expected answer was checked against the database or the legal text.
-- Claude Haiku 5.5 grades. A second reading of 30 answers by Claude Opus agreed 25 times. The other five times the grader was too strict.
-- The score of the same version can move by ten points between runs, so 88% and 89% are the same.
-- The same author wrote the practice and the locked questions.
-- After the first locked run one instruction was added (answer in the language of the question), because a regular test failed. The locked questions were then run again, and the table shows that run.
+Luna from baseline to last row: 28 questions better, 3 worse, p < 0.001. No single pipeline change is significant on its own.
 
-Tests of the single parts:
+Rejected: embedding timeout of 2.5 s (86%), reasoning effort medium (91%, $0.71), cascade to Terra after `not_found` or a failed check (91%, $0.62).
 
-| Part | Simple version | Final version |
+Limits:
+- Claude Haiku 5.5 grades with a reference answer. A second reading by Claude Opus agreed on 25 of 30 answers; the five others were rejected by the grader.
+- The unchanged Luna baseline ranged from 66% to 80% over three runs.
+- Development and held-out questions have the same author.
+- The held-out questions ran twice on the new pipeline: 90% first, then 89% after one instruction was added because a German question had been answered in English. The table shows the second run.
+
+Component tests:
+
+| Component | Baseline | Now |
 |---|---|---|
-| Find a company | 10 of 26 | **25 of 26** |
-| Find the rule | 16 of 24 | **23 of 24** |
-| Judge the 13 cases | 9 of 13 | **13 of 13** |
-| Answer questions | 28 of 41 | **40 of 41** |
+| Entity matching | 10 of 26 | **25 of 26** |
+| Rule retrieval, five runs | 16 of 24 | **22 to 24 of 24** |
+| Case verdicts | 9 of 13 | **13 of 13** |
+| Regression questions | 28 of 41 | **40 of 41** |
 
-The simple version is the obvious first attempt at each part. The mistakes of the final version are listed in the app under "How it works". The 13 cases and the rule questions were also used while building.
+The 13 cases and the rule questions were also used during development.
 
 ## Run it
 ```sh

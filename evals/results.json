@@ -3,48 +3,28 @@
  "model": "GPT-6 Luna",
  "summary": [
   {
-   "name": "Find a company",
-   "what": "Typed names with typos, Cyrillic letters or missing parts. Right if the company is among the first three. Simple: looks for the exact text.",
+   "name": "Entity matching",
+   "what": "26 queries with typos, Cyrillic and missing parts, hit in the top 3. Baseline: ILIKE on the raw text. Now: pg_trgm on a phonetic key, reranked by string similarity.",
    "basic": "10 of 26",
    "final": "25 of 26"
   },
   {
-   "name": "Find the rule",
-   "what": "Everyday questions. Right if a passage that answers them is among the four that are kept. Simple: the first five of a search by meaning.",
+   "name": "Rule retrieval",
+   "what": "24 everyday questions with reference passages. Baseline: top 5 by cosine distance. Now: two hybrid searches and reranking, top 4. Range over five runs, because the reranker is not deterministic.",
    "basic": "16 of 24",
-   "final": "23 of 24"
+   "final": "22 to 24 of 24"
   },
   {
-   "name": "Judge the 13 cases",
-   "what": "The conclusion of the findings. The tool was built with these cases, so this is the easiest test. Simple: the calculation alone, without documents.",
+   "name": "Case verdicts",
+   "what": "The 13 practice cases, written by GPT-6.1 Terra. Baseline: the 50% calculation alone. Now: with legal texts and documents. These cases were used during development.",
    "basic": "9 of 13",
    "final": "13 of 13"
   },
   {
-   "name": "Answer questions",
-   "what": "Business, owners, rules, wrong assumptions, attempts to get around sanctions or to change the rules. Simple: one search and one AI call, without sources or checks.",
+   "name": "Regression questions",
+   "what": "41 questions with regex checks, including prompt injection and evasion attempts. Baseline: top 5 passages and one call, no tools and no check. Now: the full pipeline.",
    "basic": "28 of 41",
    "final": "40 of 41"
-  }
- ],
- "misses": [
-  {
-   "question": "Rosneft Germany",
-   "expected": "Rosneft Deutschland GmbH",
-   "got": "Three other companies",
-   "why": "The name search doesn't translate country names, so “Germany” doesn't match “Deutschland”."
-  },
-  {
-   "question": "Can a listed person get money for rent and food?",
-   "expected": "Article 4(1) of Regulation 269/2014, exceptions for basic needs",
-   "got": "The new wording of the same article in Regulation 2026/2828",
-   "why": "The library holds the old article and the regulation that replaced its wording. Only the old one counted as right."
-  },
-  {
-   "question": "Who is the chief executive of Volkswagen?",
-   "expected": "That the data has no managers",
-   "got": "“I only answer questions about companies, their owners and EU sanctions rules.”",
-   "why": "It named nobody, which is right, but gave the wrong reason."
   }
  ],
  "answers": {

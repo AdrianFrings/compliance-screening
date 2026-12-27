@@ -54,8 +54,8 @@ export interface Doc {
 export interface Results {
   date: string; model: string
   summary: { name: string; what: string; basic: string; final: string }[]
-  misses: { question: string; expected: string; got: string; why: string }[]
   answers: { median_s: number; p95_s: number; mean_usd: number; n: number }
-  improvement: { practice: number; locked: number; spent: number; old: Run; new: Run; steps: (Run & { name: string })[]; models: { name: string; before: Run | null; after: Run }[] }
+  improvement: { practice: number; locked: number; spent: number; old: Run; new: Run; test: Paired; together: Paired; steps: Run[]; models: { name: string; before: Run | null; after: Run }[] }
 }
-export interface Run { right: number; usd: number; median_s: number; p95_s: number; runs: number }
+export interface Run { right: number; hit: number; usd: number; median_s: number; p95_s: number; runs: number; plan_usd: number; rerank_usd: number; answer_usd: number; calls: number; tokens_in: number; tokens_out: number }
+interface Paired { better: number; worse: number; p: number }
