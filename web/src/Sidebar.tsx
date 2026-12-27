@@ -12,7 +12,7 @@ export function Sidebar({ world, narrow, onNarrow, page, current, recent, decisi
   return (
     <nav className={`side${narrow ? ' narrow' : ''}`} id="side" aria-label="Menu" style={hidden ? { visibility: 'hidden' } : undefined}>
       <div className="side-top">
-        <a href="/" className="home-link" aria-label="Compliance screening, start page" onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); onHome() }}><Logo /></a>
+        <a href="/" className="home-link" aria-label="Compliance screening, start page" onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); onHome() }}><Logo /><span>Compliance screening</span></a>
         <button className="icon only-wide" aria-label={narrow ? 'Widen the menu' : 'Narrow the menu'} aria-expanded={!narrow} onClick={onNarrow}><Panel /></button>
         <button className="icon only-phone" aria-label="Close menu" onClick={onClose}><Close /></button>
       </div>

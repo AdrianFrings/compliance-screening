@@ -231,7 +231,7 @@ export function App() {
                   onRetry={(t) => void run(talk, id, t.question, mine.filter((x) => x.id !== t.id), t.first)}
                   onNext={() => nextCase && openCase(nextCase.n)} onCompany={open}
                   onOpen={(d, quote, opener) => { docOpener.current = opener; setDoc({ id: d, quote }) }} />
-              ) : <Home world={world} onOpen={open} onAsk={askFirst} onCases={() => go({ page: 'cases' })} />}
+              ) : <Home world={world} onOpen={open} onAsk={askFirst} />}
             {view.page === 'about' && <div className="foot"><FinePrint /></div>}
           </main>
           {world && stepsOpen && (

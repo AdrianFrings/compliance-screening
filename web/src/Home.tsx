@@ -11,15 +11,14 @@ const EXAMPLES = [
   ['Sanctions', Law, ['Is Rosneft Deutschland’s money frozen?', 'When does a company count as owned by a listed person?', 'Is AMD sanctioned?']],
 ] as const
 
-export function Home({ world, onOpen, onAsk, onCases }: { world: World; onOpen: (id: string) => void; onAsk: (q: string) => void; onCases: () => void }) {
+export function Home({ world, onOpen, onAsk }: { world: World; onOpen: (id: string) => void; onAsk: (q: string) => void }) {
   return (
     <div className="home">
       <div className="start">
         <h1 className="wordmark">compliance <span>screening</span></h1>
-        <p className="lead">What a company does, who owns it, and whether EU sanctions reach it.</p>
+        <p className="lead">Check what companies are doing, who owns them, and whether you are banned from doing business with them under EU sanctions.</p>
         <AskBox model={modelName(world.model)} onOpen={onOpen} onAsk={onAsk} />
         {!world.live && <p className="notice">The AI is paused at the moment. Company pages and example cases still work.</p>}
-        <p className="or">Or decide yourself: <button className="link" onClick={onCases}>{world.cases.length} example cases</button></p>
       </div>
       <FinePrint />
     </div>

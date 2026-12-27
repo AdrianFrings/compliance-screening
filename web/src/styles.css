@@ -22,10 +22,11 @@ svg.i{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 
 /* Sidebar */
 .side-wrap{display:contents}
-.side{width:212px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 8px 12px}
+.side{width:228px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 8px 12px}
 .side>*{flex:none}
 .side-top{display:flex;align-items:center;justify-content:space-between;min-height:30px;margin-bottom:14px}
-.home-link{text-decoration:none;border-radius:8px;padding:4px 7px;display:grid}
+.home-link{text-decoration:none;border-radius:8px;padding:4px 7px;display:flex;align-items:center;gap:8px;min-width:0;font-weight:600;font-size:14px;letter-spacing:-.03em;white-space:nowrap}
+.narrow .home-link span{display:none}
 .logo{width:24px;height:24px}
 .side .icon{color:var(--soft)}
 .side.narrow{width:56px}
@@ -90,7 +91,6 @@ svg.i{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .find-box li>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .find-box li>span span,.find-box em{color:var(--soft);font-size:13px;font-style:normal}
 .find-box em{flex:none;margin-left:auto}
-.or{text-align:center;color:var(--soft);font-size:14px;margin-top:24px}
 .start .notice{margin:14px 0 0}
 .tally{margin-left:auto;color:var(--soft);font-size:13px;font-variant-numeric:tabular-nums}
 
