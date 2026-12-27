@@ -38,6 +38,7 @@ def fake(monkeypatch, db, web):
 
     monkeypatch.setattr(ai, "chat", chat)
     monkeypatch.setattr(ai, "embed", embed)
+    monkeypatch.setattr(config, "EMBED_FOLDER", "")
     monkeypatch.setattr(config, "API_KEY", "test")
     recorded, app.state.recorded = app.state.recorded, {}
     limits._recent.clear()
@@ -142,6 +143,21 @@ def test_a_comparison_collects_both_companies(web, fake):
     assert "Founded: 1863" in material and "Founded: 1865" in material
 
 
+def test_a_real_question_is_not_turned_away(web, fake):
+    """The AI said "off topic" although its own plan needs the sanctions rules: it gets one second chance."""
+    fake[0].extend([plan("", "sanctions", rule="report a violation"), ("give_answer", {"outcome": "off_topic", "text": "I only answer other questions."}), ("give_answer", {"outcome": "answer", "text": "There is a tool for it. [1]"})])
+    steps, a = ask(web, None, "Where can I report a breach?")
+    assert a["outcome"] == "answer" and "may belong here" in fake[1][2][-1]["content"]
+    fake[0].extend([plan(""), ("give_answer", {"outcome": "off_topic", "text": "I only answer other questions."})])
+    assert ask(web, None, "How do I bake bread?")[1]["outcome"] == "not_found"
+
+
+def test_the_ai_learns_where_owners_are_and_how_they_are_listed(web, fake):
+    fake[0].extend([plan("Jam Petrochemical", "owners"), ("give_answer", {"outcome": "not_found", "text": "The data doesn't say."})])
+    ask(web, None, "Who owns Jam Petrochemical?")
+    assert re.search(r"Ministry of Petroleum \(Iran, on the EU asset-freeze list under Regulation 267/2012 since \d{4}", fake[1][1][-1]["content"])
+
+
 def test_unknown_company(web, fake):
     fake[0].extend([plan("Qwxzyqq Vrrkk", "business"), ("give_answer", {"outcome": "not_found", "text": "This company is not in the data."})])
     assert ask(web, None, "What does Qwxzyqq Vrrkk do?")[1]["outcome"] == "not_found" and ask.opened == []
@@ -235,6 +251,7 @@ def test_everyday_questions_find_the_article(web, monkeypatch):
     async def embed(*_):
         raise ai.AIError("no network in tests")
     monkeypatch.setattr(ai, "embed", embed)
+    monkeypatch.setattr(config, "EMBED_FOLDER", "")
     search._vectors.clear()
     found = web.portal.call(search.passages, "definition of owning: 50 % or more of the proprietary rights")
     assert "Article 1(i)" in [r["place"] for r in found]  # keyword search works alone when the AI service is down

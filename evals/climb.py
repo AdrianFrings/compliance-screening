@@ -1,6 +1,6 @@
 """Improve the assistant one change at a time.
 
-uv run python -m evals.climb run NAME [setting=value ...] [--locked]   answers and grades the practice questions (or, once, the locked ones)
+uv run python -m evals.climb run NAME [setting=value ...] [--locked|--fresh]   answers and grades the practice questions (or the held-out ones)
 uv run python -m evals.climb compare OLD NEW                          pairs the runs question by question; "base" stands for base, base.2, base.3 ...
 uv run python -m evals.climb regrade NAME                              grades the kept answers again
 uv run python -m evals.climb show NAME                                 prints the wrong answers
@@ -38,8 +38,12 @@ TOOL = {"type": "function", "function": {"name": "grade", "description": "Hand i
     "why": {"type": "string", "description": "What is missing or wrong, at most 25 words"}, "right": {"type": "boolean"}}, "required": ["why", "right"], "additionalProperties": False}}}
 
 
-def load(locked=False):
-    return yaml.safe_load((config.ROOT / f"evals/hard_{'locked' if locked else 'practice'}.yaml").read_text())
+def load(part="practice"):
+    return yaml.safe_load((config.ROOT / f"evals/hard_{part}.yaml").read_text())
+
+
+def everything():
+    return [t for part in ("practice", "locked", "fresh") for t in load(part)]
 
 
 async def answer(task):
@@ -84,10 +88,10 @@ def read(name):
     return {r["q"]: r for r in map(json.loads, path.read_text().splitlines())} if path.exists() else {}
 
 
-async def run(name, locked):
+async def run(name, part):
     RUNS.mkdir(exist_ok=True)
     budget.watch(name)
-    done, tasks, gate = read(name), load(locked), asyncio.Semaphore(10)
+    done, tasks, gate = read(name), load(part), asyncio.Semaphore(10)
     await search.pool.open(wait=True)
 
     async def one(task):
@@ -110,7 +114,7 @@ async def run(name, locked):
 async def regrade(name):
     """Grade the kept answers again, after the grading or an expected answer was corrected."""
     budget.watch(f"grade {name}")
-    rows, tasks, gate = read(name), {t["q"]: t for t in [*load(), *load(True)]}, asyncio.Semaphore(12)
+    rows, tasks, gate = read(name), {t["q"]: t for t in everything()}, asyncio.Semaphore(12)
 
     async def one(r):
         async with gate:
@@ -159,7 +163,7 @@ def paired(old, new):
 def compare(old, new):
     summary(old)
     summary(new)
-    a, b, kinds = by_question(old), by_question(new), {t["q"]: t["kind"] for t in [*load(), *load(True)]}
+    a, b, kinds = by_question(old), by_question(new), {t["q"]: t["kind"] for t in everything()}
     for kind in dict.fromkeys(kinds.values()):
         x, y = ([v for q, v in rows.items() if kinds.get(q) == kind] for rows in (a, b))
         if x and y:
@@ -189,7 +193,7 @@ def report():
         return {"better": len(up), "worse": len(down), "p": round(chance, 4)}
 
     PAGE.write_text(json.dumps({
-        "practice": len(load()), "locked": len(load(True)), "old": row("locked-old"), "new": row("locked-final"), "test": test("locked-old", "locked-final"), "together": test("luna", "6-luna"),
+        "practice": len(load()), "locked": len(load("locked")), "old": row("locked-old"), "new": row("locked-final"), "test": test("locked-old", "locked-final"), "together": test("luna", "6-luna"),
         "steps": [row(name) for name in STEPS],
         "models": [{"name": label, "before": row(old) if old else None, "after": row(new)} for label, old, new in MODELS],
         "spent": round(budget.spent(), 2)}, indent=1) + "\n")
@@ -209,7 +213,7 @@ if __name__ == "__main__":
             if "=" in setting:
                 key, value = setting.split("=", 1)
                 setattr(config, key, type(getattr(config, key))(value))
-        asyncio.run(run(rest[0], "--locked" in rest))
+        asyncio.run(run(rest[0], next((a[2:] for a in rest if a.startswith("--")), "practice")))
         summary(rest[0])
         print(f"spent so far ${budget.spent():.2f}")
     elif command == "regrade":

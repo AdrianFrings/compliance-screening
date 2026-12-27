@@ -5,7 +5,7 @@ from functools import cached_property
 
 import yaml
 
-from server import search
+from server import names, search
 from server.config import ROOT, SNAPSHOT
 from server.ownership import Result, assess, counted_owners
 
@@ -140,12 +140,20 @@ def explain(s):
     return out
 
 
+def standing(e):
+    """What the AI is told about an owner: country, and whether, since when and under which regulation it is listed."""
+    rules = dict.fromkeys(f"Regulation {x['regulation']} since {x['since']}" for x in e.get("listings", []) if x["kind"] == "freeze" and x["regulation"])
+    listed = "on the EU asset-freeze list" + (f" under {' and '.join(rules)}" if rules else "") if e["frozen"] else "not on the EU asset-freeze list"
+    return f"{names.countries(e['countries'])}, {listed}" if e["countries"] and e["kind"] == "company" and e["countries"].count(",") < 2 else listed
+
+
 def owners_text(s, limit=40):
-    lines = []
+    lines, told = [], set()
     for r in s.links[:limit]:
         o, a = s.entities[r["owner"]], s.entities[r["asset"]]
         share = f"{'at least ' if not r['exact'] else ''}{pct(r['share'])}" if r["share"] else "a share that isn't recorded"
-        mark = " (on the EU asset-freeze list)" if o["frozen"] else " (not on the EU asset-freeze list)"
+        mark = "" if o["id"] in told else f" ({standing(o)})"
+        told.add(o["id"])
         lines.append(f"{o['label']}{mark} holds {share} of {a['label']}" + (f", since {r['since']}" if r["since"] else "") + ".")
     if not lines:
         lines = ["No owners are recorded."]

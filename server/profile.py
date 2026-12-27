@@ -39,7 +39,7 @@ async def holdings(id_, limit=12):
     if id_.startswith("private-"):
         return [], 0
     found = await search.rows(
-        """SELECT e.id, e.label, e.countries, e.frozen, l.share, l.exact, c.facts->>'about' AS about, count(*) OVER () AS total
+        """SELECT e.id, e.label, e.countries, e.frozen, l.share, l.exact, c.facts->>'about' AS about, c.facts->'industry' AS industry, count(*) OVER () AS total
            FROM link l JOIN entity e ON e.id = l.asset LEFT JOIN company c ON c.entity = e.id
            WHERE l.owner = %s AND e.kind = 'company' ORDER BY (c.facts->'wikidata') IS NULL, l.share DESC NULLS LAST, e.label LIMIT %s""", (id_, limit))
     return found, found[0]["total"] if found else 0
@@ -84,7 +84,7 @@ def add_sources(sources, id_, label, row, held, total):
         wiki = bool(f.get("wikidata"))
         parts.append(sources.add(f"p:{id_}", f"Company facts for {label}", "", "\n".join(about + lines), "web" if wiki else "data", WIKIDATA + f["wikidata"] if wiki else None, "Wikidata" if wiki else day))
     if held:
-        lines = [f"{h['label']} ({names.countries(h['countries'])}{', on the EU asset-freeze list' if h['frozen'] else ''}{', ' + h['about'] if h['about'] else ''}): "
+        lines = [f"{h['label']} ({names.countries(h['countries'])}{', on the EU asset-freeze list' if h['frozen'] else ''}{', ' + h['about'] if h['about'] else ''}{', industry: ' + ', '.join(h['industry'][:3]) if h['industry'] else ''}): "
                  + (f"{'at least ' if not h['exact'] else ''}{float(h['share']):g}%" if h["share"] else "share not recorded") for h in held]
         more = f"\nThese are {len(held)} of the {total}." if total > len(held) else ""
         parts.append(sources.add(f"h:{id_}", f"Companies {label} holds shares in", "", f"The data records {total} companies in which {label} holds shares directly.\n" + "\n".join(lines) + more, "data", None, day))

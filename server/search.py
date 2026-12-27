@@ -7,7 +7,7 @@ import re
 from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
 
-from server import ai, config, names
+from server import ai, config, local, names
 from server.graph import OWNERS
 
 pool = AsyncConnectionPool(config.APP_DSN, min_size=1, max_size=8, open=False, kwargs={"row_factory": dict_row, "autocommit": True})
@@ -37,21 +37,34 @@ WHERE e.kind = 'company' OR e.frozen
 
 async def companies(query, limit=8):
     """Companies (and listed people) whose name matches, best first. "exact" means the same name apart from the legal form."""
-    k = names.key(query)
-    if len(k) < 2:
+    if len(names.key(query)) < 2:
         return []
-    found = await rows(CANDIDATES, {"k": k, "p": re.sub(r"([%_\\])", r"\\\1", k) + "%"})
     best = {}
-    for r in found:
-        r["match"] = names.likeness(query, r["name"])
-        old = best.get(r["id"])
-        if not old or r["match"] > old["match"]:
-            best[r["id"]] = r
+    for spelling in names.spellings(query):
+        k = names.key(spelling)
+        for r in await rows(CANDIDATES, {"k": k, "p": re.sub(r"([%_\\])", r"\\\1", k) + "%"}):
+            r["match"] = min(names.likeness(spelling, r["name"]), 1 if spelling == query else 0.99)
+            old = best.get(r["id"])
+            if not old or r["match"] > old["match"]:
+                best[r["id"]] = r
     # equally good matches: with the full name a listed company first, so it isn't overlooked, then a well-known one,
     # then the one whose main name is closest, then one with known owners
     order = sorted(best.values(), key=lambda r: (round(r["match"], 2), r["frozen"] and r["match"] > 0.95, r["known"], round(names.likeness(query, r["label"]), 1), r["has_owners"], -len(r["label"])), reverse=True)
     top = order[0]["match"] if order else 0
     return [{**r, "match": round(r["match"], 3), "exact": r["match"] == 1} for r in order[:limit] if r["match"] > max(0.55, top - 0.35)]
+
+
+async def meant(name, text, limit=5):
+    """Companies for a name taken from a text. If the best one is an empty entry, the words around the name may belong to it: "the Livadiya resort"."""
+    found = await companies(name, limit)
+    if found and (found[0]["has_owners"] or found[0]["known"] or found[0]["frozen"]):
+        return found
+    for m in re.finditer(rf"(?:(\w+) )?{re.escape(name)}(?: (\w+))?", text, re.I):
+        for longer in (f"{name} {m[2]}" if m[2] else "", f"{m[1]} {name}" if m[1] else ""):
+            more = await companies(longer, limit) if longer else []
+            if more and more[0]["match"] > 0.95 and (more[0]["has_owners"] or more[0]["known"] or more[0]["frozen"]):
+                return more
+    return found
 
 
 async def above(company, steps=config.MAX_STEPS):
@@ -93,6 +106,12 @@ SELECT {fields} FROM best JOIN passage p ON p.id = best.id JOIN document d ON d.
 """
 
 
+async def embed(queries):
+    """Vectors of search queries: on this machine if the model is there, otherwise from OpenRouter."""
+    texts = [f"query: {q}" for q in queries]
+    return map(str, await (local.embed(texts) if config.EMBED_FOLDER else ai.embed(texts)))
+
+
 async def passages(query, limit=6, kinds="rules", about=None, basic=False, trace=None):
     """Passages found by meaning and by keywords, merged by rank.
 
@@ -102,7 +121,7 @@ async def passages(query, limit=6, kinds="rules", about=None, basic=False, trace
     vector = _vectors.get(query)
     if not vector:
         try:
-            vector = str((await ai.embed([f"query: {query}"]))[0])
+            [vector] = await embed([query])
             if len(_vectors) < 500:
                 _vectors[query] = vector
         except ai.AIError:
@@ -137,11 +156,11 @@ PICKING = "Pick up to 4 passages that answer the question, best first. Prefer th
 
 
 async def rules(question, query, limit=4, trace=None):
-    """Two searches, one with the reader's words and one with legal words. Then a small AI reads the best 16 passages and picks."""
+    """Two searches, one with the reader's words and one with legal words. Then a small AI reads the best passages of both and picks."""
     traces = [{}, {}]
     if missing := [q for q in dict.fromkeys((question, query)) if q not in _vectors]:
         try:
-            _vectors.update(zip(missing, map(str, await ai.embed([f"query: {q}" for q in missing])), strict=True))
+            _vectors.update(zip(missing, await embed(missing), strict=True))
         except ai.AIError:
             pass
     lists = await asyncio.gather(*(passages(q, 20, "rules", trace=t) for q, t in zip((question, query), traces, strict=True)))
@@ -150,7 +169,7 @@ async def rules(question, query, limit=4, trace=None):
         for rank, r in enumerate(ranked):
             found[r["id"]] = r
             score[r["id"]] = score.get(r["id"], 0) + 1 / (20 + rank)
-    top = [found[i] for i in sorted(score, key=score.get, reverse=True)][:16]
+    top = [found[i] for i in sorted(score, key=score.get, reverse=True)][:config.CANDIDATES]
     text = "\n\n".join(f"{n}. {r['title']}, {r['place']}: {r['body'][:900]}" for n, r in enumerate(top, 1))
     cost, best = 0.0, []
     try:

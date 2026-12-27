@@ -11,6 +11,9 @@ dependencies = [
     "uvicorn>=0.37",
 ]
 
+[project.optional-dependencies]
+local = ["numpy>=2", "onnxruntime>=1.23", "tokenizers>=0.21,<1"]
+
 [dependency-groups]
 dev = ["pytest>=8.3", "ruff>=0.9"]
 

@@ -1,0 +1,48 @@
+# The app and its database. The app is reachable on this machine only (127.0.0.1:8095); a reverse proxy or an SSH tunnel leads to it.
+# Needs .env (DB_PASSWORD, APP_DB_PASSWORD), secrets/openrouter_key and models/e5 (see README).
+name: sanctions-screening
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment: {POSTGRES_DB: screening, POSTGRES_PASSWORD: "${DB_PASSWORD:?}"}
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck: {test: [CMD-SHELL, pg_isready -U postgres -d screening], interval: 10s, retries: 12}
+    mem_limit: 768m
+    cpus: 1
+    restart: unless-stopped
+    networks: [inside]
+  app:
+    build: .
+    image: sanctions-screening
+    depends_on: {db: {condition: service_healthy}}
+    environment: &settings
+      APP_DSN: "postgresql://screening_app:${APP_DB_PASSWORD:?}@db:5432/screening"
+      OPENROUTER_API_KEY_FILE: /run/secrets/openrouter_key
+      EMBED_FOLDER: /models/e5
+    volumes: &files ["./models:/models:ro", "./secrets/openrouter_key:/run/secrets/openrouter_key:ro"]
+    ports: ["127.0.0.1:8095:8000"]
+    mem_limit: 1536m
+    cpus: 1.5
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    networks: [inside, outside]
+  # docker compose run --rm tools python -m server.load   (or python -m evals.climb ...)
+  tools:
+    image: sanctions-screening
+    profiles: [tools]
+    user: root
+    environment:
+      <<: *settings
+      OWNER_DSN: "postgresql://postgres:${DB_PASSWORD:?}@db:5432/screening"
+      APP_DB_PASSWORD: "${APP_DB_PASSWORD:?}"
+    volumes: ["./models:/models:ro", "./secrets/openrouter_key:/run/secrets/openrouter_key:ro", "./data:/app/data"]
+    mem_limit: 1536m
+    cpus: 1.5
+    networks: [inside, outside]
+volumes: {db: {}}
+networks:
+  inside: {internal: true}
+  outside: {}

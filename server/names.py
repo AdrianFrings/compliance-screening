@@ -76,6 +76,22 @@ def countries(codes):
     return ", ".join(found[:-1]) + (" and " if len(found) > 1 else "") + found[-1] if found else "country unknown"
 
 
+# How countries appear in the names of their companies.
+AT_HOME = {"germany": "deutschland", "austria": "osterreich", "switzerland": "schweiz", "italy": "italia", "spain": "espana", "poland": "polska", "france": "france",
+           "netherlands": "nederland", "sweden": "sverige", "norway": "norge", "denmark": "danmark", "finland": "suomi", "hungary": "magyarorszag", "romania": "romania",
+           "lithuania": "lietuva", "latvia": "latvija", "estonia": "eesti", "turkey": "turkiye", "czech republic": "ceska republika", "brazil": "brasil"}
+
+
+def spellings(query):
+    """The name as typed, and with a country in its own language: "Rosneft Germany" is "Rosneft Deutschland"."""
+    out, text = [query], plain(query)
+    for english, home in AT_HOME.items():
+        for a, b in ((english, home), (home, english)):
+            if a != b and re.search(rf" {a}\b", text):
+                out.append(re.sub(rf" {a}\b", f" {b}", text))
+    return out
+
+
 def likeness(query, name):
     """0 to 1: how close two names are as written. Decides the order of what was found."""
     a, b = plain(query), plain(name)
