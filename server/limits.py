@@ -2,6 +2,7 @@
 
 import hashlib
 import hmac
+import ipaddress
 import secrets
 import time
 from collections import defaultdict, deque
@@ -25,8 +26,18 @@ def too_fast(who):
     return False
 
 
+def network(address):
+    """One home connection has a whole /64 of IPv6 addresses, so these count as one."""
+    try:
+        ip = ipaddress.ip_address(address)
+    except ValueError:
+        return address
+    return str(ipaddress.ip_network((ip, 64), strict=False)) if ip.version == 6 else address
+
+
 async def address_key(address):
     """A hash that changes every day. Yesterday's salt is deleted, so old hashes can't be traced back."""
+    address = network(address)
     async with search.pool.connection() as db:
         await db.execute("DELETE FROM daily_salt WHERE day < current_date")
         await db.execute("DELETE FROM spending WHERE day < current_date - 1 AND who LIKE 'a:%'")

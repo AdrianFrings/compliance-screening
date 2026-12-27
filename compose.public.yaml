@@ -1,6 +1,6 @@
 # Only for the public address. Puts the app into the network of the reverse proxy and reads the visitor's address from Cloudflare:
 #   docker compose -f compose.yaml -f compose.public.yaml up -d app
-# The proxy host must accept requests from Cloudflare's addresses only. Otherwise anybody could invent the header.
+# The proxy entry (deploy/proxy.conf) accepts requests from Cloudflare's addresses only. Otherwise anybody could invent the header.
 services:
   app:
     environment: {TRUST_PROXY: "1"}

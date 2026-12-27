@@ -296,3 +296,8 @@ def test_the_company_the_reader_means(wanted, needs, picked):
 def test_german_amounts():
     assert assistant.german_amounts("Umsatz: 31.2 billion EUR (2023), Gewinn 45 million USD.") == "Umsatz: 31,2 Milliarden EUR (2023), Gewinn 45 Millionen USD."
     assert assistant.german_amounts("1,5 Billionen Euro und 4,500 Mitarbeiter") == "1,5 Billionen Euro und 4,500 Mitarbeiter"
+
+
+def test_ipv6_addresses_of_one_connection_count_as_one():
+    assert limits.network("2a02:8109:1:2::5") == limits.network("2a02:8109:1:2:ffff::9") != limits.network("2a02:8109:1:3::5")
+    assert limits.network("203.0.113.7") == "203.0.113.7" and limits.network("testclient") == "testclient"
