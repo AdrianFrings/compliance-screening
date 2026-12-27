@@ -269,7 +269,7 @@ async def about(sources, s, found=()):
     """All there is on a company somebody asked for: owners, listing, business and holdings."""
     parts = [sources.screening(s), await profile.tell(sources, [(s.id, s.name)])]
     if found:
-        lines = "\n".join(f"{f['label']} ({names.countries(f['countries'])}){', listed' if f['frozen'] else ', not listed'}" for f in found)
+        lines = "\n".join(f"{f['label']} ({names.countries(f['countries'])}){', listed' if f['frozen'] else ', not listed, but a listed owner holds shares in it' if f['listed_owner'] else ', not listed'}" for f in found)
         parts.append(sources.add(f"m:{s.id}", f"Name search for {s.name}", "", lines, "data", None, f"OpenSanctions collection of {DAY}"))
     documents = await search.rows(f"SELECT {search.FIELDS} FROM passage p JOIN document d ON d.id = p.document WHERE d.kind IN ('note', 'listing') AND %s = ANY(d.about) ORDER BY d.kind DESC, p.id LIMIT 8", (s.id,))
     return "\n\n".join([*parts, sources.passages(documents) if documents else ""]), documents

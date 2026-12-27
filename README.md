@@ -110,6 +110,8 @@ ssh -L 8095:127.0.0.1:8095 SERVER                             # then open http:/
 ```
 Without `EMBED_FOLDER` the vectors come from OpenRouter.
 
+For a public address add `compose.public.yaml`. It connects the app to the reverse proxy (host `screening`, port 8000) and reads visitor addresses from Cloudflare.
+
 ## How the calculation works
 - **50% or more counts.** Shares of several listed owners are added up.
 - **Shares are not multiplied along the chain.** A company that counts as owned passes its whole share on.

@@ -24,13 +24,13 @@
    "name": "Regression questions",
    "what": "41 questions with regex checks, including prompt injection and evasion attempts. Baseline: top 5 passages and one call, no tools and no check. Now: the full pipeline.",
    "basic": "28 of 41",
-   "final": "40 of 41"
+   "final": "41 of 41"
   }
  ],
  "answers": {
-  "median_s": 2.7,
-  "p95_s": 6.3,
-  "mean_usd": 0.0017,
+  "median_s": 2.8,
+  "p95_s": 7.5,
+  "mean_usd": 0.0019,
   "n": 54
  }
 }

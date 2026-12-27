@@ -7,7 +7,7 @@ import { count, country, formatDate, FROZEN } from './util'
 export const STEPS: Record<StepKind, { title: string; how: string }> = {
   read: {
     title: 'Read the question',
-    how: 'An AI model reads the question and names the company and the topic: owners, business or sanctions.',
+    how: 'An AI model reads the question and names the company, the topic (owners, business or sanctions) and the separate parts of the question.',
   },
   match: {
     title: 'Match the name',
@@ -47,7 +47,7 @@ function summary(s: Step) {
   if (!s.done) return 'Working on it'
   if (s.data.failed) return 'No reply'
   switch (s.kind) {
-    case 'read': return `${s.data.company || (s.data.needs.length ? 'No company named' : 'Not about companies or sanctions')}${s.data.needs.length ? `. Needs ${s.data.needs.map((n) => NEEDS[n]).join(' and ')}` : ''}`
+    case 'read': return `${s.data.company || (s.data.needs.length ? 'No company named' : 'Not about companies or sanctions')}${s.data.needs.length ? `. Needs ${s.data.needs.map((n) => NEEDS[n]).join(' and ')}` : ''}${(s.data.parts?.length ?? 0) > 1 ? `. ${s.data.parts!.length} parts` : ''}`
     case 'match': {
       const alike = s.data.hits.filter((h) => !h.chosen).length
       return s.data.spellings ? `${count(s.data.spellings, 'spelling')} known${alike ? `, ${count(alike, 'similar name')}` : ''}` : s.data.hits.length ? `Best match: ${s.data.hits[0]!.name}` : 'No company found'

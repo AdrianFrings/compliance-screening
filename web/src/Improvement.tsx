@@ -38,6 +38,7 @@ export function Improvement({ r }: { r: Results['improvement'] }) {
   const terra = r.models.find((m) => m.name === 'GPT-6.1 Terra')!
   const luna = r.models.find((m) => m.name === 'GPT-6 Luna')!
   const f = r.fresh
+  const t = r.third
   const facts = [
     { name: 'Accuracy', old: percent(r.old.right), now: percent(r.new.right) },
     { name: 'Cost per 1,000 answers', old: thousand(r.old.usd), now: thousand(r.new.usd) },
@@ -104,6 +105,27 @@ export function Improvement({ r }: { r: Results['improvement'] }) {
         </tbody>
       </table>
 
+      <h3>Third round: code check and entity choice</h3>
+      <p>{t.questions} new held-out questions, written before the changes, with more two-part questions and false premises than before. {t.new.runs} runs per version. Accuracy {(t.old.right * 100).toFixed(1)}% before and {(t.new.right * 100).toFixed(1)}% after: {t.test.better} questions better, {t.test.worse} worse, {p(t.test.p)}. On the {t.used} questions of the earlier rounds: {(t.used_old.right * 100).toFixed(1)}% and {(t.used_new.right * 100).toFixed(1)}%, {p(t.used_test.p)}. Cost per 1,000 answers {thousand(t.old.usd)} and {thousand(t.new.usd)}.</p>
+      <table className="effect">
+        <thead><tr><th scope="col">Change</th><th scope="col">Effect</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Fewer false alarms in the code check<span>Names are compared without accents, German nouns no longer count as names, and a sum or difference is allowed if both figures stand in the same sentence.</span></th><td>Answers with a rejected draft: {percent(t.rejected_old)} before, {percent(t.rejected_new)} after. In 1,040 earlier answers almost all rejected names were correct.</td></tr>
+          <tr><th scope="row">Entity choice by intent<span>For business questions the well-known company with the exact name wins. For sanctions questions a listed company with this name comes first.</span></th><td>“Sberbank” no longer leads to its Czech subsidiary, “Siemens” no longer to Siemens Energy.</td></tr>
+          <tr><th scope="row">Question parts and language from the planning call<span>Both are repeated after the sources, directly before the answer.</span></th><td>Fixed single failures, such as a missing head office in a two-part question. A German company name in an English question no longer leads to a German answer.</td></tr>
+          <tr><th scope="row">Same name, listed owner<span>Of several companies with one name, the one with a listed owner is screened. Added after the held-out runs, which had missed it in 4 of 4 runs.</span></th><td>Tried on the missed question: right.</td></tr>
+        </tbody>
+      </table>
+      <p>Tested and rejected in this round:</p>
+      <table>
+        <thead><tr><th scope="col">Change</th><th scope="col" className="num">Accuracy</th><th scope="col" className="num">$ per 1,000</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Second model call that reviews the draft<span>Sees question and draft, looks for contradictions and missing parts. p50 up from {t.used_new.median_s} to {t.look.median_s} s, no significant gain.</span></th><td className="num">{(t.look.right * 100).toFixed(1)}%</td><td className="num">{thousand(t.look.usd)}</td></tr>
+          <tr><th scope="row">Premise extraction in the planning call<span>The model then doubted what users said about their own case. Rule questions fell from 91% to 80%.</span></th><td className="num">{(t.assumes.right * 100).toFixed(1)}%</td><td className="num">{thousand(t.assumes.usd)}</td></tr>
+          <tr><th scope="row">Instruction to accept the user’s situation as given</th><td className="num">{(t.situation.right * 100).toFixed(1)}%</td><td className="num">{thousand(t.situation.usd)}</td></tr>
+        </tbody>
+      </table>
+
       <h3>Rerankers</h3>
       <p>89 rule questions, top 4 of 16 candidates. The candidates contain a reference passage for 85, so 85 is the maximum. Local models as 8-bit ONNX, their rank fused with the retrieval rank, latency on two server cores.</p>
       <table>
@@ -113,13 +135,14 @@ export function Improvement({ r }: { r: Results['improvement'] }) {
 
       <h3>Method</h3>
       <ul>
-        <li>Dataset: 160 questions in eight categories: owners 24, sanctions 24, rules 27, follow-ups with chat history 20, adversarial 20, comparisons 17, business facts 16, holdings 12. Part of them in German or with typos.</li>
+        <li>Dataset: 220 questions in eight categories: rules 37, sanctions 33, owners 32, follow-ups with chat history 26, adversarial 26, comparisons 24, business facts 24, holdings 18. Part of them in German or with typos.</li>
         <li>References: each question has a written reference answer. Every number in it was matched against the database, every rule against its passage.</li>
-        <li>Split: first round stratified by category and random, {r.practice} for development and {r.locked} held out. Second round with {f.questions} fresh ones. All parts have the same author.</li>
+        <li>Split: first round stratified by category and random, {r.practice} for development and {r.locked} held out. Second round with {f.questions} and third round with {t.questions} fresh ones. All parts have the same author.</li>
         <li>Held-out runs: the first run of the new pipeline scored 90%. A regression test then showed a German question answered in English, one instruction was added, and the held-out questions ran again. The figures at the top are from that second run.</li>
+        <li>Corrected reference: one expected answer paired a profit from 2022 with a revenue from 2025. It was fixed in the third round and graded again for all versions.</li>
         <li>Grading: checks on outcome and forbidden patterns, then Claude Haiku 5.5 as a binary judge with the reference answer. Agreement with a second reading by Claude Opus: 25 of 30. All five disagreements were answers the judge rejected.</li>
         <li>Variance: accuracy of the unchanged Luna baseline ranged from 66% to 80% over three runs. Versions are therefore compared question by question.</li>
-        <li>Budget: a ledger records the cost of every call and stops at $5.00. All runs, grading included: ${r.spent.toFixed(2)}.</li>
+        <li>Budget: a ledger records the cost of every call and stops at a fixed limit. All runs, grading included: ${r.spent.toFixed(2)}.</li>
       </ul>
     </>
   )

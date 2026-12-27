@@ -49,3 +49,12 @@ def test_countries_are_written_out():
 def test_countries_in_company_names():
     assert "rosneft deutschland" in spellings("Rosneft Germany") and "vtb bank germany" in spellings("VTB Bank Deutschland AG")
     assert spellings("Germany Trade") == ["Germany Trade"]  # only behind a name
+
+
+def test_of_several_companies_with_one_name_the_one_with_a_listed_owner_comes_first(db):
+    from server.names import key
+    from server.search import CANDIDATES
+
+    k = key("Melodiya LLC")
+    rows = {r[0]: r for r in db.execute(CANDIDATES, {"k": k, "p": k + "%"}).fetchall() if r[1].lower().find("melodiya") >= 0 or r[2] == "Melodiya LLC"}
+    assert len(rows) >= 3 and rows["ru-inn-6686078626"][7] is True and rows["ru-inn-4101031958"][7] is False
