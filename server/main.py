@@ -14,8 +14,6 @@ from pydantic import BaseModel, Field, StringConstraints
 from server import assistant, config, limits, local, names, profile, screen, search
 
 DIST = config.ROOT / "web/dist"
-RESULTS = config.ROOT / "evals/results.json"
-IMPROVEMENT = config.ROOT / "evals/improvement.json"
 RECORDED = config.ROOT / "cases/findings.json"
 COOKIE = "screening_visitor"
 
@@ -165,13 +163,6 @@ async def document(id: Annotated[str, StringConstraints(max_length=200)]):
     d = found[0]
     parts = await search.rows("SELECT id, place, body FROM passage WHERE document = %s ORDER BY id", (id,))
     return {k: d[k] for k in ("id", "title", "kind", "publisher", "date", "version", "url")} | {"parts": parts}
-
-
-@app.get("/api/results")
-async def results():
-    if not RESULTS.exists():
-        raise HTTPException(404)
-    return json.loads(RESULTS.read_text()) | {"improvement": json.loads(IMPROVEMENT.read_text())}
 
 
 @app.get("/api/health")

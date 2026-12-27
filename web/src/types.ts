@@ -51,13 +51,3 @@ export interface Doc {
   id: string; title: string; kind: string; publisher: string; date: string; version: string | null; url: string | null
   parts: { id: number; place: string; body: string }[]
 }
-export interface Results {
-  date: string; model: string
-  summary: { name: string; what: string; basic: string; final: string }[]
-  answers: { median_s: number; p95_s: number; mean_usd: number; n: number }
-  improvement: { practice: number; locked: number; spent: number; old: Run; new: Run; test: Paired; together: Paired; steps: Run[]; models: { name: string; before: Run | null; after: Run }[]; fresh: { questions: number; old: Speed; new: Speed; test: Paired }; round_two: { before: Speed; after: Speed; test: Paired }; third: Third }
-}
-export interface Run { right: number; hit: number; usd: number; median_s: number; p95_s: number; runs: number; plan_usd: number; rerank_usd: number; answer_usd: number; calls: number; tokens_in: number; tokens_out: number }
-interface Speed { right: number; runs: number; usd: number; median_s: number; p95_s: number; search_s: number }
-interface Third { questions: number; old: Speed; new: Speed; test: Paired; used: number; used_old: Speed; used_new: Speed; used_test: Paired; rejected_old: number; rejected_new: number; look: Speed; assumes: Speed; situation: Speed }
-interface Paired { better: number; worse: number; p: number }

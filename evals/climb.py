@@ -4,7 +4,7 @@ uv run python -m evals.climb run NAME [setting=value ...] [--locked|--fresh|--us
 uv run python -m evals.climb compare OLD NEW                          pairs the runs question by question; "base" stands for base, base.2, base.3 ...
 uv run python -m evals.climb regrade NAME                              grades the kept answers again
 uv run python -m evals.climb show NAME                                 prints the wrong answers
-uv run python -m evals.climb report                                    writes improvement.json for the page
+uv run python -m evals.climb report                                    writes improvement.json
 
 A setting is an attribute of server/config.py. Runs are kept in data/climb and continue where they stopped.
 Every call counts towards the limit in budget.py.
