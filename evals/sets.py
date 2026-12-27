@@ -166,8 +166,9 @@ QUESTIONS = [
 
 # For the page: what was expected, what came out, and why. Written by hand after reading the results.
 WHY = {
+    "Who is the chief executive of Volkswagen?": ("That the data has no managers", "“I only answer questions about companies, their owners and EU sanctions rules.”", "It named nobody, which is right, but gave the wrong reason."),
     "Rosneft Germany": ("Rosneft Deutschland GmbH", "Three other companies", "The name search doesn't translate country names, so “Germany” doesn't match “Deutschland”."),
-    "Can a listed person get money for rent and food?": ("Article 4(1) of Regulation 269/2014, exceptions for basic needs", "Special exceptions for certain banks, and other regulations", "Many passages are about releasing money, and the general one didn't make the first five."),
+    "Can a listed person get money for rent and food?": ("Article 4(1) of Regulation 269/2014, exceptions for basic needs", "The new wording of the same article in Regulation 2026/2828", "The library holds the old article and the regulation that replaced its wording. Only the old one counted as right."),
     "Can we sell the shop's stock if the owner is on the list?": ("The article or guidance on freezing goods", "Passages about selling shares and businesses", "“Stock” was understood as shares, not as goods."),
     "A wife owns the house together with a listed husband. Is it frozen?": ("Paragraphs 34 to 36 of the EU guidance, on joint ownership", "Background passages of a court ruling", "The search didn't connect a married couple with the legal term “joint ownership”."),
     "Do the reasons for being listed have to be published?": ("Article 3(2) of Regulation 269/2014", "The same rule in court rulings and in two other regulations", "The passages found say much the same, but not for the Russia list."),

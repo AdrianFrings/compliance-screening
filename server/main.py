@@ -15,6 +15,7 @@ from server import assistant, config, limits, names, profile, screen, search
 
 DIST = config.ROOT / "web/dist"
 RESULTS = config.ROOT / "evals/results.json"
+IMPROVEMENT = config.ROOT / "evals/improvement.json"
 RECORDED = config.ROOT / "cases/findings.json"
 COOKIE = "screening_visitor"
 
@@ -168,7 +169,7 @@ async def document(id: Annotated[str, StringConstraints(max_length=200)]):
 async def results():
     if not RESULTS.exists():
         raise HTTPException(404)
-    return FileResponse(RESULTS, media_type="application/json")
+    return json.loads(RESULTS.read_text()) | {"improvement": json.loads(IMPROVEMENT.read_text())}
 
 
 @app.get("/api/health")

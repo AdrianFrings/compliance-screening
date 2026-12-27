@@ -10,13 +10,14 @@ import re
 import statistics
 import sys
 import time
+from datetime import date
 
 from evals import budget, sets, simple
 from server import assistant, config, screen, search
 
 KEPT = config.DATA / "answers.jsonl"
 RESULTS = config.ROOT / "evals/results.json"
-NAME = "GPT-6 Luna, for the cases GPT-6.1 Terra"
+NAME = "GPT-6 Luna"
 ABOUT = {
     "names": ("Find a company", "Typed names with typos, Cyrillic letters or missing parts. Right if the company is among the first three. Simple: looks for the exact text."),
     "rules": ("Find the rule", "Everyday questions. Right if a passage that answers them is among the four that are kept. Simple: the first five of a search by meaning."),
@@ -136,7 +137,7 @@ async def main():
             if unknown := [m["question"] for m in misses if m["question"] not in sets.WHY]:
                 sys.exit(f"Not saved. Explain these mistakes in sets.WHY first: {unknown}")
             RESULTS.write_text(json.dumps({
-                "date": config.SNAPSHOT.isoformat(), "model": NAME,
+                "date": date.today().isoformat(), "model": NAME,
                 "summary": [{"name": name, "what": what, "basic": f"{out[k][1]} of {out[k][2]}", "final": f"{out[k][0]} of {out[k][2]}"} for k, (name, what) in ABOUT.items()],
                 "misses": [dict(zip(("question", "expected", "got", "why"), (m["question"], *sets.WHY[m["question"]]), strict=True)) for m in misses],
                 "answers": {"median_s": round(statistics.median(seconds), 1), "p95_s": seconds[int(len(seconds) * 0.95)], "mean_usd": round(statistics.mean(r["cost_usd"] for r in replies), 4), "n": len(replies)},

@@ -27,11 +27,11 @@ export const STEPS: Record<StepKind, { title: string; how: string }> = {
   },
   search: {
     title: 'Find the rule',
-    how: 'Two searches run through EU regulations, guidance and court rulings. One compares meaning with multilingual-e5-large and pgvector, the other compares keywords with BM25. The two rankings are merged.',
+    how: 'The search runs through EU regulations, guidance and court rulings, once with your words and once with legal words. It compares meaning with multilingual-e5-large and pgvector, and keywords with BM25. GPT-6 Luna reads the best 16 passages and keeps up to four.',
   },
   ai: {
     title: 'Ask the AI',
-    how: 'GPT-6.1 Terra gets the question and all sources. It can search again, look up another company or write the answer, for five rounds at most.',
+    how: 'GPT-6 Luna gets the question and all sources. For the findings of a case it is GPT-6.1 Terra. The AI can search again, look up another company or write the answer, for five rounds at most.',
   },
   check: {
     title: 'Check every claim',
@@ -102,7 +102,7 @@ function Detail({ s }: { s: Step }) {
           <tr key={i}><td>{h.heading}<span>{h.title}</span></td><td className="num">{h.by_meaning ?? '–'}</td><td className="num">{h.by_words ?? '–'}</td></tr>
         ))}</tbody>
       </table>
-      <p className="as">Best match first. The numbers are the rank in each search.</p>
+      <p className="as">Best passage first. The numbers are the rank in the searches.</p>
     </>
   )
   if (s.kind === 'ai' || s.kind === 'read') return (

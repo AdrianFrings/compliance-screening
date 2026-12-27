@@ -323,6 +323,33 @@ thead th{color:var(--soft);font-size:13px}
 .line-label rect{fill:#fff}
 .diagram .line-label text{fill:#444;font-weight:500}
 
+/* Charts of the test results */
+.results ul:not(.misses){padding-left:21px;margin-top:8px}
+.results li+li{margin-top:5px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.tiles div{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tiles dt{font-size:13px;color:var(--soft)}
+.tiles dd{margin:2px 0 0;font-size:24px;font-weight:600;letter-spacing:-.03em;line-height:1.25}
+.tiles dd span{display:block;font-size:13px;font-weight:400;letter-spacing:0;color:var(--soft)}
+.results .chart{margin-top:10px;table-layout:fixed}
+.results .chart+p{margin-top:12px}
+.chart th:first-child{width:36%}
+.chart th:nth-child(3){width:92px}
+.chart th:nth-child(4){width:112px}
+.chart tbody th{font-weight:400}
+.dots{position:relative;display:block;height:18px;margin:0 16px}
+.dots>*{position:absolute}
+.dots .grid{top:-9px;bottom:-9px;width:1px;background:var(--line)}
+.scale>span{transform:translateX(-50%);font-weight:400;font-size:12px;color:var(--soft)}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--acc)}
+.dot.old{background:#fff;border:2px solid #7c8798}
+.dots .dot{top:3px;margin-left:-6px;box-shadow:0 0 0 2px #fff}
+.dots .way{top:8px;height:2px;background:#a9b3c2}
+.legend{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--soft)}
+.legend .dot:not(.old){margin-left:12px}
+.was{color:var(--soft)}
+.was::after{content:"→ "}
+
 /* Text pages */
 .page{flex:1;min-height:0;overflow-y:auto;padding:14px 24px 60px}
 .page>div{max-width:680px;margin-inline:auto}
@@ -361,6 +388,12 @@ thead th{color:var(--soft);font-size:13px}
   .home>div{margin-top:0}
   .find-box em{display:none}
   .how-box>div{padding:12px 14px 30px}
+  .tiles{grid-template-columns:1fr 1fr}
+  .legend{display:none}
+  .chart th:first-child{width:auto}
+  .chart th:nth-child(2),.chart td:nth-child(2){display:none}
+  .chart th:nth-child(3){width:88px}
+  .chart th:nth-child(4){width:76px}
   .bar{padding:10px 12px;min-height:54px}
   .bar-brand{display:block;flex:1}
   .home,.chat,.page{padding-inline:16px}

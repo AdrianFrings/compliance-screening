@@ -1,0 +1,144 @@
+{
+ "practice": 80,
+ "locked": 40,
+ "old": {
+  "right": 0.875,
+  "usd": 0.004533,
+  "median_s": 5.2,
+  "p95_s": 17.3,
+  "runs": 2
+ },
+ "new": {
+  "right": 0.887,
+  "usd": 0.000486,
+  "median_s": 3.3,
+  "p95_s": 9.1,
+  "runs": 2
+ },
+ "steps": [
+  {
+   "name": "First version, strong model",
+   "right": 0.887,
+   "usd": 0.004269,
+   "median_s": 5.9,
+   "p95_s": 15.6,
+   "runs": 2
+  },
+  {
+   "name": "First version, cheap model",
+   "right": 0.746,
+   "usd": 0.000341,
+   "median_s": 2.9,
+   "p95_s": 9.6,
+   "runs": 3
+  },
+  {
+   "name": "Two searches, a small AI picks",
+   "right": 0.756,
+   "usd": 0.000467,
+   "median_s": 3.8,
+   "p95_s": 10.6,
+   "runs": 2
+  },
+  {
+   "name": "Every company asked about",
+   "right": 0.854,
+   "usd": 0.000448,
+   "median_s": 3.2,
+   "p95_s": 8.0,
+   "runs": 3
+  },
+  {
+   "name": "Clearer instructions for the answer",
+   "right": 0.912,
+   "usd": 0.000446,
+   "median_s": 3.4,
+   "p95_s": 8.3,
+   "runs": 3
+  },
+  {
+   "name": "Final version",
+   "right": 0.906,
+   "usd": 0.000433,
+   "median_s": 3.7,
+   "p95_s": 9.1,
+   "runs": 2
+  }
+ ],
+ "models": [
+  {
+   "name": "GPT-6 Luna",
+   "before": {
+    "right": 0.746,
+    "usd": 0.000341,
+    "median_s": 2.9,
+    "p95_s": 9.6,
+    "runs": 3
+   },
+   "after": {
+    "right": 0.906,
+    "usd": 0.000433,
+    "median_s": 3.7,
+    "p95_s": 9.1,
+    "runs": 2
+   }
+  },
+  {
+   "name": "Mistral 5 Flash",
+   "before": null,
+   "after": {
+    "right": 0.938,
+    "usd": 0.000879,
+    "median_s": 4.8,
+    "p95_s": 17.7,
+    "runs": 1
+   }
+  },
+  {
+   "name": "DeepSeek V4.1 Flash",
+   "before": null,
+   "after": {
+    "right": 0.95,
+    "usd": 0.000904,
+    "median_s": 5.0,
+    "p95_s": 21.5,
+    "runs": 1
+   }
+  },
+  {
+   "name": "Claude Haiku 5.5",
+   "before": {
+    "right": 0.838,
+    "usd": 0.001267,
+    "median_s": 7.4,
+    "p95_s": 13.8,
+    "runs": 1
+   },
+   "after": {
+    "right": 0.95,
+    "usd": 0.001381,
+    "median_s": 6.4,
+    "p95_s": 15.1,
+    "runs": 1
+   }
+  },
+  {
+   "name": "GPT-6.1 Terra",
+   "before": {
+    "right": 0.887,
+    "usd": 0.004269,
+    "median_s": 5.9,
+    "p95_s": 15.6,
+    "runs": 2
+   },
+   "after": {
+    "right": 0.912,
+    "usd": 0.003152,
+    "median_s": 5.3,
+    "p95_s": 16.4,
+    "runs": 1
+   }
+  }
+ ],
+ "spent": 3.81
+}

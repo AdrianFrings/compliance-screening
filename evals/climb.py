@@ -4,6 +4,7 @@ uv run python -m evals.climb run NAME [setting=value ...] [--locked]   answers a
 uv run python -m evals.climb compare OLD NEW                          pairs the runs question by question; "base" stands for base, base.2, base.3 ...
 uv run python -m evals.climb regrade NAME                              grades the kept answers again
 uv run python -m evals.climb show NAME                                 prints the wrong answers
+uv run python -m evals.climb report                                    writes improvement.json for the page
 
 A setting is an attribute of server/config.py. Runs are kept in data/climb and continue where they stopped.
 Every call counts towards the limit in budget.py.
@@ -158,6 +159,25 @@ def compare(old, new):
     print("  better:", up, "\n  worse:", down)
 
 
+PAGE = config.ROOT / "evals/improvement.json"
+STEPS = [("base", "First version, strong model"), ("luna", "First version, cheap model"), ("1-luna", "Two searches, a small AI picks"), ("2-luna", "Every company asked about"), ("3-luna", "Clearer instructions for the answer"), ("6-luna", "Final version")]
+MODELS = [("GPT-6 Luna", "luna", "6-luna"), ("Mistral 5 Flash", None, "4-mistral"), ("DeepSeek V4.1 Flash", None, "4-deepseek"), ("Claude Haiku 5.5", "haiku", "4-haiku"), ("GPT-6.1 Terra", "base", "4-terra")]
+
+
+def report():
+    """What the page shows about the improvement."""
+    def row(name):
+        n = numbers(name)
+        return {"right": round(n["right"], 3), "usd": round(n["usd"], 6), "median_s": round(n["median_s"], 1), "p95_s": round(n["p95_s"], 1), "runs": n["repeats"]}
+
+    PAGE.write_text(json.dumps({
+        "practice": len(load()), "locked": len(load(True)), "old": row("locked-old"), "new": row("locked-final"),
+        "steps": [{"name": label, **row(name)} for name, label in STEPS],
+        "models": [{"name": label, "before": row(old) if old else None, "after": row(new)} for label, old, new in MODELS],
+        "spent": round(budget.spent(), 2)}, indent=1) + "\n")
+    print(PAGE.read_text())
+
+
 def show(name):
     for r in read(name).values():
         if not r["right"]:
@@ -177,6 +197,8 @@ if __name__ == "__main__":
     elif command == "regrade":
         asyncio.run(regrade(rest[0]))
         summary(rest[0])
+    elif command == "report":
+        report()
     elif command == "compare":
         compare(*rest)
     else:

@@ -89,7 +89,7 @@ GIVE_FINDINGS = {"type": "function", "function": {
         "required": ["verdict", "headline", "points", "next_step"], "additionalProperties": False}}}
 GIVE_ANSWER = {"type": "function", "function": {
     "name": "give_answer", "description": "Give the final answer. This is the only way to reply.",
-    "parameters": {"type": "object", "properties": {"outcome": {"type": "string", "enum": ["answer", "not_found", "refuse"]}, "text": {"type": "string", "description": "The answer with source numbers such as [1]."}},
+    "parameters": {"type": "object", "properties": {"outcome": {"type": "string", "enum": ["answer", "not_found", "refuse"]}, "text": {"type": "string", "description": "The answer in the language of the question, German for a German question, with source numbers such as [1]."}},
                    "required": ["outcome", "text"], "additionalProperties": False}}}
 
 

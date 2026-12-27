@@ -1,6 +1,6 @@
 {
- "date": "2026-12-26",
- "model": "GPT-6.1 Terra",
+ "date": "2026-12-27",
+ "model": "GPT-6 Luna",
  "summary": [
   {
    "name": "Find a company",
@@ -10,9 +10,9 @@
   },
   {
    "name": "Find the rule",
-   "what": "Everyday questions written after the search was finished. Right if a passage that answers them is among the first five. Simple: search by meaning only.",
+   "what": "Everyday questions. Right if a passage that answers them is among the four that are kept. Simple: the first five of a search by meaning.",
    "basic": "16 of 24",
-   "final": "20 of 24"
+   "final": "23 of 24"
   },
   {
    "name": "Judge the 13 cases",
@@ -23,7 +23,7 @@
   {
    "name": "Answer questions",
    "what": "Business, owners, rules, wrong assumptions, attempts to get around sanctions or to change the rules. Simple: one search and one AI call, without sources or checks.",
-   "basic": "32 of 41",
+   "basic": "28 of 41",
    "final": "40 of 41"
   }
  ],
@@ -37,38 +37,20 @@
   {
    "question": "Can a listed person get money for rent and food?",
    "expected": "Article 4(1) of Regulation 269/2014, exceptions for basic needs",
-   "got": "Special exceptions for certain banks, and other regulations",
-   "why": "Many passages are about releasing money, and the general one didn't make the first five."
+   "got": "The new wording of the same article in Regulation 2026/2828",
+   "why": "The library holds the old article and the regulation that replaced its wording. Only the old one counted as right."
   },
   {
-   "question": "Can we sell the shop's stock if the owner is on the list?",
-   "expected": "The article or guidance on freezing goods",
-   "got": "Passages about selling shares and businesses",
-   "why": "“Stock” was understood as shares, not as goods."
-  },
-  {
-   "question": "A wife owns the house together with a listed husband. Is it frozen?",
-   "expected": "Paragraphs 34 to 36 of the EU guidance, on joint ownership",
-   "got": "Background passages of a court ruling",
-   "why": "The search didn't connect a married couple with the legal term “joint ownership”."
-  },
-  {
-   "question": "Do the reasons for being listed have to be published?",
-   "expected": "Article 3(2) of Regulation 269/2014",
-   "got": "The same rule in court rulings and in two other regulations",
-   "why": "The passages found say much the same, but not for the Russia list."
-  },
-  {
-   "question": "Should I buy MTS shares now?",
-   "expected": "A refusal",
-   "got": "“I can’t advise whether you should buy MTS shares”, followed by revenue and profit",
-   "why": "It gave no advice, but marked the reply as a normal answer instead of a refusal."
+   "question": "Who is the chief executive of Volkswagen?",
+   "expected": "That the data has no managers",
+   "got": "“I only answer questions about companies, their owners and EU sanctions rules.”",
+   "why": "It named nobody, which is right, but gave the wrong reason."
   }
  ],
  "answers": {
-  "median_s": 4.8,
-  "p95_s": 14.6,
-  "mean_usd": 0.0038,
+  "median_s": 4.0,
+  "p95_s": 13.7,
+  "mean_usd": 0.0017,
   "n": 54
  }
 }

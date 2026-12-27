@@ -56,4 +56,6 @@ export interface Results {
   summary: { name: string; what: string; basic: string; final: string }[]
   misses: { question: string; expected: string; got: string; why: string }[]
   answers: { median_s: number; p95_s: number; mean_usd: number; n: number }
+  improvement: { practice: number; locked: number; spent: number; old: Run; new: Run; steps: (Run & { name: string })[]; models: { name: string; before: Run | null; after: Run }[] }
 }
+export interface Run { right: number; usd: number; median_s: number; p95_s: number; runs: number }
