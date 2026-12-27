@@ -22,7 +22,7 @@ from collections import Counter, defaultdict
 import yaml
 
 from evals import budget
-from server import ai, assistant, config, screen, search
+from server import ai, assistant, config, local, screen, search
 
 RUNS = config.DATA / "climb"
 JUDGE = "anthropic/claude-haiku-5.5"
@@ -94,6 +94,8 @@ async def run(name, part):
     budget.watch(name)
     done, tasks, gate = read(name), load(part), asyncio.Semaphore(int(os.environ.get("AT_ONCE", "10")))
     await search.pool.open(wait=True)
+    if config.EMBED_FOLDER:
+        await local.embed(["query: ready"])  # loading the model is not part of an answer
 
     async def one(task):
         async with gate:
@@ -193,10 +195,18 @@ def report():
         up, down, chance = paired(old, new)
         return {"better": len(up), "worse": len(down), "p": round(chance, 4)}
 
+    def numbers_of(name):
+        """Accuracy over all runs. Speed only from the third run on for the fresh questions: those ran side by side on the server."""
+        n, on_server = numbers(name), [r for one in runs(name)[2 if name.startswith("fresh") else 0:] for r in one.values()]
+        seconds, searches = sorted(r["seconds"] for r in on_server), [s["ms"] / 1000 for r in on_server for s in r["steps"] if s["kind"] == "search"]
+        return {"right": round(n["right"], 5), "runs": n["repeats"], "usd": round(statistics.mean(r["cost_usd"] for r in on_server), 6), "median_s": round(statistics.median(seconds), 1), "p95_s": round(seconds[int(len(seconds) * 0.95)], 1), "search_s": round(statistics.median(searches), 2)}
+
     PAGE.write_text(json.dumps({
         "practice": len(load()), "locked": len(load("locked")), "old": row("locked-old"), "new": row("locked-final"), "test": test("locked-old", "locked-final"), "together": test("luna", "6-luna"),
         "steps": [row(name) for name in STEPS],
         "models": [{"name": label, "before": row(old) if old else None, "after": row(new)} for label, old, new in MODELS],
+        "fresh": {"questions": len(load("fresh")), "old": numbers_of("fresh-old"), "new": numbers_of("fresh-new"), "test": test("fresh-old", "fresh-new")},
+        "round_two": {"before": numbers_of("6-luna"), "after": numbers_of("10-luna"), "test": test("6-luna", "10-luna")},
         "spent": round(budget.spent(), 2)}, indent=1) + "\n")
     print(PAGE.read_text())
 

@@ -55,7 +55,8 @@ export interface Results {
   date: string; model: string
   summary: { name: string; what: string; basic: string; final: string }[]
   answers: { median_s: number; p95_s: number; mean_usd: number; n: number }
-  improvement: { practice: number; locked: number; spent: number; old: Run; new: Run; test: Paired; together: Paired; steps: Run[]; models: { name: string; before: Run | null; after: Run }[] }
+  improvement: { practice: number; locked: number; spent: number; old: Run; new: Run; test: Paired; together: Paired; steps: Run[]; models: { name: string; before: Run | null; after: Run }[]; fresh: { questions: number; old: Speed; new: Speed; test: Paired }; round_two: { before: Speed; after: Speed; test: Paired } }
 }
 export interface Run { right: number; hit: number; usd: number; median_s: number; p95_s: number; runs: number; plan_usd: number; rerank_usd: number; answer_usd: number; calls: number; tokens_in: number; tokens_out: number }
+interface Speed { right: number; runs: number; usd: number; median_s: number; p95_s: number; search_s: number }
 interface Paired { better: number; worse: number; p: number }

@@ -31,10 +31,13 @@ const STEPS: { name: string; what: ReactNode }[] = [
   { name: 'Entity ranking and name check', what: 'Between entities with the same name, the one with business data wins. The name check accepts plurals and no longer rejects correct drafts.' },
 ]
 
+const RERANKERS: [string, number, string][] = [['None, order of the retrieval', 73, '0 s'], ['mMiniLMv2-L12 (mMARCO)', 77, '1.1 s'], ['bge-reranker-v2-m3', 77, '9.5 s'], ['gte-multilingual-reranker-base', 80, '4.0 s'], ['GPT-6 Luna, three runs', 85, 'API']]
+
 /** How the assistant was evaluated, what made it better and what made it cheaper. */
 export function Improvement({ r }: { r: Results['improvement'] }) {
   const terra = r.models.find((m) => m.name === 'GPT-6.1 Terra')!
   const luna = r.models.find((m) => m.name === 'GPT-6 Luna')!
+  const f = r.fresh
   const facts = [
     { name: 'Accuracy', old: percent(r.old.right), now: percent(r.new.right) },
     { name: 'Cost per 1,000 answers', old: thousand(r.old.usd), now: thousand(r.new.usd) },
@@ -51,10 +54,10 @@ export function Improvement({ r }: { r: Results['improvement'] }) {
   ]
   return (
     <>
-      <p>{r.locked} held-out questions, {r.new.runs} runs per version. Before: baseline pipeline with GPT-6.1 Terra. Now: current pipeline with GPT-6 Luna. Paired sign test on accuracy: {r.test.better} questions better, {r.test.worse} worse, {p(r.test.p)}.</p>
-      <dl className="tiles">{facts.map((f) => <div key={f.name}><dt>{f.name}</dt><dd>{f.now}<span>before {f.old}</span></dd></div>)}</dl>
+      <p>{r.locked} held-out questions, {r.new.runs} runs per version. Before: baseline pipeline with GPT-6.1 Terra. Now: the pipeline after the first round with GPT-6 Luna. Paired sign test on accuracy: {r.test.better} questions better, {r.test.worse} worse, {p(r.test.p)}.</p>
+      <dl className="tiles">{facts.map((x) => <div key={x.name}><dt>{x.name}</dt><dd>{x.now}<span>before {x.old}</span></dd></div>)}</dl>
 
-      <h3>Pipeline changes</h3>
+      <h3>First round: pipeline changes</h3>
       <p>{r.practice} development questions, two or three runs per row, each row on top of the one before. Hit rate: a reference passage reached the model (13 questions have one). Luna from baseline to last row: {r.together.better} questions better, {r.together.worse} worse, {p(r.together.p)}. No single pipeline change is significant on its own.</p>
       <table className="chart">
         <thead><tr><th scope="col">Configuration</th><th scope="col" className="plot"><Scale /><span className="sr">Chart</span></th><th scope="col" className="num">Accuracy</th><th scope="col" className="num">Hit rate</th><th scope="col" className="num">$ per 1,000</th></tr></thead>
@@ -84,14 +87,35 @@ export function Improvement({ r }: { r: Results['improvement'] }) {
           <tr><th scope="row">Embedding timeout<span>2.5 s limit, then keyword search only, tested together with two prompt edits. 2 questions better, 9 worse, p = 0.07.</span></th><td className="num">86%</td><td className="num">$0.46</td></tr>
           <tr><th scope="row">Reasoning effort medium<span>Three times the output tokens, p95 up from 8.8 to 19.2 s.</span></th><td className="num">91%</td><td className="num">$0.71</td></tr>
           <tr><th scope="row">Model cascade<span>Terra retries when Luna returns not_found or fails the check, 14% of the questions. 6 better, 7 worse, p = 1.00.</span></th><td className="num">91%</td><td className="num">$0.62</td></tr>
+          <tr><th scope="row">Notes before the answer<span>The model writes down the deciding facts first, then the answer. Without them: 6 better, 3 worse, p = 0.51.</span></th><td className="num">92%</td><td className="num">$0.54</td></tr>
+          <tr><th scope="row">Second legal query<span>One for the general rule, one for the exact situation. 124 instead of 125 of 129 reference passages among the candidates.</span></th><td className="num">not run</td><td className="num">not run</td></tr>
         </tbody>
+      </table>
+
+      <h3>Second round: retrieval and verdicts</h3>
+      <p>{f.questions} new held-out questions, written before the changes, {f.new.runs} runs per version. Accuracy {percent(f.old.right)} before and {percent(f.new.right)} after: {f.test.better} questions better, {f.test.worse} worse, {p(f.test.p)}. The {r.practice} development questions went from {percent(r.round_two.before.right)} to {percent(r.round_two.after.right)} ({p(r.round_two.test.p)}). The round removed single failures. It did not raise the average.</p>
+      <table className="effect">
+        <thead><tr><th scope="col">Change</th><th scope="col">Effect</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Verdict check<span>A draft whose first word contradicts the 50% calculation goes back to the model with the calculation. Added after the held-out runs.</span></th><td>Replayed on 2,018 recorded answers: 9 flagged, all with a wrong first word. Live on two critical questions: 10 of 32 drafts caught, no wrong verdict left.</td></tr>
+          <tr><th scope="row">Local embeddings<span>multilingual-e5-large as 8-bit ONNX on two server cores, searching in the vectors of the full model (cosine above 0.99).</span></th><td>68 ms per query. Search step p50 from {f.old.search_s.toFixed(1)} to {f.new.search_s.toFixed(1)} s. Total p50 unchanged at {f.new.median_s} s, p95 from {f.old.p95_s} to {f.new.p95_s} s.</td></tr>
+          <tr><th scope="row">20 candidates for the reranker<span>Instead of 16. The wording of the legal query varies between runs and moved passages out of the list.</span></th><td>Reference passage among the candidates: 125 instead of 122 of 129.</td></tr>
+          <tr><th scope="row">Richer context<span>Country of every owner, regulation and date of its listing, industry of holdings. Legal queries always in English.</span></th><td>Development hit rate from 92% to 100%. Cost per 1,000 answers from {thousand(f.old.usd)} to {thousand(f.new.usd)}.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Rerankers</h3>
+      <p>89 rule questions, top 4 of 16 candidates. The candidates contain a reference passage for 85, so 85 is the maximum. Local models as 8-bit ONNX, their rank fused with the retrieval rank, latency on two server cores.</p>
+      <table>
+        <thead><tr><th scope="col">Reranker</th><th scope="col" className="num">Hits</th><th scope="col" className="num">Latency</th></tr></thead>
+        <tbody>{RERANKERS.map(([name, hits, time]) => <tr key={name}><th scope="row">{name}</th><td className="num"><b>{hits}</b></td><td className="num">{time}</td></tr>)}</tbody>
       </table>
 
       <h3>Method</h3>
       <ul>
-        <li>Dataset: 120 questions in eight categories: owners 18, sanctions 18, rules 20, follow-ups with chat history 15, adversarial 15, comparisons 13, business facts 12, holdings 9. Part of them in German or with typos.</li>
+        <li>Dataset: 160 questions in eight categories: owners 24, sanctions 24, rules 27, follow-ups with chat history 20, adversarial 20, comparisons 17, business facts 16, holdings 12. Part of them in German or with typos.</li>
         <li>References: each question has a written reference answer. Every number in it was matched against the database, every rule against its passage.</li>
-        <li>Split: stratified by category and random, {r.practice} for development and {r.locked} held out. Both parts have the same author.</li>
+        <li>Split: first round stratified by category and random, {r.practice} for development and {r.locked} held out. Second round with {f.questions} fresh ones. All parts have the same author.</li>
         <li>Held-out runs: the first run of the new pipeline scored 90%. A regression test then showed a German question answered in English, one instruction was added, and the held-out questions ran again. The figures at the top are from that second run.</li>
         <li>Grading: checks on outcome and forbidden patterns, then Claude Haiku 5.5 as a binary judge with the reference answer. Agreement with a second reading by Claude Opus: 25 of 30. All five disagreements were answers the judge rejected.</li>
         <li>Variance: accuracy of the unchanged Luna baseline ranged from 66% to 80% over three runs. Versions are therefore compared question by question.</li>

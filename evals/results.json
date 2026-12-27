@@ -6,13 +6,13 @@
    "name": "Entity matching",
    "what": "26 queries with typos, Cyrillic and missing parts, hit in the top 3. Baseline: ILIKE on the raw text. Now: pg_trgm on a phonetic key, reranked by string similarity.",
    "basic": "10 of 26",
-   "final": "25 of 26"
+   "final": "26 of 26"
   },
   {
    "name": "Rule retrieval",
-   "what": "24 everyday questions with reference passages. Baseline: top 5 by cosine distance. Now: two hybrid searches and reranking, top 4. Range over five runs, because the reranker is not deterministic.",
+   "what": "24 everyday questions with reference passages. Baseline: top 5 by cosine distance. Now: two hybrid searches and reranking, top 4. Range over five runs, because the planning call words the legal query differently each time.",
    "basic": "16 of 24",
-   "final": "22 to 24 of 24"
+   "final": "23 to 24 of 24"
   },
   {
    "name": "Case verdicts",
@@ -28,8 +28,8 @@
   }
  ],
  "answers": {
-  "median_s": 4.0,
-  "p95_s": 13.7,
+  "median_s": 2.7,
+  "p95_s": 6.3,
   "mean_usd": 0.0017,
   "n": 54
  }

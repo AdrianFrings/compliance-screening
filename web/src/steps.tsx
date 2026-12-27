@@ -27,7 +27,7 @@ export const STEPS: Record<StepKind, { title: string; how: string }> = {
   },
   search: {
     title: 'Find the rule',
-    how: 'The search runs through EU regulations, guidance and court rulings, once with your words and once with legal words. It compares meaning with multilingual-e5-large and pgvector, and keywords with BM25. GPT-6 Luna reads the best 16 passages and keeps up to four.',
+    how: 'The search runs through EU regulations, guidance and court rulings, once with your words and once with legal words. It compares meaning with multilingual-e5-large and pgvector, and keywords with BM25. GPT-6 Luna reads the best 20 passages and keeps up to four.',
   },
   ai: {
     title: 'Ask the AI',

@@ -264,7 +264,7 @@ async def about(sources, s, found=()):
 async def prepare(s, question, history, sources, steps, screenings):
     """Before the AI answers a question: read it, find the company, collect what the question needs.
 
-    Yields steps, ("company", id) if the question chose one, and at last ("ready", (text for the AI, company, cost, needs)).
+    Yields steps, ("company", id) if the question chose one, and at last ("ready", (text for the AI, company, cost, needs, the one company asked about)).
     """
     yield steps.start("read", "Reading the question")
     plan, cost, usage = await read(s, question, history)
@@ -307,6 +307,8 @@ async def prepare(s, question, history, sources, steps, screenings):
             above = [(r["owner"], main.label(r["owner"])) for r in main.links if r["step"] == 1 and not r["owner"].startswith("private-")][:3]
             parts.append(await profile.tell(sources, above))
         yield steps.done(documents=[{"title": x["title"], "publisher": x["detail"].split(",")[0], "date": ""} for x in sources.items if x["kind"] == "web" or x["key"].startswith("h:")] + [{"title": d["title"], "publisher": d["publisher"], "date": d["date"]} for d in documents])
+    asked = [k for k, _ in known if len(known) == 1 or k.result.status != "listed"]  # "Shvabe is listed and co-owns RT-Fotonika. Is it frozen?" is about the second
+    subject = asked[0] if len(asked) == 1 else None
     known = known[0][0] if known else None
     if "sanctions" in needs:
         if known:
@@ -317,7 +319,7 @@ async def prepare(s, question, history, sources, steps, screenings):
         for step in more:
             yield step
         parts.append(text)
-    yield "ready", ("\n\n".join(p for p in parts if p) or "No sources were needed for this question.", s, cost, needs)
+    yield "ready", ("\n\n".join(p for p in parts if p) or "No sources were needed for this question.", s, cost, needs, subject)
 
 
 async def run(s, question=None, history=(), model=None, effort=None):
@@ -325,14 +327,14 @@ async def run(s, question=None, history=(), model=None, effort=None):
 
     Without a question: the findings for company s. With a question s can be empty, then the question names the company.
     """
-    began, cost, sources, screenings, needs = time.monotonic(), 0.0, Sources(), [s] if s else [], []
+    began, cost, sources, screenings, needs, subject = time.monotonic(), 0.0, Sources(), [s] if s else [], [], None
     steps = Steps(1 if question else 3)  # the page has shown "match the name" and "follow the owners" of a case already
     possible = screen.allowed(s) if s and not question else []
     try:
         if question:
             async for kind, data in prepare(s, question, history, sources, steps, screenings):
                 if kind == "ready":
-                    material, s, cost, needs = data
+                    material, s, cost, needs, subject = data
                 else:
                     yield kind, data
         else:
@@ -404,6 +406,8 @@ async def run(s, question=None, history=(), model=None, effort=None):
                         wrong = problems(body, sources, question or s.name, screenings, None if question else args["verdict"], possible)
                         if question and args["outcome"] != "answer" and not re.search(r"\d", body):
                             wrong = []
+                        if subject and args["outcome"] == "answer" and verify.wrong_way(body, question, subject.result.status):
+                            wrong.append(f"The first word contradicts the calculation: {' '.join(screen.explain(subject))} Start with the right answer. Below 50% that is: not by ownership, but control still has to be checked.")
                         if question and args["outcome"] == "off_topic" and needs and not checks:
                             wrong = [f"The question is about {' and '.join(needs)}, so it may belong here. If the reader wants information about that, answer from the sources or say what they lack. If not, hand in off_topic again."]
                         if not question and not all(re.search(r"\[\d+\]", t) for t in texts[1:-1]):

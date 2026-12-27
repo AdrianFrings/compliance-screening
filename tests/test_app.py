@@ -158,6 +158,22 @@ def test_the_ai_learns_where_owners_are_and_how_they_are_listed(web, fake):
     assert re.search(r"Ministry of Petroleum \(Iran, on the EU asset-freeze list under Regulation 267/2012 since \d{4}", fake[1][1][-1]["content"])
 
 
+def test_the_first_word_must_fit_the_calculation(web, fake):
+    fake[0].extend([plan(["RT-Fotonika", "Shvabe"], "sanctions", rule="owned"), ("give_answer", {"outcome": "answer", "text": "Yes. Shvabe JSC holds 49% of RT-Fotonika. [1]"}), ("give_answer", {"outcome": "answer", "text": "Not by ownership. Shvabe JSC holds 49%. [1]"})])
+    _, a = ask(web, None, "Is RT-Fotonika frozen because of Shvabe?")
+    assert a["text"].startswith("Not by ownership") and "contradicts the calculation" in fake[1][2][-1]["content"]
+
+
+@pytest.mark.parametrize(("text", "question", "status", "wrong"), [
+    ("Yes, it is frozen.", "Is it frozen?", "below", True), ("Nein.", "Ist die Firma eingefroren?", "owned", True), ("No. It is not listed.", "Must we freeze it?", "owned", True),
+    ("Yes, it is frozen.", "Is it frozen?", "owned", False), ("No, only 49%.", "Is it frozen?", "below", False), ("Yes, right.", "So it isn't frozen, right?", "below", False),
+    ("Yes, since 2022.", "Is it listed?", "below", False), ("Not by ownership.", "Is it frozen?", "owned", False)])
+def test_wrong_way(text, question, status, wrong):
+    from server.verify import wrong_way
+
+    assert wrong_way(text, question, status) is wrong
+
+
 def test_unknown_company(web, fake):
     fake[0].extend([plan("Qwxzyqq Vrrkk", "business"), ("give_answer", {"outcome": "not_found", "text": "This company is not in the data."})])
     assert ask(web, None, "What does Qwxzyqq Vrrkk do?")[1]["outcome"] == "not_found" and ask.opened == []
