@@ -195,14 +195,23 @@ async def read(s, question, history):
     """What the question is about and what it needs. Falls back to everything if the AI doesn't say."""
     screen_text = f"On the screen: {s.name}. Its owners: {', '.join(dict.fromkeys(s.label(r['owner']) for r in s.links[:12] if not r['owner'].startswith('private-'))) or 'none recorded'}." if s else "No company on the screen."
     before = "".join(f"\nEarlier question: {t['question']}\nEarlier answer: {re.sub(r' ?\[[0-9]+\]', '', t['answer'])[:400]}" for t in history[-2:])
-    message, cost = await ai.chat([{"role": "system", "content": READ}, {"role": "user", "content": f"{screen_text}{before}\nQuestion: {question}"}], [PLAN], config.FAST_MODEL, usage=(usage := {}))
+    messages, cost, usage = [{"role": "system", "content": READ}, {"role": "user", "content": f"{screen_text}{before}\nQuestion: {question}"}], 0.0, {}
+    for _ in range(2):  # about 1 in 40 plans leaves out the company the question names
+        message, price = await ai.chat(messages, [PLAN], config.FAST_MODEL, usage=(once := {}))
+        cost, usage = cost + price, {k: usage.get(k, 0) + v for k, v in once.items()}
+        plan = parse_plan(message, question)
+        if plan["companies"] or s or not {"owners", "business"} & set(plan["needs"]):
+            break
+    return plan, cost, usage
+
+
+def parse_plan(message, question):
     try:
         plan = json.loads(message["tool_calls"][0]["function"]["arguments"])
-        plan = {"companies": [w for c in plan["companies"][:3] if (w := str(c).strip()[:120])], "needs": [n for n in plan["needs"] if n in ("owners", "business", "sanctions")], "rule_query": str(plan["rule_query"])[:200],
+        return {"companies": [w for c in plan["companies"][:3] if (w := str(c).strip()[:120])], "needs": [n for n in plan["needs"] if n in ("owners", "business", "sanctions")], "rule_query": str(plan["rule_query"])[:200],
                 "language": str(plan.get("language") or "")[:20], "parts": [str(p)[:120] for p in plan.get("parts") or []][:4]}
     except (KeyError, IndexError, ValueError, TypeError):
-        plan = {"companies": [], "needs": ["owners", "business", "sanctions"], "rule_query": question, "language": "", "parts": []}
-    return plan, cost, usage
+        return {"companies": [], "needs": ["owners", "business", "sanctions"], "rule_query": question, "language": "", "parts": []}
 
 
 def reminder(plan):

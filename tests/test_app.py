@@ -301,3 +301,9 @@ def test_german_amounts():
 def test_ipv6_addresses_of_one_connection_count_as_one():
     assert limits.network("2a02:8109:1:2::5") == limits.network("2a02:8109:1:2:ffff::9") != limits.network("2a02:8109:1:3::5")
     assert limits.network("203.0.113.7") == "203.0.113.7" and limits.network("testclient") == "testclient"
+
+
+def test_a_plan_without_the_company_is_asked_for_again(web, fake):
+    fake[0].extend([plan("", "business"), plan("ZF Friedrichshafen", "business"), ("give_answer", {"outcome": "not_found", "text": "The data doesn't say."})])
+    steps, _ = ask(web, None, "What does ZF Friedrichshafen make?")
+    assert steps[0]["data"]["company"] == "ZF Friedrichshafen" and len(fake[1]) == 3
