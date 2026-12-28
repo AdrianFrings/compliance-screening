@@ -1,4 +1,4 @@
-:root{--bg:#fcf9f6;--ink:#211f1c;--soft:#6c665f;--line:#e8e2db;--edge:#ddd6ce;--side:#f4efea;--hover:#ebe5de;--acc:#1f666a;--acc-dark:#164c50;--acc-tint:#e4efee;--tint:#f1ece6;--serif:"Source Serif 4",Georgia,serif;color-scheme:light}
+:root{--bg:#fcf9f6;--ink:#211f1c;--soft:#6c665f;--line:#e8e2db;--edge:#ddd6ce;--side:#f4efea;--hover:#ebe5de;--acc:#7d3c76;--acc-dark:color-mix(in srgb,var(--acc) 82%,black);--acc-tint:color-mix(in srgb,var(--acc) 11%,var(--bg));--acc-mark:color-mix(in srgb,var(--acc) 20%,var(--bg));--acc-line:color-mix(in srgb,var(--acc) 45%,var(--bg));--tint:#f1ece6;--serif:"Source Serif 4",Georgia,serif;color-scheme:light}
 *{box-sizing:border-box;margin:0}
 html,body,#root{height:100%}
 body{font-family:"Geist Sans",system-ui,sans-serif;font-size:15px;line-height:1.5;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
@@ -155,7 +155,7 @@ article+.overview{margin-top:34px}
 .net-share rect{fill:var(--bg)}
 .net-share text{font-size:13px;fill:#726a62;font-variant-numeric:tabular-nums}
 .net-share.red text{fill:#b3241b;font-weight:600}
-.net-share.noted rect{fill:var(--acc-tint);stroke:#9cc2c2}
+.net-share.noted rect{fill:var(--acc-tint);stroke:var(--acc-line)}
 .net-share.noted text{fill:var(--acc-dark);font-weight:600}
 .net figcaption{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px;color:var(--soft);font-size:13px;min-height:40px;align-content:flex-start;margin-top:4px;text-align:center}
 .key{display:inline-flex;align-items:center;gap:7px}
@@ -164,7 +164,7 @@ article+.overview{margin-top:34px}
 .key.dots{gap:3px}
 .key.dots i{width:7px;height:7px;border-radius:50%;background:#d8d1c9}
 .key.dots i:last-of-type{margin-right:5px}
-.key.blue i{width:16px;height:11px;border-radius:6px;background:var(--acc-tint);box-shadow:inset 0 0 0 1px #9cc2c2}
+.key.noted i{width:16px;height:11px;border-radius:6px;background:var(--acc-tint);box-shadow:inset 0 0 0 1px var(--acc-line)}
 
 /* Findings */
 .verdict{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;border-radius:12px;padding:10px 15px;background:var(--tint)}
@@ -269,7 +269,7 @@ thead th{color:var(--soft);font-size:13px}
 .doc-body blockquote{border-left:2px solid var(--edge);padding-left:13px;color:#333}
 .doc-body hr{border:0;border-top:1px solid var(--line)}
 .doc-body code{font-size:.93em}
-.doc-body .quoted{background:#d2e6e4;box-shadow:0 0 0 3px #d2e6e4;border-radius:1px}
+.doc-body .quoted{background:var(--acc-mark);box-shadow:0 0 0 3px var(--acc-mark);border-radius:1px}
 .scrim{position:absolute;inset:0;background:rgb(0 0 0/.35);z-index:3}
 
 /* Steps */
