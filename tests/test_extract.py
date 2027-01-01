@@ -20,15 +20,16 @@ def test_old_links_are_left_out():
 
 def test_unlisted_people_lose_name_and_id():
     nodes = [
+        (*n, ["1990-01-01", "", "", ""]) for n in [
         ("ru-inn-123456789012", "Person", "Ivan Example", ["Ivan Example"], "ru"),
         ("ua-1", "LegalEntity", "Приклад Іван Іванович", [], ""),
         ("ua-2", "LegalEntity", 'ТОВ "ПРИКЛАД"', [], "ua"),
         ("ip-1", "Company", "ИП Пример Иван", [], "ru"),
         ("Q1", "Person", "Listed Person", ["L. Person"], "ru"),
         ("unused", "Person", "Nobody", [], ""),
-    ]
-    public, entities, aliases = hide_people(nodes, {"Q1"}, {n[0] for n in nodes} - {"unused"})
-    shown = str(entities) + str(aliases)
+    ]]
+    public, entities, aliases, companies = hide_people(nodes, {"Q1"}, {n[0] for n in nodes} - {"unused"})
+    shown = str(entities) + str(aliases) + str(companies)
     for secret in ("Ivan", "123456789012", "Іван", "Пример", "Nobody", "ua-1", "ip-1"):
         assert secret not in shown
     assert 'ТОВ "ПРИКЛАД"' in shown and "Listed Person" in shown and "L. Person" in shown

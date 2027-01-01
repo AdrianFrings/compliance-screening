@@ -18,8 +18,8 @@ async def names(query, limit=3):
 async def answer(s, question):
     """The owners and the five passages closest in meaning, one call, no tools and no check."""
     found = await search.passages(question, 5, "all", basic=True)
-    context = "\n\n".join([screen.owners_text(s), *(f"{r['title']}, {r['place']}: {r['body']}" for r in found)])
-    message, cost = await ai.chat([{"role": "system", "content": PROMPT}, {"role": "user", "content": f"Company: {s.name}\n\nContext:\n{context}\n\nQuestion: {question}"}], [assistant.GIVE_ANSWER])
+    context = "\n\n".join([*([screen.owners_text(s)] if s else []), *(f"{r['title']}, {r['place']}: {r['body']}" for r in found)])
+    message, cost = await ai.chat([{"role": "system", "content": PROMPT}, {"role": "user", "content": f"Company: {s.name if s else 'none given'}\n\nContext:\n{context}\n\nQuestion: {question}"}], [assistant.GIVE_ANSWER])
     calls = message.get("tool_calls") or []
     args = json.loads(calls[0]["function"]["arguments"]) if calls else {"outcome": "answer", "text": message.get("content") or ""}
     return {**args, "cost_usd": cost}

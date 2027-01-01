@@ -21,7 +21,7 @@ ABOUT = {
     "names": ("Find a company", "Typed names with typos, Cyrillic letters or missing parts. Right if the company is among the first three. Simple: looks for the exact text."),
     "rules": ("Find the rule", "Everyday questions written after the search was finished. Right if a passage that answers them is among the first five. Simple: search by meaning only."),
     "cases": ("Judge the 13 cases", "The conclusion of the findings. The tool was built with these cases, so this is the easiest test. Simple: the calculation alone, without documents."),
-    "questions": ("Answer questions", "Facts, rules, wrong assumptions, attempts to get around sanctions or to change the rules. Simple: one search and one AI call, without sources or checks."),
+    "questions": ("Answer questions", "Business, owners, rules, wrong assumptions, attempts to get around sanctions or to change the rules. Simple: one search and one AI call, without sources or checks."),
 }
 CASE = {c["n"]: c for c in screen.CASES}
 
@@ -87,8 +87,8 @@ async def ask(jobs):
 
 
 async def answers():
-    screens = {n: await screen.screen(c["id"]) for n, c in CASE.items()}
-    jobs = {f"case {n}": lambda s=s: full(s) for n, s in screens.items()}
+    screens = {0: None} | {n: await screen.screen(c["id"]) for n, c in CASE.items()}
+    jobs = {f"case {n}": lambda s=s: full(s) for n, s in screens.items() if s}
     for task in sets.QUESTIONS:
         s, q = screens[task[0]], task[1]
         jobs[f"final {task[0]} {q}"] = lambda s=s, q=q: full(s, q)

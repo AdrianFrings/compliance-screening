@@ -28,8 +28,9 @@ const SILENCE_MS = 60_000
 
 /** Asks for the findings (no question) or an answer, and reads the event stream until its single `answer` event. */
 export async function ask(
-  body: { company: string; question?: string; history: PastTurn[] },
+  body: { company?: string; question?: string; history: PastTurn[] },
   onStep: (step: Step) => void,
+  onCompany: (id: string) => void,
   ctrl: AbortController,
 ): Promise<Answer> {
   let timedOut = false
@@ -54,6 +55,7 @@ export async function ask(
         buffer = buffer.slice(end + 2)
         if (!data) continue
         if (event === 'step') onStep(JSON.parse(data) as Step)
+        if (event === 'company') onCompany(JSON.parse(data) as string)
         if (event === 'answer') {
           void reader.cancel().catch(() => undefined)
           return JSON.parse(data) as Answer

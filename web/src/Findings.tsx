@@ -12,7 +12,8 @@ const ANSWERS: Record<Verdict, string> = {
   no_match: 'Nothing found that points to a listed owner. That is not proof.',
 }
 
-export function AnswerView({ answer, decided, onOpen }: { answer: Answer; decided?: Verdict; onOpen: OpenDocument }) {
+/** children: what is shown between the answer and its sources. */
+export function AnswerView({ answer, decided, onOpen, children }: { answer: Answer; decided?: Verdict; onOpen: OpenDocument; children?: ReactNode }) {
   const { sources } = answer
   const [open, setOpen] = useState<number[]>([])
   const [marked, setMarked] = useState<number | null>(null)
@@ -43,6 +44,7 @@ export function AnswerView({ answer, decided, onOpen }: { answer: Answer; decide
           {answer.next_step && <p className="next-step"><b>To settle it</b>{inline(answer.next_step, marker, 'n-')}</p>}
         </div>
       ) : <div className="ans-text">{blocks(answer.text, marker)}</div>}
+      {children}
       {sources.length > 0 && (
         <div className="src" ref={list} role="group" aria-label="Sources">
           {sources.map((s) => (
@@ -74,7 +76,7 @@ function blocks(text: string, marker: (n: number, key: string) => ReactNode) {
 
 function SourceRow({ source: s, open, marked, onToggle, onOpen }: { source: Source; open: boolean; marked: boolean; onToggle: () => void; onOpen: OpenDocument }) {
   const short = s.title.replace(/^Regulation \((EU|EC)\) (?:No )?([\d/]+),.*$/, 'Regulation $2').replace(/^EU Best Practices.*$/, 'EU best practices').replace(/^EU Court of Justice, /, 'EU Court, ')
-  const from = s.kind === 'data' ? 'OpenSanctions' : s.kind === 'calculation' ? 'Calculated by code' : s.detail.split(',')[0]
+  const from = s.kind === 'data' ? 'OpenSanctions' : s.kind === 'calculation' ? 'Calculated by code' : s.kind === 'web' ? s.detail.split(',')[0]! : s.detail.split(',')[0]
   // The date is left out where the version already names it.
   const detail = s.detail.replace(/, \d{4}-\d\d-\d\d(?=, consolidated)/, '').replace(/\d{4}-\d\d-\d\d/g, formatDate).replace(/^./, (c) => c.toUpperCase())
   const legal = ['law', 'guidance', 'ruling'].includes(s.kind)

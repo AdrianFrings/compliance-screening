@@ -1,8 +1,10 @@
 """Company names: Cyrillic to Latin, legal forms, spelling variants. Plain code, no AI."""
 
+import json
 import re
 import unicodedata
 from difflib import SequenceMatcher
+from pathlib import Path
 
 CYRILLIC = dict(zip("абвгдеёжзийклмнопрстуфхцчшщъыьэюяіїєґў", [
     "a", "b", "v", "g", "d", "e", "e", "zh", "z", "i", "y", "k", "l", "m", "n", "o", "p", "r", "s", "t", "u", "f", "kh", "ts", "ch", "sh",
@@ -65,6 +67,15 @@ def key(text):
     return re.sub(r"([a-z])\1+", r"\1", text)
 
 
+COUNTRIES = json.loads((Path(__file__).parent / "countries.json").read_text())
+
+
+def countries(codes):
+    """'ae,ru' -> 'United Arab Emirates and Russia'"""
+    found = [COUNTRIES.get(c, c.upper()) for c in (codes or "").split(",") if c]
+    return ", ".join(found[:-1]) + (" and " if len(found) > 1 else "") + found[-1] if found else "country unknown"
+
+
 def likeness(query, name):
     """0 to 1: how close two names are as written. Decides the order of what was found."""
     a, b = plain(query), plain(name)
@@ -74,7 +85,8 @@ def likeness(query, name):
     words, there = a.split(), b.split()
     hit = sum(max((SequenceMatcher(None, w, t, autojunk=False).ratio() for t in there), default=0) for w in words) / max(len(words), 1)
     begins = 0.08 if b.startswith(a) else 0
-    return min(0.99, 0.55 * whole + 0.45 * hit + begins)
+    # "ZF" is enough for "ZF Friedrichshafen"
+    return max(0.86 if b.startswith(a + " ") else 0, min(0.99, 0.55 * whole + 0.45 * hit + begins))
 
 
 SMALL = set("the and of for und für der die das de del di et la le per on in at to by von zu".split())

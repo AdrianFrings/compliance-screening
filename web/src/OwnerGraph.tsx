@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { place, type Placed } from './layout'
 import type { Graph } from './types'
-import { count, countries, formatDate } from './util'
+import { count, countries, formatDate, useMedia } from './util'
 
 const BUILDING = 'M-7 9V-9H1.5V9M1.5-3H7V9M-9.5 9H9.5M-3.6-5H-2M-3.6-1H-2M-3.6 3H-2'
 const PERSON = 'M0-8.5a4 4 0 1 1 0 8 4 4 0 0 1 0-8ZM-7.5 9C-7 4.6-4 2.6 0 2.6S7 4.6 7.5 9'
@@ -16,7 +16,7 @@ function around(n: Placed, owned: boolean) {
   })
 }
 
-export function OwnerGraph({ graph, notes }: { graph: Graph; notes: boolean }) {
+export function OwnerGraph({ graph, notes, onOpen }: { graph: Graph; notes: boolean; onOpen?: (id: string) => void }) {
   const box = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(0)
   const [picked, setPicked] = useState<string | null>(null)
@@ -36,6 +36,8 @@ export function OwnerGraph({ graph, notes }: { graph: Graph; notes: boolean }) {
 
   const scale = g ? Math.min(1, Math.max(0.88, width / g.width)) : 1
   const node = g?.nodes.find((n) => n.id === picked)
+  const touch = useMedia('(pointer: coarse)')
+  const canOpen = (n: Placed) => !!onOpen && n.level > 0 && (n.kind === 'company' || n.listed)
   const name = (id: string) => graph.nodes.find((n) => n.id === id)?.label ?? ''
   const hasOwner = new Set(graph.links.map((l) => l.asset))
   const red = graph.links.some((l) => l.counts), other = graph.links.some((l) => !l.counts)
@@ -44,7 +46,7 @@ export function OwnerGraph({ graph, notes }: { graph: Graph; notes: boolean }) {
     <figure className="net">
       <div className="net-box" ref={box}>
         {g && (
-          <svg width={g.width * scale} height={g.height * scale} viewBox={`0 0 ${g.width} ${g.height}`} role="group" aria-label={`Owners of ${name(graph.nodes[0]!.id)}`} onMouseLeave={() => setPicked(null)}>
+          <svg width={g.width * scale} height={g.height * scale} viewBox={`0 0 ${g.width} ${g.height}`} role="group" aria-label={`Owners of ${name(graph.nodes[0]!.id)}`} onMouseLeave={() => { if (!touch) setPicked(null) }}>
             <defs>
               <marker id="tip" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 10 5 0 10z" /></marker>
               <marker id="tip-red" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 10 5 0 10z" /></marker>
@@ -53,8 +55,9 @@ export function OwnerGraph({ graph, notes }: { graph: Graph; notes: boolean }) {
               <path key={`${l.owner}>${l.asset}`} d={l.path} className={`net-line${l.counts ? ' red' : ''}${l.share ? '' : ' unknown'}`} markerEnd={`url(#${l.counts ? 'tip-red' : 'tip'})`} />
             ))}
             {g.nodes.map((n) => (
-              <g key={n.id} transform={`translate(${n.x} ${n.y})`} tabIndex={0} role="img" onMouseEnter={() => setPicked(n.id)} onFocus={() => setPicked(n.id)} onBlur={() => setPicked(null)} onClick={() => setPicked(n.id)}
-                aria-label={describe(n)} className={`net-node${n.level === 0 ? ' root' : ''}${n.listed ? ' listed' : n.counts && n.level > 0 ? ' counts' : ''}`}>
+              <g key={n.id} transform={`translate(${n.x} ${n.y})`} tabIndex={0} role={canOpen(n) ? 'link' : 'img'} onMouseEnter={() => setPicked(n.id)} onFocus={() => setPicked(n.id)} onBlur={() => { if (!touch) setPicked(null) }}
+                onClick={() => (canOpen(n) && !touch ? onOpen!(n.id) : setPicked(n.id))} onKeyDown={(e) => { if (e.key === 'Enter' && canOpen(n)) onOpen!(n.id) }}
+                aria-label={describe(n)} className={`net-node${canOpen(n) ? ' opens' : ''}${n.level === 0 ? ' root' : ''}${n.listed ? ' listed' : n.counts && n.level > 0 ? ' counts' : ''}`}>
                 {n.level > 0 && around(n, hasOwner.has(n.id)).map((d, i) => (
                   <g className="net-dot" key={i}><path d={`M${d.x0} ${d.y0}L${d.x} ${d.y}`} /><circle cx={d.x} cy={d.y} r={i % 2 ? 3.5 : 4.5} /></g>
                 ))}
@@ -78,7 +81,7 @@ export function OwnerGraph({ graph, notes }: { graph: Graph; notes: boolean }) {
         )}
       </div>
       <figcaption>
-        {node ? <span>{describe(node)}</span> : (
+        {node ? <span>{describe(node)}{touch && canOpen(node) && <> <button className="link" onClick={() => onOpen!(node.id)}>Open</button></>}</span> : (
           <>
             {red && <span className="key red"><i />Stake that leads to a listed owner</span>}
             {other && <span className="key"><i />{red ? 'Other stakes' : 'Stakes'}</span>}

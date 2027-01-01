@@ -1,6 +1,6 @@
 CREATE EXTENSION IF NOT EXISTS vector;
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
-DROP TABLE IF EXISTS question, passage, document, listing, link, alias, entity CASCADE;
+DROP TABLE IF EXISTS company, question, passage, document, listing, link, alias, entity CASCADE;
 
 CREATE TABLE entity (
     id        text PRIMARY KEY,
@@ -25,6 +25,12 @@ CREATE TABLE link (
     since   text,
     sources text NOT NULL,
     PRIMARY KEY (owner, asset)
+);
+CREATE TABLE company (  -- what a company does, without the names of people
+    entity     text PRIMARY KEY REFERENCES entity,
+    registered text,                      -- earliest date in the registers
+    closed     text,
+    facts      jsonb NOT NULL             -- from Wikidata and Wikipedia: about, industry, revenue [amount, currency, year] ...
 );
 CREATE TABLE listing (
     entity     text NOT NULL REFERENCES entity,
