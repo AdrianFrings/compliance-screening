@@ -14,8 +14,6 @@ from pydantic import BaseModel, Field, StringConstraints
 from server import assistant, config, limits, local, names, profile, screen, search
 
 DIST = config.ROOT / "web/dist"
-RESULTS = config.ROOT / "evals/results.json"
-IMPROVEMENT = config.ROOT / "evals/improvement.json"
 RECORDED = config.ROOT / "cases/findings.json"
 COOKIE = "screening_visitor"
 
@@ -55,7 +53,7 @@ async def headers(request: Request, call_next):
 async def world():
     live = bool(config.API_KEY) and not await limits.day_is_used_up()
     labels = {r["id"]: r["label"] for r in await search.rows("SELECT id, label FROM entity WHERE id = ANY(%s)", ([c["id"] for c in screen.CASES],))}
-    return {"date": config.SNAPSHOT.isoformat(), "live": live, "counts": app.state.counts,
+    return {"date": config.SNAPSHOT.isoformat(), "live": live, "model": config.MODEL, "counts": app.state.counts,
             "cases": [{"n": c["n"], "id": c["id"], "name": c["name"], "label": labels[c["id"]], "country": c["country"]} for c in screen.CASES]}
 
 
@@ -165,13 +163,6 @@ async def document(id: Annotated[str, StringConstraints(max_length=200)]):
     d = found[0]
     parts = await search.rows("SELECT id, place, body FROM passage WHERE document = %s ORDER BY id", (id,))
     return {k: d[k] for k in ("id", "title", "kind", "publisher", "date", "version", "url")} | {"parts": parts}
-
-
-@app.get("/api/results")
-async def results():
-    if not RESULTS.exists():
-        raise HTTPException(404)
-    return json.loads(RESULTS.read_text()) | {"improvement": json.loads(IMPROVEMENT.read_text())}
 
 
 @app.get("/api/health")

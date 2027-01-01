@@ -86,7 +86,7 @@ export function OwnerGraph({ graph, notes, onOpen }: { graph: Graph; notes: bool
             {red && <span className="key red"><i />Stake that leads to a listed owner</span>}
             {other && <span className="key"><i />{red ? 'Other stakes' : 'Stakes'}</span>}
             {graph.nodes.some((n) => n.level > 0 && n.others > 0) && <span className="key dots"><i /><i /><i />Other companies they hold</span>}
-            {notes && graph.links.some((l) => l.note) && <span className="key blue"><i />From a document</span>}
+            {notes && graph.links.some((l) => l.note) && <span className="key noted"><i />From a document</span>}
             {graph.hidden > 0 && <span>{count(graph.hidden, 'more owner')} further up not shown</span>}
           </>
         )}

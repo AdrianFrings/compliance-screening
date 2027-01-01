@@ -1,7 +1,7 @@
-import { useState } from 'react'
-import { Check, Chevron, Close } from './icons'
+import { useState, type ReactNode } from 'react'
+import { Check, Chevron, Close, DataIcon, Diagram, Law, Message, Search, SourceIcon, Spark, Sum } from './icons'
 import type { Company, Step, StepKind, Turn } from './types'
-import { count, country, formatDate, FROZEN } from './util'
+import { count, country, formatDate, FROZEN, modelName } from './util'
 
 /** What each step does. */
 export const STEPS: Record<StepKind, { title: string; how: string }> = {
@@ -38,6 +38,11 @@ export const STEPS: Record<StepKind, { title: string; how: string }> = {
     how: 'Code looks up every number, name and source of the draft. A draft with a mistake goes back to the AI, twice at most.',
   },
 }
+
+const ICONS: Record<StepKind, () => ReactNode> = {
+  read: () => <Message />, match: () => <Search />, owners: () => <Diagram />, shares: () => <Sum />, facts: () => <DataIcon />, search: () => <Law />, ai: () => <Spark />, check: () => <Check />,
+}
+export const StepIcon = ({ kind }: { kind: StepKind }) => ICONS[kind]()
 
 const time = (ms: number) => (ms < 1 ? '<1 ms' : ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`)
 
@@ -143,23 +148,65 @@ function StepRow({ s }: { s: Step }) {
   )
 }
 
+/** One of the small cards next to the conversation. */
+function Fold({ title, value, start = false, children }: { title: string; value: string; start?: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(start)
+  return (
+    <section className="fold">
+      <h3><button aria-expanded={open} onClick={() => setOpen(!open)}>{title}<span>{value}</span><Chevron /></button></h3>
+      {open && <div>{children}</div>}
+    </section>
+  )
+}
+
+function goToSource(turn: number, n: number) {
+  const head = document.querySelector<HTMLElement>(`[data-turn="${turn}"] [data-n="${n}"] .src-head`)
+  if (!head) return
+  if (head.getAttribute('aria-expanded') === 'false') head.click()
+  head.focus({ preventScroll: true })
+  head.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+}
+
+/** Steps, sources and usage of one answer. */
 export function StepsPanel({ company, turns, date, modal, onClose }: { company?: Company; turns: Turn[]; date: string; modal: boolean; onClose: () => void }) {
   const last = turns.at(-1)
   const [picked, setPicked] = useState<number | null>(null)
   const turn = turns.find((t) => t.id === picked) ?? last
   const steps = turn ? [...(company && !turn.question ? company.steps : []), ...turn.steps] : []
   const a = turn?.answer
+  const calls = steps.flatMap((s) => (s.done && !s.data.failed && (s.kind === 'ai' || s.kind === 'read') ? [s.data] : []))
+  const sum = (key: 'read' | 'written') => calls.reduce((n, c) => n + (c[key] ?? 0), 0)
   return (
-    <aside className="doc steps-panel" id="steps" role={modal ? 'dialog' : undefined} aria-modal={modal || undefined} aria-labelledby="steps-title">
-      <header><h2 id="steps-title">Steps</h2><button className="icon" aria-label="Close steps" onClick={onClose}><Close /></button></header>
+    <aside className="doc steps-panel" id="steps" role={modal ? 'dialog' : undefined} aria-modal={modal || undefined} aria-label="Steps, sources and usage">
+      {modal && <header><h2>Behind this answer</h2><button className="icon" aria-label="Close" onClick={onClose}><Close /></button></header>}
       <div className="doc-body">
         {turns.length > 1 && (
-          <select aria-label="Steps of" value={turn?.id} onChange={(e) => setPicked(Number(e.target.value) === last?.id ? null : Number(e.target.value))}>
+          <select aria-label="Question" value={turn?.id} onChange={(e) => setPicked(Number(e.target.value) === last?.id ? null : Number(e.target.value))}>
             {turns.map((t) => <option key={t.id} value={t.id}>{t.question || FROZEN}</option>)}
           </select>
         )}
-        {steps.length > 0 && <ol className="steps card" key={turn?.id ?? 0}>{steps.map((s) => <StepRow key={s.n} s={s} />)}</ol>}
-        {!!a?.seconds && <p className="as total">{a.seconds} seconds and ${a.cost_usd.toFixed(4)}{a.recorded ? `. Recorded on ${formatDate(date)}.` : ' in total'}</p>}
+        <Fold title="Steps" value={String(steps.length)} start>
+          <ol className="steps" key={turn?.id ?? 0}>{steps.map((s) => <StepRow key={s.n} s={s} />)}</ol>
+        </Fold>
+        {!!a?.sources.length && (
+          <Fold title="Sources" value={String(a.sources.length)}>
+            <ul className="source-list">
+              {a.sources.map((s) => <li key={s.n}><button onClick={() => { if (modal) onClose(); requestAnimationFrame(() => goToSource(turn!.id, s.n)) }}><SourceIcon kind={s.kind} />{s.title}</button></li>)}
+            </ul>
+          </Fold>
+        )}
+        {!!a?.seconds && (
+          <Fold title="Usage" value={`${a.seconds} s`}>
+            <dl>
+              <dt>Cost</dt><dd>${a.cost_usd.toFixed(4)}</dd>
+              <dt>AI calls</dt><dd>{calls.length}</dd>
+              <dt>Tokens read</dt><dd>{sum('read').toLocaleString('en-GB')}</dd>
+              <dt>Tokens written</dt><dd>{sum('written').toLocaleString('en-GB')}</dd>
+              <dt>Models</dt><dd>{[...new Set(calls.map((c) => modelName(c.model)))].join(', ')}</dd>
+              {a.recorded && <><dt>Recorded</dt><dd>{formatDate(date)}</dd></>}
+            </dl>
+          </Fold>
+        )}
       </div>
     </aside>
   )

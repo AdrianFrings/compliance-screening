@@ -1,4 +1,4 @@
-import type { Answer, Company, Doc, Hit, Results, Step, World } from './types'
+import type { Answer, Company, Doc, Hit, Step, World } from './types'
 
 export class HttpError extends Error {
   constructor(public status: number) { super(`HTTP ${status}`) }
@@ -17,7 +17,6 @@ const post = (body: unknown): RequestInit => ({
 })
 
 export const getWorld = () => getJson<World>('/api/world')
-export const getResults = () => getJson<Results>('/api/results')
 export const getCompany = (id: string, signal: AbortSignal) => getJson<Company>(`/api/company?id=${encodeURIComponent(id)}`, { signal })
 export const getDocument = (id: string, signal: AbortSignal) => getJson<Doc>(`/api/document?id=${encodeURIComponent(id)}`, { signal })
 export const findCompanies = (q: string, signal: AbortSignal) => getJson<Hit[]>(`/api/search?q=${encodeURIComponent(q)}`, { signal })
