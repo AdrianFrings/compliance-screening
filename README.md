@@ -1,10 +1,17 @@
 # Compliance screening
 
-Ask about a company: what it does, who owns it, and whether EU sanctions reach it. The tool works with real data, applies the EU's 50% rule and shows its sources and every step.
+Ask about a company: what it does, who owns it, and whether EU sanctions reach it. The tool works with real ownership and legal data, applies the EU's 50% rule deterministically in code, and shows its sources and every reasoning step.
+
+**Live demo:** [screening.adrianfrings.com](https://screening.adrianfrings.com) *(demo, not legal advice)*
+
+| Highlight | Detail |
+|---|---|
+| **Held-out accuracy** | **89%** (94% dev) across real OpenSanctions ownership chains & EU law |
+| **Cost & latency** | **$0.49 / 1,000 answers** (down **9x** from $4.53) · **3.3s p50** (search 0.9s with 8-bit ONNX) |
+| **Verification** | Deterministic EU 50% ownership math + post-generation claim/verdict checks (caught 10/32 flawed live drafts) |
+| **Stack & hygiene** | FastAPI, PostgreSQL (`pgvector` + `pg_trgm`), React/TypeScript, Docker Compose, **138 pytest tests**, Ruff, GitHub Actions CI |
 
 ![An answer with sources, owner graph and steps](docs/answer.png)
-
-Demo, not legal advice. Online at [screening.adrianfrings.com](https://screening.adrianfrings.com).
 
 ## What it does
 1. **Read the question:** a short AI call names the companies and what is needed (owners, business facts, rules).
@@ -85,8 +92,9 @@ uv run python -m server.load                                  # about 30 seconds
 cd web && npm install && npm run build && cd ..
 uv run uvicorn server.main:app --port 8091
 ```
-Tests:
+Tests & CI:
 ```sh
+make check                                                    # ruff + pytest (138 tests) + web build
 uv run pytest
 uv run python -m evals.run --save                             # live AI, about $0.10
 uv run python -m evals.climb run NAME                         # 80 practice questions, about $0.05
