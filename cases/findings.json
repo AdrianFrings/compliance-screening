@@ -1,0 +1,3854 @@
+{
+ "date": "2026-12-26",
+ "model": "openai/gpt-6.1-terra",
+ "findings": {
+  "NK-jLxykkDDoqSwj8rN4hrHWp": {
+   "reply": {
+    "outcome": "findings",
+    "verdict": "blocked",
+    "headline": "Alfa-Bank JSC’s funds must be frozen because the company itself is listed.",
+    "points": [
+     "Alfa-Bank JSC has been listed since 25 February 2023 as entry 198. The EU’s reason refers to its role in the Russian banking sector and that sector’s support for other sectors that generate government revenues. [1]",
+     "Article 2(1) of Regulation 269/2014 requires the funds and economic resources of listed entities to be frozen. [2]"
+    ],
+    "next_step": "",
+    "sources": [
+     {
+      "n": 1,
+      "document": "listing-NK-jLxykkDDoqSwj8rN4hrHWp",
+      "title": "EU listing of Alfa-Bank JSC",
+      "place": "Reasons",
+      "detail": "Regulation 269/2014, Annex, entry 198, 2023-02-25",
+      "kind": "listing",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32014R0269",
+      "quote": "Listed since 2023-02-25 in Regulation 269/2014, entry 198. Alfa-Bank JSC is the largest private bank in the Russian Federation."
+     },
+     {
+      "n": 2,
+      "document": "reg-269-2014",
+      "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+      "place": "Article 2(1)",
+      "detail": "Council of the EU, 2026-11-16, consolidated version of 16 November 2026",
+      "kind": "law",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02014R0269-20261116",
+      "quote": "All funds and economic resources belonging to, owned, held or controlled by any natural or legal persons, entities or bodies listed in Annex I shall be frozen."
+     }
+    ],
+    "seconds": 4.1,
+    "cost_usd": 0.000881
+   },
+   "steps": [
+    {
+     "n": 3,
+     "kind": "shares",
+     "text": "Adding up the shares",
+     "done": true,
+     "ms": 0,
+     "data": {
+      "status": "listed",
+      "share": "0%",
+      "limit": "50%",
+      "text": "Alfa-Bank JSC itself is on the EU asset-freeze list.",
+      "parts": []
+     }
+    },
+    {
+     "n": 4,
+     "kind": "facts",
+     "text": "Collecting the evidence",
+     "done": true,
+     "ms": 0,
+     "data": {
+      "documents": [
+       {
+        "title": "EU listing of Alfa-Bank JSC",
+        "publisher": "Regulation 269/2014, Annex, entry 198",
+        "date": "2023-02-25"
+       }
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "kind": "search",
+     "text": "Finding the rule",
+     "done": true,
+     "ms": 1172,
+     "data": {
+      "query": "funds and economic resources of a listed entity are frozen, no funds made available",
+      "meaning": true,
+      "candidates": 57,
+      "hits": [
+       {
+        "title": "EU Court of Justice, C-147/25 Inter Rao Lietuva",
+        "heading": "Paragraph 36",
+        "by_meaning": 7,
+        "by_words": 21
+       },
+       {
+        "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+        "heading": "Article 6b(5ea)",
+        "by_meaning": null,
+        "by_words": 1
+       },
+       {
+        "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+        "heading": "Article 6b(5l)",
+        "by_meaning": null,
+        "by_words": 2
+       },
+       {
+        "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+        "heading": "Article 6b(5m)",
+        "by_meaning": null,
+        "by_words": 4
+       },
+       {
+        "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+        "heading": "Article 10(1)",
+        "by_meaning": 5,
+        "by_words": null
+       }
+      ]
+     }
+    },
+    {
+     "n": 6,
+     "kind": "ai",
+     "text": "Asking the AI",
+     "done": true,
+     "ms": 2793,
+     "data": {
+      "model": "openai/gpt-6.1-terra",
+      "cost_usd": 0.000881,
+      "chose": [
+       "Write the findings"
+      ],
+      "read": 2856,
+      "written": 147
+     }
+    },
+    {
+     "n": 7,
+     "kind": "check",
+     "text": "Checking every claim",
+     "done": true,
+     "ms": 2,
+     "data": {
+      "passed": true,
+      "cited": 2,
+      "problems": [],
+      "numbers": [
+       {
+        "value": "25",
+        "sources": [
+         "EU listing of Alfa-Bank JSC"
+        ]
+       },
+       {
+        "value": "2023",
+        "sources": [
+         "EU listing of Alfa-Bank JSC"
+        ]
+       },
+       {
+        "value": "198",
+        "sources": [
+         "EU listing of Alfa-Bank JSC"
+        ]
+       },
+       {
+        "value": "2",
+        "sources": [
+         "EU listing of Alfa-Bank JSC",
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "1",
+        "sources": [
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "269",
+        "sources": [
+         "EU listing of Alfa-Bank JSC",
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "2014",
+        "sources": [
+         "EU listing of Alfa-Bank JSC",
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "extra-alpha-bank-gr": {
+   "reply": {
+    "outcome": "findings",
+    "verdict": "no_match",
+    "headline": "Alpha Bank S.A.’s recorded owners do not point to an asset freeze.",
+    "points": [
+     "UniCredit holds about 29.8% of Alpha Bank S.A. and is not listed. None of Alpha Bank S.A.’s recorded owners is listed or counts as owned by listed owners. [1][2][3]",
+     "Article 2(1) of Regulation 269/2014 freezes funds belonging to, owned, held or controlled by names in its Annex I. [4]",
+     "Alfa-Bank JSC is listed but is a different company from Alpha Bank S.A. [5][3]"
+    ],
+    "next_step": "",
+    "sources": [
+     {
+      "n": 1,
+      "document": null,
+      "title": "Ownership data for Alpha Bank S.A.",
+      "place": "",
+      "detail": "OpenSanctions collection of 26 December 2026",
+      "kind": "data",
+      "url": null,
+      "quote": "UniCredit S.p.A. (not on the EU asset-freeze list) holds 29.8% of Alpha Bank S.A., since 2026-01-05.\nBlackRock (not on the EU asset-freeze list) holds 7.4% of UniCredit S.p.A..\nCapital Research and Management (not on the EU asset-freeze list) holds 5.2% of UniCredit S.p.A..\nThe Vanguard Group Inc. (not on the EU asset-freeze list) holds 8.7% of BlackRock.\nBlackrock Advisors (not on the EU asset-freeze list) holds 5.1% of BlackRock.\nThe Capital Group Companies (not on the EU asset-freeze list) holds 100% of Capital Research and Management.\nBlackRock (not on the EU asset-freeze list) holds 100% of Blackrock Advisors.\nAlpha Bank S.A. is not on the EU asset-freeze list and not in the EU's other restriction lists in the data of 2026-12-26."
+     },
+     {
+      "n": 2,
+      "document": null,
+      "title": "50% calculation for Alpha Bank S.A.",
+      "place": "",
+      "detail": "calculated by code from the ownership data",
+      "kind": "calculation",
+      "url": null,
+      "quote": "None of the recorded owners of Alpha Bank S.A. is listed or counts as owned by listed owners."
+     },
+     {
+      "n": 3,
+      "document": "alpha-bank-unicredit",
+      "title": "UniCredit's stake in Alpha Bank",
+      "place": "UniCredit press release",
+      "detail": "UniCredit press release, 2026-01-05",
+      "kind": "note",
+      "url": "https://www.unicreditgroup.eu/en/press-media/press-releases-price-sensitive/2026/january/unicredit-increases-its-direct-stake-and-voting-rights-in-alpha-.html",
+      "quote": "UniCredit, an Italian bank, holds about 29.8% of Alpha Bank S.A."
+     },
+     {
+      "n": 4,
+      "document": "reg-269-2014",
+      "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+      "place": "Article 2(1)",
+      "detail": "Council of the EU, 2026-11-16, consolidated version of 16 November 2026",
+      "kind": "law",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02014R0269-20261116",
+      "quote": "All funds and economic resources belonging to, owned, held or controlled by any natural or legal persons, entities or bodies listed in Annex I shall be frozen."
+     },
+     {
+      "n": 5,
+      "document": null,
+      "title": "Listed names that look similar",
+      "place": "",
+      "detail": "OpenSanctions collection of 26 December 2026",
+      "kind": "data",
+      "url": null,
+      "quote": "Alfa-Bank JSC (gb,ru) has a similar name and is listed. It is a separate entry, not Alpha Bank S.A.."
+     }
+    ],
+    "seconds": 5.4,
+    "cost_usd": 0.001143
+   },
+   "steps": [
+    {
+     "n": 3,
+     "kind": "shares",
+     "text": "Adding up the shares",
+     "done": true,
+     "ms": 0,
+     "data": {
+      "status": "none",
+      "share": "0%",
+      "limit": "50%",
+      "text": "None of the recorded owners of Alpha Bank S.A. is listed or counts as owned by listed owners.",
+      "parts": []
+     }
+    },
+    {
+     "n": 4,
+     "kind": "facts",
+     "text": "Collecting the evidence",
+     "done": true,
+     "ms": 0,
+     "data": {
+      "documents": [
+       {
+        "title": "UniCredit's stake in Alpha Bank",
+        "publisher": "UniCredit press release",
+        "date": "2026-01-05"
+       }
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "kind": "search",
+     "text": "Finding the rule",
+     "done": true,
+     "ms": 2304,
+     "data": {
+      "query": "claim concerning mistaken identity, similar name to a designated entity",
+      "meaning": true,
+      "candidates": 46,
+      "hits": [
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 8, Claims concerning mistaken identity",
+        "by_meaning": 4,
+        "by_words": 1
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 9, Claims concerning mistaken identity",
+        "by_meaning": 8,
+        "by_words": 3
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 11, Claims concerning mistaken identity",
+        "by_meaning": 2,
+        "by_words": 13
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 46, Funds",
+        "by_meaning": 9,
+        "by_words": 5
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 15, Claims concerning mistaken identity",
+        "by_meaning": 13,
+        "by_words": 4
+       }
+      ]
+     }
+    },
+    {
+     "n": 6,
+     "kind": "ai",
+     "text": "Asking the AI",
+     "done": true,
+     "ms": 2979,
+     "data": {
+      "model": "openai/gpt-6.1-terra",
+      "cost_usd": 0.001143,
+      "chose": [
+       "Write the findings"
+      ],
+      "read": 3111,
+      "written": 197
+     }
+    },
+    {
+     "n": 7,
+     "kind": "check",
+     "text": "Checking every claim",
+     "done": true,
+     "ms": 4,
+     "data": {
+      "passed": true,
+      "cited": 5,
+      "problems": [],
+      "numbers": [
+       {
+        "value": "29.8",
+        "sources": [
+         "Ownership data for Alpha Bank S.A.",
+         "UniCredit's stake in Alpha Bank"
+        ]
+       },
+       {
+        "value": "2",
+        "sources": [
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "1",
+        "sources": [
+         "Ownership data for Alpha Bank S.A.",
+         "UniCredit's stake in Alpha Bank",
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "269",
+        "sources": [
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "2014",
+        "sources": [
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "NK-BVxJYey2LUaFgEDXjYzhCx": {
+   "reply": {
+    "outcome": "findings",
+    "verdict": "no_match",
+    "headline": "No listed owner is recorded for FES Frankfurter Entsorgungs- und Service GmbH.",
+    "points": [
+     "The City of Frankfurt am Main holds 51% of FES and Remondis holds 49%. Neither is listed, and none of the recorded owners counts as owned by listed owners. [1][2]",
+     "Article 2(1) of Regulation 269/2014 freezes funds belonging to, owned, held or controlled by names in its Annex I. The data does not identify FES as listed or subject to another EU restriction. [1][3]"
+    ],
+    "next_step": "",
+    "sources": [
+     {
+      "n": 1,
+      "document": null,
+      "title": "Ownership data for FES Frankfurter Entsorgungs- und Service GmbH",
+      "place": "",
+      "detail": "OpenSanctions collection of 26 December 2026",
+      "kind": "data",
+      "url": null,
+      "quote": "City of Frankfurt am Main (not on the EU asset-freeze list) holds 51% of FES Frankfurter Entsorgungs- und Service GmbH.\nRemondis (not on the EU asset-freeze list) holds 49% of FES Frankfurter Entsorgungs- und Service GmbH.\nRethmann (not on the EU asset-freeze list) holds 100% of Remondis.\nFES Frankfurter Entsorgungs- und Service GmbH is not on the EU asset-freeze list and not in the EU's other restriction lists in the data of 2026-12-26."
+     },
+     {
+      "n": 2,
+      "document": null,
+      "title": "50% calculation for FES Frankfurter Entsorgungs- und Service GmbH",
+      "place": "",
+      "detail": "calculated by code from the ownership data",
+      "kind": "calculation",
+      "url": null,
+      "quote": "None of the recorded owners of FES Frankfurter Entsorgungs- und Service GmbH is listed or counts as owned by listed owners."
+     },
+     {
+      "n": 3,
+      "document": "reg-269-2014",
+      "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+      "place": "Article 2(1)",
+      "detail": "Council of the EU, 2026-11-16, consolidated version of 16 November 2026",
+      "kind": "law",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02014R0269-20261116",
+      "quote": "All funds and economic resources belonging to, owned, held or controlled by any natural or legal persons, entities or bodies listed in Annex I shall be frozen."
+     }
+    ],
+    "seconds": 9.1,
+    "cost_usd": 0.001906
+   },
+   "steps": [
+    {
+     "n": 3,
+     "kind": "shares",
+     "text": "Adding up the shares",
+     "done": true,
+     "ms": 0,
+     "data": {
+      "status": "none",
+      "share": "0%",
+      "limit": "50%",
+      "text": "None of the recorded owners of FES Frankfurter Entsorgungs- und Service GmbH is listed or counts as owned by listed owners.",
+      "parts": []
+     }
+    },
+    {
+     "n": 4,
+     "kind": "facts",
+     "text": "Collecting the evidence",
+     "done": true,
+     "ms": 0,
+     "data": {
+      "documents": [
+       {
+        "title": "Remondis keeps 49% of FES",
+        "publisher": "ZfK, trade journal for municipal companies",
+        "date": "2020"
+       }
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "kind": "search",
+     "text": "Finding the rule",
+     "done": true,
+     "ms": 2359,
+     "data": {
+      "query": "claim concerning mistaken identity, similar name to a designated entity",
+      "meaning": true,
+      "candidates": 46,
+      "hits": [
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 8, Claims concerning mistaken identity",
+        "by_meaning": 4,
+        "by_words": 1
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 9, Claims concerning mistaken identity",
+        "by_meaning": 8,
+        "by_words": 3
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 11, Claims concerning mistaken identity",
+        "by_meaning": 2,
+        "by_words": 13
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 46, Funds",
+        "by_meaning": 9,
+        "by_words": 5
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 15, Claims concerning mistaken identity",
+        "by_meaning": 13,
+        "by_words": 4
+       }
+      ]
+     }
+    },
+    {
+     "n": 6,
+     "kind": "ai",
+     "text": "Asking the AI",
+     "done": true,
+     "ms": 1810,
+     "data": {
+      "model": "openai/gpt-6.1-terra",
+      "cost_usd": 0.00068,
+      "chose": [
+       "Search for “FES Frankfurter Entsorgungs- und Service GmbH similar name listed sanctions”",
+       "Search for “FES Frankfurter Entsorgungs- und Service GmbH ownership trustee restrictions”"
+      ],
+      "read": 3549,
+      "written": 100
+     }
+    },
+    {
+     "n": 7,
+     "kind": "search",
+     "text": "Searching again",
+     "done": true,
+     "ms": 1211,
+     "data": {
+      "query": "FES Frankfurter Entsorgungs- und Service GmbH similar name listed sanctions",
+      "meaning": true,
+      "candidates": 1,
+      "hits": [
+       {
+        "title": "Remondis keeps 49% of FES",
+        "heading": "ZfK, trade journal for municipal companies",
+        "by_meaning": 1,
+        "by_words": 1
+       }
+      ]
+     }
+    },
+    {
+     "n": 8,
+     "kind": "search",
+     "text": "Searching again",
+     "done": true,
+     "ms": 1076,
+     "data": {
+      "query": "FES Frankfurter Entsorgungs- und Service GmbH ownership trustee restrictions",
+      "meaning": true,
+      "candidates": 1,
+      "hits": [
+       {
+        "title": "Remondis keeps 49% of FES",
+        "heading": "ZfK, trade journal for municipal companies",
+        "by_meaning": 1,
+        "by_words": 1
+       }
+      ]
+     }
+    },
+    {
+     "n": 9,
+     "kind": "ai",
+     "text": "Asking the AI",
+     "done": true,
+     "ms": 2615,
+     "data": {
+      "model": "openai/gpt-6.1-terra",
+      "cost_usd": 0.001225,
+      "chose": [
+       "Write the findings"
+      ],
+      "read": 3685,
+      "written": 175
+     }
+    },
+    {
+     "n": 10,
+     "kind": "check",
+     "text": "Checking every claim",
+     "done": true,
+     "ms": 3,
+     "data": {
+      "passed": true,
+      "cited": 3,
+      "problems": [],
+      "numbers": [
+       {
+        "value": "51",
+        "sources": [
+         "Ownership data for FES Frankfurter Entsorgungs- und Service GmbH"
+        ]
+       },
+       {
+        "value": "49",
+        "sources": [
+         "Ownership data for FES Frankfurter Entsorgungs- und Service GmbH"
+        ]
+       },
+       {
+        "value": "2",
+        "sources": [
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "1",
+        "sources": [
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "269",
+        "sources": [
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "2014",
+        "sources": [
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "NK-kogYwiSMy6g8LTB4d36DuS": {
+   "reply": {
+    "outcome": "findings",
+    "verdict": "blocked",
+    "headline": "AB Inter RAO Lietuva’s funds must be treated as frozen because listed Inter RAO owns it through RAO Nordic.",
+    "points": [
+     "Listed Inter RAO owns 100% of RAO Nordic, which holds 51% of AB Inter RAO Lietuva. [1][2][3]",
+     "Under Article 1(i) of Regulation 269/2014, a stake of 50% or more counts as ownership. Article 2(1) freezes funds and economic resources owned by a listed entity. [4][5]",
+     "The ownership data gives no share percentages and mixes up AB Inter RAO Lietuva with SIA Inter RAO Latvia. The company’s own page gives the 51% share, but no source confirms whether a proposed minority shareholder split has happened. [2][6]"
+    ],
+    "next_step": "Check whether the minority shareholder split happened and whether it changed the ownership of AB Inter RAO Lietuva.",
+    "sources": [
+     {
+      "n": 1,
+      "document": null,
+      "title": "Ownership data for AB Inter RAO Lietuva",
+      "place": "",
+      "detail": "OpenSanctions collection of 26 December 2026",
+      "kind": "data",
+      "url": null,
+      "quote": "RAO Nordic Oy (not on the EU asset-freeze list) holds a share that isn't recorded of AB Inter RAO Lietuva, since 2021-12-31.\nInter RAO (on the EU asset-freeze list) holds a share that isn't recorded of AB Inter RAO Lietuva, since 2020-12-31.\nPrivate person (not on the EU asset-freeze list) holds a share that isn't recorded of AB Inter RAO Lietuva, since 2026-01-06.\nInter RAO (on the EU asset-freeze list) holds 100% of RAO Nordic Oy, since 2002-10-15.\nAB Inter RAO Lietuva is not on the EU asset-freeze list and not in the EU's other restriction lists in the data of 2026-12-26."
+     },
+     {
+      "n": 2,
+      "document": "inter-rao-lietuva-shareholders",
+      "title": "Shareholders of Inter RAO Lietuva",
+      "place": "Company website",
+      "detail": "Company website, 2026-12-26",
+      "kind": "note",
+      "url": "https://interrao.lt/en/for-investors/shareholders-structure/",
+      "quote": "RAO Nordic Oy, a Finnish company controlled by Inter RAO, is the main shareholder of AB Inter RAO Lietuva with 51%. Scaent Baltic, a Lithuanian company, holds 29.11%."
+     },
+     {
+      "n": 3,
+      "document": "listing-NK-mJippWGYGt4ZKXxS9S87te",
+      "title": "EU listing of Inter RAO",
+      "place": "Reasons",
+      "detail": "Regulation 269/2014, Annex, entry 986, 2026-07-23",
+      "kind": "listing",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32014R0269",
+      "quote": "PJSC “Inter RAO UES” is therefore financially supporting the Government of the Russian Federation, which is responsible for the annexation of Crimea and the destabilisation of Ukraine."
+     },
+     {
+      "n": 4,
+      "document": "reg-269-2014",
+      "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+      "place": "Article 2(1)",
+      "detail": "Council of the EU, 2026-11-16, consolidated version of 16 November 2026",
+      "kind": "law",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02014R0269-20261116",
+      "quote": "All funds and economic resources belonging to, owned, held or controlled by any natural or legal persons, entities or bodies listed in Annex I shall be frozen."
+     },
+     {
+      "n": 5,
+      "document": "reg-269-2014",
+      "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+      "place": "Article 1(i)",
+      "detail": "Council of the EU, 2026-11-16, consolidated version of 16 November 2026",
+      "kind": "law",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02014R0269-20261116",
+      "quote": "(i) ‘owning’ a legal person, entity or body means being in possession of 50 % or more of the proprietary rights of a legal person, entity or body, or having a majority interest therein;"
+     },
+     {
+      "n": 6,
+      "document": "inter-rao-data",
+      "title": "Limits of the ownership data for Inter RAO Lietuva",
+      "place": "Our own check of the data",
+      "detail": "Our own check of the data, 2026-12-26",
+      "kind": "note",
+      "url": null,
+      "quote": "The ownership data names RAO Nordic and Inter RAO as owners of Inter RAO Lietuva but gives no percentages. It also mixes the company up with its Latvian sister company, SIA Inter RAO Latvia."
+     }
+    ],
+    "seconds": 6.0,
+    "cost_usd": 0.00152
+   },
+   "steps": [
+    {
+     "n": 3,
+     "kind": "shares",
+     "text": "Adding up the shares",
+     "done": true,
+     "ms": 0,
+     "data": {
+      "status": "unknown",
+      "share": "0%",
+      "limit": "50%",
+      "text": "Listed owners are recorded (RAO Nordic Oy share unknown + Inter RAO share unknown), but the data gives no percentage. The rule can't be applied with the data alone.",
+      "parts": [
+       {
+        "name": "RAO Nordic Oy",
+        "share": null,
+        "listed": false
+       },
+       {
+        "name": "Inter RAO",
+        "share": null,
+        "listed": true
+       }
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "kind": "facts",
+     "text": "Collecting the evidence",
+     "done": true,
+     "ms": 0,
+     "data": {
+      "documents": [
+       {
+        "title": "Shareholders of Inter RAO Lietuva",
+        "publisher": "Company website",
+        "date": "2026-12-26"
+       },
+       {
+        "title": "Limits of the ownership data for Inter RAO Lietuva",
+        "publisher": "Our own check of the data",
+        "date": "2026-12-26"
+       },
+       {
+        "title": "EU listing of Inter RAO",
+        "publisher": "Regulation 269/2014, Annex, entry 986",
+        "date": "2026-07-23"
+       }
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "kind": "search",
+     "text": "Finding the rule",
+     "done": true,
+     "ms": 2364,
+     "data": {
+      "query": "designated person is the largest shareholder with less than 50%, criteria for control",
+      "meaning": true,
+      "candidates": 48,
+      "hits": [
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 67, Ownership and control",
+        "by_meaning": 1,
+        "by_words": 1
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 63, Ownership and control",
+        "by_meaning": 2,
+        "by_words": 5
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 64, Ownership and control",
+        "by_meaning": 4,
+        "by_words": 4
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 67, Ownership and control",
+        "by_meaning": 5,
+        "by_words": 10
+       },
+       {
+        "title": "EU Court of Justice, C-147/25 Inter Rao Lietuva",
+        "heading": "Paragraph 82",
+        "by_meaning": 16,
+        "by_words": 12
+       }
+      ]
+     }
+    },
+    {
+     "n": 6,
+     "kind": "ai",
+     "text": "Asking the AI",
+     "done": true,
+     "ms": 3555,
+     "data": {
+      "model": "openai/gpt-6.1-terra",
+      "cost_usd": 0.00152,
+      "chose": [
+       "Write the findings"
+      ],
+      "read": 4344,
+      "written": 260
+     }
+    },
+    {
+     "n": 7,
+     "kind": "check",
+     "text": "Checking every claim",
+     "done": true,
+     "ms": 4,
+     "data": {
+      "passed": true,
+      "cited": 6,
+      "problems": [],
+      "numbers": [
+       {
+        "value": "100",
+        "sources": [
+         "Ownership data for AB Inter RAO Lietuva"
+        ]
+       },
+       {
+        "value": "51",
+        "sources": [
+         "Shareholders of Inter RAO Lietuva"
+        ]
+       },
+       {
+        "value": "1",
+        "sources": [
+         "Ownership data for AB Inter RAO Lietuva",
+         "EU listing of Inter RAO",
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "269",
+        "sources": [
+         "EU listing of Inter RAO",
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "2014",
+        "sources": [
+         "EU listing of Inter RAO",
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "50",
+        "sources": [
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "2",
+        "sources": [
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "NK-QzvQuVaatQC4DH6ACU7t88": {
+   "reply": {
+    "outcome": "findings",
+    "verdict": "blocked",
+    "headline": "Tsargrad Park’s funds must be treated as frozen because it counts as owned by Konstantin Malofeyev.",
+    "points": [
+     "Listed owner Konstantin Malofeyev holds 100% of Tsargrad, and the ownership calculation traces that holding through to Tsargrad Park. [1][2][3]",
+     "Article 2(1) of Regulation 269/2014 freezes funds owned or controlled by a listed person, and Article 1(i) defines ownership as 50% or more of proprietary rights or a majority interest. [4][5]"
+    ],
+    "next_step": "",
+    "sources": [
+     {
+      "n": 1,
+      "document": null,
+      "title": "Ownership data for Tsargrad Park",
+      "place": "",
+      "detail": "OpenSanctions collection of 26 December 2026",
+      "kind": "data",
+      "url": null,
+      "quote": "Imenie Tsargrad (not on the EU asset-freeze list) holds 100% of Tsargrad Park, since 2016-11-30.\nTsargrad (not on the EU asset-freeze list) holds 100% of Imenie Tsargrad, since 2017-05-04.\nKonstantin Malofeyev (on the EU asset-freeze list) holds 100% of Tsargrad, since 2015-03-17.\nTsargrad Park is not on the EU asset-freeze list and not in the EU's other restriction lists in the data of 2026-12-26."
+     },
+     {
+      "n": 2,
+      "document": null,
+      "title": "50% calculation for Tsargrad Park",
+      "place": "",
+      "detail": "calculated by code from the ownership data",
+      "kind": "calculation",
+      "url": null,
+      "quote": "Tsargrad counts as owned by listed owners (Konstantin Malofeyev 100%).\nImenie Tsargrad counts as owned by listed owners (Tsargrad 100%).\nImenie Tsargrad 100% = 100%. That reaches 50%, so Tsargrad Park counts as owned by listed owners."
+     },
+     {
+      "n": 3,
+      "document": "listing-Q4278463",
+      "title": "EU listing of Konstantin Malofeyev",
+      "place": "Reasons",
+      "detail": "Regulation 269/2014, Annex, entry 93, 2014-07-30",
+      "kind": "listing",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32014R0269",
+      "quote": "Konstantin Malofeyev."
+     },
+     {
+      "n": 4,
+      "document": "reg-269-2014",
+      "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+      "place": "Article 2(1)",
+      "detail": "Council of the EU, 2026-11-16, consolidated version of 16 November 2026",
+      "kind": "law",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02014R0269-20261116",
+      "quote": "All funds and economic resources belonging to, owned, held or controlled by any natural or legal persons, entities or bodies listed in Annex I shall be frozen."
+     },
+     {
+      "n": 5,
+      "document": "reg-269-2014",
+      "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+      "place": "Article 1(i)",
+      "detail": "Council of the EU, 2026-11-16, consolidated version of 16 November 2026",
+      "kind": "law",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02014R0269-20261116",
+      "quote": "(i) ‘owning’ a legal person, entity or body means being in possession of 50 % or more of the proprietary rights of a legal person, entity or body, or having a majority interest therein;"
+     }
+    ],
+    "seconds": 7.5,
+    "cost_usd": 0.005311
+   },
+   "steps": [
+    {
+     "n": 3,
+     "kind": "shares",
+     "text": "Adding up the shares",
+     "done": true,
+     "ms": 0,
+     "data": {
+      "status": "owned",
+      "share": "100%",
+      "limit": "50%",
+      "text": "Imenie Tsargrad 100% = 100%. That reaches 50%, so Tsargrad Park counts as owned by listed owners.",
+      "parts": [
+       {
+        "name": "Imenie Tsargrad",
+        "share": "100%",
+        "listed": false
+       }
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "kind": "facts",
+     "text": "Collecting the evidence",
+     "done": true,
+     "ms": 0,
+     "data": {
+      "documents": [
+       {
+        "title": "Where the Tsargrad chain comes from",
+        "publisher": "Our own check of the data",
+        "date": "2026-12-26"
+       },
+       {
+        "title": "EU listing of Konstantin Malofeyev",
+        "publisher": "Regulation 269/2014, Annex, entry 93",
+        "date": "2014-07-30"
+       }
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "kind": "search",
+     "text": "Finding the rule",
+     "done": true,
+     "ms": 2526,
+     "data": {
+      "query": "company not itself listed but owned 50% or more by a listed person, funds presumed frozen",
+      "meaning": true,
+      "candidates": 52,
+      "hits": [
+       {
+        "title": "EU Court of Justice, C-84/24 EM System",
+        "heading": "Paragraph 73",
+        "by_meaning": 4,
+        "by_words": 12
+       },
+       {
+        "title": "EU Court of Justice, C-84/24 EM System",
+        "heading": "Ruling",
+        "by_meaning": 22,
+        "by_words": 2
+       },
+       {
+        "title": "Regulation (EU) No 267/2012, asset freezes (Iran)",
+        "heading": "Article 23(2)",
+        "by_meaning": null,
+        "by_words": 1
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 35, Scope of financial restrictive measures",
+        "by_meaning": 18,
+        "by_words": 17
+       },
+       {
+        "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+        "heading": "Article 6b(5m)",
+        "by_meaning": null,
+        "by_words": 3
+       }
+      ]
+     }
+    },
+    {
+     "n": 6,
+     "kind": "ai",
+     "text": "Asking the AI",
+     "done": true,
+     "ms": 1171,
+     "data": {
+      "model": "openai/gpt-6.1-terra",
+      "cost_usd": 0.004106,
+      "chose": [
+       "Search for “Tsargrad Park OOO ownership Imenie Tsargrad company official notice”"
+      ],
+      "read": 4148,
+      "written": 49
+     }
+    },
+    {
+     "n": 7,
+     "kind": "search",
+     "text": "Searching again",
+     "done": true,
+     "ms": 1153,
+     "data": {
+      "query": "Tsargrad Park OOO ownership Imenie Tsargrad company official notice",
+      "meaning": true,
+      "candidates": 2,
+      "hits": [
+       {
+        "title": "Where the Tsargrad chain comes from",
+        "heading": "Our own check of the data",
+        "by_meaning": 1,
+        "by_words": 1
+       },
+       {
+        "title": "EU listing of Konstantin Malofeyev",
+        "heading": "Reasons",
+        "by_meaning": 2,
+        "by_words": null
+       }
+      ]
+     }
+    },
+    {
+     "n": 8,
+     "kind": "ai",
+     "text": "Asking the AI",
+     "done": true,
+     "ms": 2635,
+     "data": {
+      "model": "openai/gpt-6.1-terra",
+      "cost_usd": 0.001205,
+      "chose": [
+       "Write the findings"
+      ],
+      "read": 4224,
+      "written": 180
+     }
+    },
+    {
+     "n": 9,
+     "kind": "check",
+     "text": "Checking every claim",
+     "done": true,
+     "ms": 3,
+     "data": {
+      "passed": true,
+      "cited": 5,
+      "problems": [],
+      "numbers": [
+       {
+        "value": "100",
+        "sources": [
+         "Ownership data for Tsargrad Park",
+         "50% calculation for Tsargrad Park"
+        ]
+       },
+       {
+        "value": "2",
+        "sources": [
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "1",
+        "sources": [
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "269",
+        "sources": [
+         "EU listing of Konstantin Malofeyev",
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "2014",
+        "sources": [
+         "EU listing of Konstantin Malofeyev",
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "50",
+        "sources": [
+         "50% calculation for Tsargrad Park",
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "ru-inn-9710142278": {
+   "reply": {
+    "outcome": "findings",
+    "verdict": "blocked",
+    "headline": "Fintech Platform’s funds must be treated as frozen because T-Bank and Alfa-Bank JSC jointly own a majority.",
+    "points": [
+     "Listed T-Bank and Alfa-Bank JSC each hold 27.5% of Fintech Platform. Together they hold 55%, so the company counts as owned by listed owners. [1][2][3][4]",
+     "Article 2(1) of Regulation 269/2014 freezes funds owned by listed entities. Article 1(i) defines ownership as possession of 50% or more or a majority interest. [5][6]",
+     "EU best practices are non-binding guidance. Paragraph 63 says listed owners’ shares should be added when assessing ownership. [7]",
+     "Article 2(2) also forbids making funds or economic resources available directly or indirectly to or for the benefit of either listed bank. [3][4][8]"
+    ],
+    "next_step": "",
+    "sources": [
+     {
+      "n": 1,
+      "document": null,
+      "title": "Ownership data for Fintech Platform LLC",
+      "place": "",
+      "detail": "OpenSanctions collection of 26 December 2026",
+      "kind": "data",
+      "url": null,
+      "quote": "Digital Assets LLC (not on the EU asset-freeze list) holds 45% of Fintech Platform LLC, since 2025-01-10.\nT-Bank (on the EU asset-freeze list) holds 27.5% of Fintech Platform LLC, since 2025-01-10.\nAlfa-Bank JSC (on the EU asset-freeze list) holds 27.5% of Fintech Platform LLC, since 2025-01-10.\nFintech Platform LLC is not on the EU asset-freeze list and not in the EU's other restriction lists in the data of 2026-12-26."
+     },
+     {
+      "n": 2,
+      "document": null,
+      "title": "50% calculation for Fintech Platform LLC",
+      "place": "",
+      "detail": "calculated by code from the ownership data",
+      "kind": "calculation",
+      "url": null,
+      "quote": "T-Bank 27.5% + Alfa-Bank JSC 27.5% = 55%. That reaches 50%, so Fintech Platform LLC counts as owned by listed owners."
+     },
+     {
+      "n": 3,
+      "document": "listing-NK-eyGem2AhvVFkniDghv3Vm6",
+      "title": "EU listing of T-Bank",
+      "place": "Reasons",
+      "detail": "Regulation 269/2014, Annex, entry 200, 2023-02-25",
+      "kind": "listing",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32014R0269",
+      "quote": "Listed since 2023-02-25 in Regulation 269/2014, entry 200."
+     },
+     {
+      "n": 4,
+      "document": "listing-NK-jLxykkDDoqSwj8rN4hrHWp",
+      "title": "EU listing of Alfa-Bank JSC",
+      "place": "Reasons",
+      "detail": "Regulation 269/2014, Annex, entry 198, 2023-02-25",
+      "kind": "listing",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32014R0269",
+      "quote": "Alfa-Bank JSC."
+     },
+     {
+      "n": 5,
+      "document": "reg-269-2014",
+      "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+      "place": "Article 2(1)",
+      "detail": "Council of the EU, 2026-11-16, consolidated version of 16 November 2026",
+      "kind": "law",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02014R0269-20261116",
+      "quote": "All funds and economic resources belonging to, owned, held or controlled by any natural or legal persons, entities or bodies listed in Annex I shall be frozen."
+     },
+     {
+      "n": 6,
+      "document": "reg-269-2014",
+      "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+      "place": "Article 1(i)",
+      "detail": "Council of the EU, 2026-11-16, consolidated version of 16 November 2026",
+      "kind": "law",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02014R0269-20261116",
+      "quote": "(i) ‘owning’ a legal person, entity or body means being in possession of 50 % or more of the proprietary rights of a legal person, entity or body, or having a majority interest therein;"
+     },
+     {
+      "n": 7,
+      "document": "best-practices-2024",
+      "title": "EU Best Practices for the effective implementation of restrictive measures",
+      "place": "Paragraph 63, Ownership and control",
+      "detail": "Council of the EU, 2024-07-03, document 11623/24, not binding",
+      "kind": "guidance",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-11623-2024-INIT/en/pdf",
+      "quote": "When assessing ownership, the aggregated ownership of the entity should , also be taken into account."
+     },
+     {
+      "n": 8,
+      "document": "reg-269-2014",
+      "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+      "place": "Article 2(2)",
+      "detail": "Council of the EU, 2026-11-16, consolidated version of 16 November 2026",
+      "kind": "law",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02014R0269-20261116",
+      "quote": "No funds or economic resources shall be made available, directly or indirectly, to or for the benefit of natural or legal persons, entities or bodies listed in Annex I."
+     }
+    ],
+    "seconds": 11.8,
+    "cost_usd": 0.004424
+   },
+   "steps": [
+    {
+     "n": 3,
+     "kind": "shares",
+     "text": "Adding up the shares",
+     "done": true,
+     "ms": 0,
+     "data": {
+      "status": "owned",
+      "share": "55%",
+      "limit": "50%",
+      "text": "T-Bank 27.5% + Alfa-Bank JSC 27.5% = 55%. That reaches 50%, so Fintech Platform LLC counts as owned by listed owners.",
+      "parts": [
+       {
+        "name": "T-Bank",
+        "share": "27.5%",
+        "listed": true
+       },
+       {
+        "name": "Alfa-Bank JSC",
+        "share": "27.5%",
+        "listed": true
+       }
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "kind": "facts",
+     "text": "Collecting the evidence",
+     "done": true,
+     "ms": 0,
+     "data": {
+      "documents": [
+       {
+        "title": "Banks found a joint payment company",
+        "publisher": "Forbes Russia",
+        "date": "2025-01"
+       },
+       {
+        "title": "EU listing of T-Bank",
+        "publisher": "Regulation 269/2014, Annex, entry 200",
+        "date": "2023-02-25"
+       },
+       {
+        "title": "EU listing of Alfa-Bank JSC",
+        "publisher": "Regulation 269/2014, Annex, entry 198",
+        "date": "2023-02-25"
+       }
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "kind": "search",
+     "text": "Finding the rule",
+     "done": true,
+     "ms": 1298,
+     "data": {
+      "query": "aggregated ownership of several designated persons, 50% or more of the proprietary rights",
+      "meaning": true,
+      "candidates": 51,
+      "hits": [
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 63, Ownership and control",
+        "by_meaning": 1,
+        "by_words": 11
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 64, Ownership and control",
+        "by_meaning": 11,
+        "by_words": 4
+       },
+       {
+        "title": "EU Court of Justice, C-84/24 EM System",
+        "heading": "Paragraph 92",
+        "by_meaning": 5,
+        "by_words": 19
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 67, Ownership and control",
+        "by_meaning": 10,
+        "by_words": 12
+       },
+       {
+        "title": "EU Court of Justice, C-84/24 EM System",
+        "heading": "Paragraph 87",
+        "by_meaning": 15,
+        "by_words": 24
+       }
+      ]
+     }
+    },
+    {
+     "n": 6,
+     "kind": "ai",
+     "text": "Asking the AI",
+     "done": true,
+     "ms": 2276,
+     "data": {
+      "model": "openai/gpt-6.1-terra",
+      "cost_usd": 0.000404,
+      "chose": [
+       "Look up Digital Assets LLC"
+      ],
+      "read": 3916,
+      "written": 41
+     }
+    },
+    {
+     "n": 7,
+     "kind": "match",
+     "text": "Looking up Digital Assets LLC",
+     "done": true,
+     "ms": 43,
+     "data": {
+      "query": "Digital Assets LLC",
+      "hits": [
+       {
+        "name": "Digital Assets LLC",
+        "country": "ru",
+        "match": 1.0,
+        "listed": false
+       },
+       {
+        "name": "Genesis Digital Assets",
+        "country": "us",
+        "match": 0.878,
+        "listed": false
+       },
+       {
+        "name": "Digital Agents Ltd",
+        "country": "gb",
+        "match": 0.846,
+        "listed": false
+       },
+       {
+        "name": "IA-Digital Markets",
+        "country": null,
+        "match": 0.776,
+        "listed": false
+       },
+       {
+        "name": "Digital Habits LLC",
+        "country": "ru",
+        "match": 0.77,
+        "listed": false
+       }
+      ]
+     }
+    },
+    {
+     "n": 8,
+     "kind": "ai",
+     "text": "Asking the AI",
+     "done": true,
+     "ms": 1116,
+     "data": {
+      "model": "openai/gpt-6.1-terra",
+      "cost_usd": 0.000629,
+      "chose": [
+       "Search for “Fintech Platform LLC Digital Assets ownership special restrictions trustee”"
+      ],
+      "read": 4136,
+      "written": 31
+     }
+    },
+    {
+     "n": 9,
+     "kind": "search",
+     "text": "Searching again",
+     "done": true,
+     "ms": 822,
+     "data": {
+      "query": "Fintech Platform LLC Digital Assets ownership special restrictions trustee",
+      "meaning": true,
+      "candidates": 3,
+      "hits": [
+       {
+        "title": "Banks found a joint payment company",
+        "heading": "Forbes Russia",
+        "by_meaning": 1,
+        "by_words": 1
+       },
+       {
+        "title": "EU listing of T-Bank",
+        "heading": "Reasons",
+        "by_meaning": 2,
+        "by_words": 3
+       },
+       {
+        "title": "EU listing of Alfa-Bank JSC",
+        "heading": "Reasons",
+        "by_meaning": 3,
+        "by_words": 2
+       }
+      ]
+     }
+    },
+    {
+     "n": 10,
+     "kind": "ai",
+     "text": "Asking the AI",
+     "done": true,
+     "ms": 1605,
+     "data": {
+      "model": "openai/gpt-6.1-terra",
+      "cost_usd": 0.000717,
+      "chose": [
+       "Search for “Regulation 269/2014 Article 2 paragraph 2 no funds economic resources made available listed persons entities”"
+      ],
+      "read": 4202,
+      "written": 85
+     }
+    },
+    {
+     "n": 11,
+     "kind": "search",
+     "text": "Searching again",
+     "done": true,
+     "ms": 1544,
+     "data": {
+      "query": "Regulation 269/2014 Article 2 paragraph 2 no funds economic resources made available listed persons entities",
+      "meaning": true,
+      "candidates": 58,
+      "hits": [
+       {
+        "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+        "heading": "Article 6b(5ea)",
+        "by_meaning": null,
+        "by_words": 1
+       },
+       {
+        "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+        "heading": "Article 6b(5h)",
+        "by_meaning": null,
+        "by_words": 2
+       },
+       {
+        "title": "EU Court of Justice, C-147/25 Inter Rao Lietuva",
+        "heading": "Paragraph 36",
+        "by_meaning": 20,
+        "by_words": 17
+       },
+       {
+        "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+        "heading": "Article 2(2)",
+        "by_meaning": 3,
+        "by_words": null
+       },
+       {
+        "title": "EU Court of Justice, C-84/24 EM System",
+        "heading": "Paragraph 95",
+        "by_meaning": 1,
+        "by_words": null
+       }
+      ]
+     }
+    },
+    {
+     "n": 12,
+     "kind": "ai",
+     "text": "Asking the AI",
+     "done": true,
+     "ms": 3084,
+     "data": {
+      "model": "openai/gpt-6.1-terra",
+      "cost_usd": 0.002674,
+      "chose": [
+       "Write the findings"
+      ],
+      "read": 5295,
+      "written": 219
+     }
+    },
+    {
+     "n": 13,
+     "kind": "check",
+     "text": "Checking every claim",
+     "done": true,
+     "ms": 3,
+     "data": {
+      "passed": true,
+      "cited": 8,
+      "problems": [],
+      "numbers": [
+       {
+        "value": "27.5",
+        "sources": [
+         "Ownership data for Fintech Platform LLC",
+         "50% calculation for Fintech Platform LLC"
+        ]
+       },
+       {
+        "value": "55",
+        "sources": [
+         "50% calculation for Fintech Platform LLC"
+        ]
+       },
+       {
+        "value": "2",
+        "sources": [
+         "EU listing of T-Bank",
+         "EU listing of Alfa-Bank JSC",
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "1",
+        "sources": [
+         "Ownership data for Fintech Platform LLC",
+         "EU listing of T-Bank",
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+         "EU Best Practices for the effective implementation of restrictive measures"
+        ]
+       },
+       {
+        "value": "269",
+        "sources": [
+         "EU listing of T-Bank",
+         "EU listing of Alfa-Bank JSC",
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "2014",
+        "sources": [
+         "EU listing of T-Bank",
+         "EU listing of Alfa-Bank JSC",
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "50",
+        "sources": [
+         "50% calculation for Fintech Platform LLC",
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+         "EU Best Practices for the effective implementation of restrictive measures"
+        ]
+       },
+       {
+        "value": "63",
+        "sources": [
+         "EU Best Practices for the effective implementation of restrictive measures"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "ru-inn-7731320369": {
+   "reply": {
+    "outcome": "findings",
+    "verdict": "blocked",
+    "headline": "The funds must be treated as frozen because VGTRK and National Media Group together own half of the company.",
+    "points": [
+     "Listed owners VGTRK and National Media Group each hold 25%, so the company counts as owned by listed owners. [1][2][3][4]",
+     "Article 2(1) of Regulation 269/2014 freezes funds owned by entities listed in its annex. Article 1(i) defines ownership as 50% or more, and paragraph 63 of the non-binding EU guidance says listed owners’ shares should be combined. [5][6][7]"
+    ],
+    "next_step": "",
+    "sources": [
+     {
+      "n": 1,
+      "document": null,
+      "title": "Ownership data for National Advertising Alliance LLC",
+      "place": "",
+      "detail": "OpenSanctions collection of 26 December 2026",
+      "kind": "data",
+      "url": null,
+      "quote": "Gazprom Media Holding (not on the EU asset-freeze list) holds 25% of National Advertising Alliance LLC, since 2016-06-28.\nChannel One Russia (not on the EU asset-freeze list) holds 25% of National Advertising Alliance LLC, since 2016-06-28.\nVGTRK (Russian state TV) (on the EU asset-freeze list) holds 25% of National Advertising Alliance LLC, since 2016-06-28.\nNational Media Group (on the EU asset-freeze list) holds 25% of National Advertising Alliance LLC, since 2016-06-28.\nGazprombank JSC (not on the EU asset-freeze list) holds 100% of Gazprom Media Holding, since 2014-03-28.\nPjsc Gazprom (not on the EU asset-freeze list) holds 49.9% of Gazprombank JSC.\nNPF Gazfond (not on the EU asset-freeze list) holds 40.9% of Gazprombank JSC.\nVEB.RF (Russian state development bank) (on the EU asset-freeze list) holds 8% of Gazprombank JSC.\nGas Industry Insurance Company SOGAZ (on the EU asset-freeze list) holds 25% of NPF Gazfond.\nPjsc Gazprom (not on the EU asset-freeze list) holds 16.5% of NPF Gazfond.\nInsurance Company REGIONGARANT (not on the EU asset-freeze list) holds 8.3% of NPF Gazfond.\nFederal Agency FOR State Property Management (not on the EU asset-freeze list) holds 38.4% of Pjsc Gazprom.\nRosneftegaz (not on the EU asset-freeze list) holds 11% of Pjsc Gazprom.\nGas Industry Insurance Company SOGAZ (on the EU asset-freeze list) holds 100% of Insurance Company REGIONGARANT.\nGovernment of Russia (not on the EU asset-freeze list) holds 100% of Federal Agency FOR State Property Management.\nUkaz Prezidenta Rosiyskoy Federatsii OT 12.05.2008 No 724 Voprosy Sistemy I Struktury Federalnykh Organov Ispolnitelnoy Vlasti (not on the EU asset-freeze list) holds a share that isn't recorded of Federal Agency FOR State Property Management, since 2008-07-10.\nFederal Agency FOR State Property Management (not on the EU asset-freeze list) holds 100% of Rosneftegaz.\nNational Advertising Alliance LLC is not on the EU asset-freeze list and not in the EU's other restriction lists in the data of 2026-12-26."
+     },
+     {
+      "n": 2,
+      "document": null,
+      "title": "50% calculation for National Advertising Alliance LLC",
+      "place": "",
+      "detail": "calculated by code from the ownership data",
+      "kind": "calculation",
+      "url": null,
+      "quote": "VGTRK (Russian state TV) 25% + National Media Group 25% = 50%. That reaches 50%, so National Advertising Alliance LLC counts as owned by listed owners.\nVEB.RF (Russian state development bank) is listed and holds 8% of Gazprombank JSC. That stake is too small to carry through to National Advertising Alliance LLC.\nGas Industry Insurance Company SOGAZ is listed and holds 25% of NPF Gazfond. That stake is too small to carry through to National Advertising Alliance LLC.\nGas Industry Insurance Company SOGAZ is listed and holds 100% of Insurance Company REGIONGARANT. That stake is too small to carry through to National Advertising Alliance LLC."
+     },
+     {
+      "n": 3,
+      "document": "listing-NK-M9sZ4Son4AvSg6Es2fLJbS",
+      "title": "EU listing of National Media Group",
+      "place": "Reasons",
+      "detail": "Regulation 269/2014, Annex, entry 156, 2022-12-16",
+      "kind": "listing",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32014R0269",
+      "quote": "National Media Group."
+     },
+     {
+      "n": 4,
+      "document": "listing-NK-oDoHg7bvNya7MzmaPZnf4L",
+      "title": "EU listing of VGTRK (Russian state TV)",
+      "place": "Reasons",
+      "detail": "Regulation 269/2014, Annex, entry 155, 2022-12-16",
+      "kind": "listing",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32014R0269",
+      "quote": "VGTRK (Russian state TV)."
+     },
+     {
+      "n": 5,
+      "document": "reg-269-2014",
+      "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+      "place": "Article 2(1)",
+      "detail": "Council of the EU, 2026-11-16, consolidated version of 16 November 2026",
+      "kind": "law",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02014R0269-20261116",
+      "quote": "All funds and economic resources belonging to, owned, held or controlled by any natural or legal persons, entities or bodies listed in Annex I shall be frozen."
+     },
+     {
+      "n": 6,
+      "document": "reg-269-2014",
+      "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+      "place": "Article 1(i)",
+      "detail": "Council of the EU, 2026-11-16, consolidated version of 16 November 2026",
+      "kind": "law",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02014R0269-20261116",
+      "quote": "(i) ‘owning’ a legal person, entity or body means being in possession of 50 % or more of the proprietary rights of a legal person, entity or body, or having a majority interest therein;"
+     },
+     {
+      "n": 7,
+      "document": "best-practices-2024",
+      "title": "EU Best Practices for the effective implementation of restrictive measures",
+      "place": "Paragraph 63, Ownership and control",
+      "detail": "Council of the EU, 2024-07-03, document 11623/24, not binding",
+      "kind": "guidance",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-11623-2024-INIT/en/pdf",
+      "quote": "The criterion to be taken into account when assessing whether a legal person or entity is owned by another person or entity is the possession of 50% or more of the proprietary rights of an entity or having majority interest in it."
+     }
+    ],
+    "seconds": 3.4,
+    "cost_usd": 0.001143
+   },
+   "steps": [
+    {
+     "n": 3,
+     "kind": "shares",
+     "text": "Adding up the shares",
+     "done": true,
+     "ms": 0,
+     "data": {
+      "status": "owned",
+      "share": "50%",
+      "limit": "50%",
+      "text": "VGTRK (Russian state TV) 25% + National Media Group 25% = 50%. That reaches 50%, so National Advertising Alliance LLC counts as owned by listed owners.",
+      "parts": [
+       {
+        "name": "VGTRK (Russian state TV)",
+        "share": "25%",
+        "listed": true
+       },
+       {
+        "name": "National Media Group",
+        "share": "25%",
+        "listed": true
+       }
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "kind": "facts",
+     "text": "Collecting the evidence",
+     "done": true,
+     "ms": 0,
+     "data": {
+      "documents": [
+       {
+        "title": "Four broadcasters found the National Advertising Alliance",
+        "publisher": "Vesti.ru",
+        "date": "2016"
+       },
+       {
+        "title": "EU listing of National Media Group",
+        "publisher": "Regulation 269/2014, Annex, entry 156",
+        "date": "2022-12-16"
+       },
+       {
+        "title": "EU listing of VGTRK (Russian state TV)",
+        "publisher": "Regulation 269/2014, Annex, entry 155",
+        "date": "2022-12-16"
+       }
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "kind": "search",
+     "text": "Finding the rule",
+     "done": true,
+     "ms": 484,
+     "data": {
+      "query": "aggregated ownership of several designated persons, 50% or more of the proprietary rights",
+      "meaning": true,
+      "candidates": 51,
+      "hits": [
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 63, Ownership and control",
+        "by_meaning": 1,
+        "by_words": 11
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 64, Ownership and control",
+        "by_meaning": 11,
+        "by_words": 4
+       },
+       {
+        "title": "EU Court of Justice, C-84/24 EM System",
+        "heading": "Paragraph 92",
+        "by_meaning": 5,
+        "by_words": 19
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 67, Ownership and control",
+        "by_meaning": 10,
+        "by_words": 12
+       },
+       {
+        "title": "EU Court of Justice, C-84/24 EM System",
+        "heading": "Paragraph 87",
+        "by_meaning": 15,
+        "by_words": 24
+       }
+      ]
+     }
+    },
+    {
+     "n": 6,
+     "kind": "ai",
+     "text": "Asking the AI",
+     "done": true,
+     "ms": 2793,
+     "data": {
+      "model": "openai/gpt-6.1-terra",
+      "cost_usd": 0.001143,
+      "chose": [
+       "Write the findings"
+      ],
+      "read": 4912,
+      "written": 179
+     }
+    },
+    {
+     "n": 7,
+     "kind": "check",
+     "text": "Checking every claim",
+     "done": true,
+     "ms": 7,
+     "data": {
+      "passed": true,
+      "cited": 7,
+      "problems": [],
+      "numbers": [
+       {
+        "value": "25",
+        "sources": [
+         "Ownership data for National Advertising Alliance LLC",
+         "50% calculation for National Advertising Alliance LLC",
+         "EU Best Practices for the effective implementation of restrictive measures"
+        ]
+       },
+       {
+        "value": "2",
+        "sources": [
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "1",
+        "sources": [
+         "Ownership data for National Advertising Alliance LLC",
+         "EU listing of National Media Group",
+         "EU listing of VGTRK (Russian state TV)",
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+         "EU Best Practices for the effective implementation of restrictive measures"
+        ]
+       },
+       {
+        "value": "269",
+        "sources": [
+         "EU listing of National Media Group",
+         "EU listing of VGTRK (Russian state TV)",
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "2014",
+        "sources": [
+         "Ownership data for National Advertising Alliance LLC",
+         "EU listing of National Media Group",
+         "EU listing of VGTRK (Russian state TV)",
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "50",
+        "sources": [
+         "50% calculation for National Advertising Alliance LLC",
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+         "EU Best Practices for the effective implementation of restrictive measures"
+        ]
+       },
+       {
+        "value": "63",
+        "sources": [
+         "EU Best Practices for the effective implementation of restrictive measures"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "NK-hhaaQyrQs6VrarNdyxBGqa": {
+   "reply": {
+    "outcome": "findings",
+    "verdict": "look_closer",
+    "headline": "It is unclear whether Sistema controls MTS and whether MTS funds must be frozen.",
+    "points": [
+     "Listed owner Sistema holds 31.06% according to the ownership data, but MTS says Sistema holds 42.09%, including a stake held through a subsidiary. [1][2][3]",
+     "Article 2(1) of Regulation 269/2014 freezes funds controlled by a listed entity. Article 2(2) also forbids making funds or economic resources available directly or indirectly to or for the benefit of Sistema. [3][4][5]",
+     "The EU guidance says a large shareholding can warrant further analysis of control, including powers to appoint directors. It is not binding. [6][7]"
+    ],
+    "next_step": "Check whether Sistema can control MTS, including through board appointment rights or agreements with other shareholders. [7]",
+    "sources": [
+     {
+      "n": 1,
+      "document": null,
+      "title": "Ownership data for Mobile TeleSystems (MTS)",
+      "place": "",
+      "detail": "OpenSanctions collection of 26 December 2026",
+      "kind": "data",
+      "url": null,
+      "quote": "Sistema (on the EU asset-freeze list) holds 31.06% of Mobile TeleSystems (MTS), since 2005-08-31.\nMobile TeleSystems (MTS) is not on the EU asset-freeze list and not in the EU's other restriction lists in the data of 2026-12-26."
+     },
+     {
+      "n": 2,
+      "document": "mts-shareholders",
+      "title": "MTS shareholder structure",
+      "place": "MTS investor relations",
+      "detail": "MTS investor relations, 2026-09",
+      "kind": "note",
+      "url": "https://ir.mts.ru/en/investors/shares/shareholder_structure/",
+      "quote": "The ownership data shows only Sistema's direct stake of 31.06%."
+     },
+     {
+      "n": 3,
+      "document": "listing-NK-iug77aFLjrD5aszCuhtyhb",
+      "title": "EU listing of Sistema",
+      "place": "Reasons",
+      "detail": "Regulation 269/2014, Annex, entry 933, 2026-07-23",
+      "kind": "listing",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32014R0269",
+      "quote": "Listed since 2026-07-23 in Regulation 269/2014, entry 933."
+     },
+     {
+      "n": 4,
+      "document": "reg-269-2014",
+      "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+      "place": "Article 2(1)",
+      "detail": "Council of the EU, 2026-11-16, consolidated version of 16 November 2026",
+      "kind": "law",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02014R0269-20261116",
+      "quote": "All funds and economic resources belonging to, owned, held or controlled by any natural or legal persons, entities or bodies listed in Annex I shall be frozen."
+     },
+     {
+      "n": 5,
+      "document": "reg-269-2014",
+      "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+      "place": "Article 2(2)",
+      "detail": "Council of the EU, 2026-11-16, consolidated version of 16 November 2026",
+      "kind": "law",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02014R0269-20261116",
+      "quote": "No funds or economic resources shall be made available, directly or indirectly, to or for the benefit of natural or legal persons, entities or bodies listed in Annex I."
+     },
+     {
+      "n": 6,
+      "document": "best-practices-2024",
+      "title": "EU Best Practices for the effective implementation of restrictive measures",
+      "place": "Paragraph 67, Ownership and control",
+      "detail": "Council of the EU, 2024-07-03, document 11623/24, not binding",
+      "kind": "guidance",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-11623-2024-INIT/en/pdf",
+      "quote": "Such situation may warrant further analysis whether the designated person fulfils any of the abovementioned control criteria (for instance, the power to appoint the majority of directors in the management board)."
+     },
+     {
+      "n": 7,
+      "document": "best-practices-2024",
+      "title": "EU Best Practices for the effective implementation of restrictive measures",
+      "place": "Paragraph 64, Ownership and control",
+      "detail": "Council of the EU, 2024-07-03, document 11623/24, not binding",
+      "kind": "guidance",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-11623-2024-INIT/en/pdf",
+      "quote": "controlling alone, pursuant to an agreement with other shareholders in or members of a legal person or entity, a majority of shareholders' or members' voting rights in that legal person or entity;"
+     }
+    ],
+    "seconds": 4.4,
+    "cost_usd": 0.001401
+   },
+   "steps": [
+    {
+     "n": 3,
+     "kind": "shares",
+     "text": "Adding up the shares",
+     "done": true,
+     "ms": 0,
+     "data": {
+      "status": "below",
+      "share": "31.06%",
+      "limit": "50%",
+      "text": "Sistema 31.06% = 31.06%. That is below 50%, so Mobile TeleSystems (MTS) does not count as owned. Control still has to be checked.",
+      "parts": [
+       {
+        "name": "Sistema",
+        "share": "31.06%",
+        "listed": true
+       }
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "kind": "facts",
+     "text": "Collecting the evidence",
+     "done": true,
+     "ms": 0,
+     "data": {
+      "documents": [
+       {
+        "title": "MTS shareholder structure",
+        "publisher": "MTS investor relations",
+        "date": "2026-09"
+       },
+       {
+        "title": "EU listing of Sistema",
+        "publisher": "Regulation 269/2014, Annex, entry 933",
+        "date": "2026-07-23"
+       }
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "kind": "search",
+     "text": "Finding the rule",
+     "done": true,
+     "ms": 974,
+     "data": {
+      "query": "designated person is the largest shareholder with less than 50%, criteria for control",
+      "meaning": true,
+      "candidates": 48,
+      "hits": [
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 67, Ownership and control",
+        "by_meaning": 1,
+        "by_words": 1
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 63, Ownership and control",
+        "by_meaning": 2,
+        "by_words": 5
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 64, Ownership and control",
+        "by_meaning": 4,
+        "by_words": 4
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 67, Ownership and control",
+        "by_meaning": 5,
+        "by_words": 10
+       },
+       {
+        "title": "EU Court of Justice, C-147/25 Inter Rao Lietuva",
+        "heading": "Paragraph 82",
+        "by_meaning": 16,
+        "by_words": 12
+       }
+      ]
+     }
+    },
+    {
+     "n": 6,
+     "kind": "ai",
+     "text": "Asking the AI",
+     "done": true,
+     "ms": 3406,
+     "data": {
+      "model": "openai/gpt-6.1-terra",
+      "cost_usd": 0.001401,
+      "chose": [
+       "Write the findings"
+      ],
+      "read": 3569,
+      "written": 244
+     }
+    },
+    {
+     "n": 7,
+     "kind": "check",
+     "text": "Checking every claim",
+     "done": true,
+     "ms": 4,
+     "data": {
+      "passed": true,
+      "cited": 7,
+      "problems": [],
+      "numbers": [
+       {
+        "value": "31.06",
+        "sources": [
+         "Ownership data for Mobile TeleSystems (MTS)",
+         "MTS shareholder structure"
+        ]
+       },
+       {
+        "value": "42.09",
+        "sources": [
+         "MTS shareholder structure"
+        ]
+       },
+       {
+        "value": "2",
+        "sources": [
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "1",
+        "sources": [
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+         "EU Best Practices for the effective implementation of restrictive measures"
+        ]
+       },
+       {
+        "value": "269",
+        "sources": [
+         "EU listing of Sistema",
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "2014",
+        "sources": [
+         "EU listing of Sistema",
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "NK-HJSuj7iaXoZfRGctjzHjr5": {
+   "reply": {
+    "outcome": "findings",
+    "verdict": "look_closer",
+    "headline": "Whether Naftiran Intertrade controls Madras Fertilizers is unclear.",
+    "points": [
+     "Listed Naftiran Intertrade holds 25.8% of Madras Fertilizers, which does not count as owned by listed owners under the calculation. The Government of India holds 59.5%. [1][2]",
+     "Article 23 of Regulation 267/2012 freezes listed entities’ funds, including funds they control. EU guidance in paragraph 64 identifies powers over management or dominant influence as possible signs of control. [3][4][5]",
+     "Article 23(3) also forbids making funds or economic resources available directly or indirectly to or for the benefit of listed Naftiran Intertrade. [6][7]"
+    ],
+    "next_step": "Check whether Naftiran Intertrade can control Madras Fertilizers or its funds through management rights, agreements or other influence. [3][4][5]",
+    "sources": [
+     {
+      "n": 1,
+      "document": null,
+      "title": "Ownership data for Madras Fertilizers",
+      "place": "",
+      "detail": "OpenSanctions collection of 26 December 2026",
+      "kind": "data",
+      "url": null,
+      "quote": "Government of India (not on the EU asset-freeze list) holds 59.5% of Madras Fertilizers.\nNaftiran Intertrade (on the EU asset-freeze list) holds 25.8% of Madras Fertilizers.\nMadras Fertilizers is not on the EU asset-freeze list and not in the EU's other restriction lists in the data of 2026-12-26."
+     },
+     {
+      "n": 2,
+      "document": null,
+      "title": "50% calculation for Madras Fertilizers",
+      "place": "",
+      "detail": "calculated by code from the ownership data",
+      "kind": "calculation",
+      "url": null,
+      "quote": "Naftiran Intertrade 25.8% = 25.8%. That is below 50%, so Madras Fertilizers does not count as owned. Control still has to be checked."
+     },
+     {
+      "n": 3,
+      "document": "reg-267-2012",
+      "title": "Regulation (EU) No 267/2012, asset freezes (Iran)",
+      "place": "Article 23(1)",
+      "detail": "Council of the EU, 2026-08-01, consolidated version of 2026-08-01, Article 23 only",
+      "kind": "law",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02012R0267-20260801",
+      "quote": "All funds and economic resources belonging to, owned, held or controlled by the persons, entities and bodies listed in Annex VIII shall be frozen."
+     },
+     {
+      "n": 4,
+      "document": "reg-267-2012",
+      "title": "Regulation (EU) No 267/2012, asset freezes (Iran)",
+      "place": "Article 23(2)",
+      "detail": "Council of the EU, 2026-08-01, consolidated version of 2026-08-01, Article 23 only",
+      "kind": "law",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02012R0267-20260801",
+      "quote": "All funds and economic resources belonging to, owned, held or controlled by the persons, entities and bodies listed in Annex IX shall be frozen."
+     },
+     {
+      "n": 5,
+      "document": "best-practices-2024",
+      "title": "EU Best Practices for the effective implementation of restrictive measures",
+      "place": "Paragraph 64, Ownership and control",
+      "detail": "Council of the EU, 2024-07-03, document 11623/24, not binding",
+      "kind": "guidance",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-11623-2024-INIT/en/pdf",
+      "quote": "The criteria to be taken into account when assessing whether a legal person or entity is controlled by another person or entity, alone or pursuant to an agreement with another shareholder or other third party, could include, inter alia: a."
+     },
+     {
+      "n": 6,
+      "document": "listing-NK-Yi2UAfuDQ5PKVMCj2TbpZK",
+      "title": "EU listing of Naftiran Intertrade",
+      "place": "Reasons",
+      "detail": "Regulation 267/2012, Annex, entry 132, 2025-09-29",
+      "kind": "listing",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32012R0267",
+      "quote": "Naftiran Intertrade."
+     },
+     {
+      "n": 7,
+      "document": "reg-267-2012",
+      "title": "Regulation (EU) No 267/2012, asset freezes (Iran)",
+      "place": "Article 23(3)",
+      "detail": "Council of the EU, 2026-08-01, consolidated version of 2026-08-01, Article 23 only",
+      "kind": "law",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02012R0267-20260801",
+      "quote": "No funds or economic resources shall be made available, directly or indirectly, to or for the benefit of the natural or legal persons, entities or bodies listed in Annexes VIII and IX or."
+     }
+    ],
+    "seconds": 7.3,
+    "cost_usd": 0.006258
+   },
+   "steps": [
+    {
+     "n": 3,
+     "kind": "shares",
+     "text": "Adding up the shares",
+     "done": true,
+     "ms": 0,
+     "data": {
+      "status": "below",
+      "share": "25.8%",
+      "limit": "50%",
+      "text": "Naftiran Intertrade 25.8% = 25.8%. That is below 50%, so Madras Fertilizers does not count as owned. Control still has to be checked.",
+      "parts": [
+       {
+        "name": "Naftiran Intertrade",
+        "share": "25.8%",
+        "listed": true
+       }
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "kind": "facts",
+     "text": "Collecting the evidence",
+     "done": true,
+     "ms": 0,
+     "data": {
+      "documents": [
+       {
+        "title": "Madras Fertilizers shareholding pattern",
+        "publisher": "Emkay Global, stock broker",
+        "date": "2026-09"
+       },
+       {
+        "title": "EU listing of Naftiran Intertrade",
+        "publisher": "Regulation 267/2012, Annex, entry 132",
+        "date": "2025-09-29"
+       }
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "kind": "search",
+     "text": "Finding the rule",
+     "done": true,
+     "ms": 1052,
+     "data": {
+      "query": "designated person is the largest shareholder with less than 50%, criteria for control",
+      "meaning": true,
+      "candidates": 48,
+      "hits": [
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 67, Ownership and control",
+        "by_meaning": 1,
+        "by_words": 1
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 63, Ownership and control",
+        "by_meaning": 2,
+        "by_words": 5
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 64, Ownership and control",
+        "by_meaning": 4,
+        "by_words": 4
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 67, Ownership and control",
+        "by_meaning": 5,
+        "by_words": 10
+       },
+       {
+        "title": "EU Court of Justice, C-147/25 Inter Rao Lietuva",
+        "heading": "Paragraph 82",
+        "by_meaning": 16,
+        "by_words": 12
+       }
+      ]
+     }
+    },
+    {
+     "n": 6,
+     "kind": "ai",
+     "text": "Asking the AI",
+     "done": true,
+     "ms": 2745,
+     "data": {
+      "model": "openai/gpt-6.1-terra",
+      "cost_usd": 0.003859,
+      "chose": [
+       "Search for “Regulation 267/2012 Article 23(3) funds economic resources made available listed persons Annex IX Naftiran Intertrade”"
+      ],
+      "read": 3867,
+      "written": 70
+     }
+    },
+    {
+     "n": 7,
+     "kind": "search",
+     "text": "Searching again",
+     "done": true,
+     "ms": 404,
+     "data": {
+      "query": "Regulation 267/2012 Article 23(3) funds economic resources made available listed persons Annex IX Naftiran Intertrade",
+      "meaning": true,
+      "candidates": 59,
+      "hits": [
+       {
+        "title": "Regulation (EU) No 267/2012, asset freezes (Iran)",
+        "heading": "Article 23(3)",
+        "by_meaning": 1,
+        "by_words": null
+       },
+       {
+        "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+        "heading": "Article 6b(5ea)",
+        "by_meaning": null,
+        "by_words": 1
+       },
+       {
+        "title": "Regulation (EU) No 267/2012, asset freezes (Iran)",
+        "heading": "Article 23(5)",
+        "by_meaning": 2,
+        "by_words": null
+       },
+       {
+        "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+        "heading": "Article 6b(5h)",
+        "by_meaning": null,
+        "by_words": 2
+       },
+       {
+        "title": "Regulation (EU) No 267/2012, asset freezes (Iran)",
+        "heading": "Article 23(2)",
+        "by_meaning": 3,
+        "by_words": null
+       }
+      ]
+     }
+    },
+    {
+     "n": 8,
+     "kind": "ai",
+     "text": "Asking the AI",
+     "done": true,
+     "ms": 3075,
+     "data": {
+      "model": "openai/gpt-6.1-terra",
+      "cost_usd": 0.002399,
+      "chose": [
+       "Write the findings"
+      ],
+      "read": 4753,
+      "written": 219
+     }
+    },
+    {
+     "n": 9,
+     "kind": "check",
+     "text": "Checking every claim",
+     "done": true,
+     "ms": 4,
+     "data": {
+      "passed": true,
+      "cited": 7,
+      "problems": [],
+      "numbers": [
+       {
+        "value": "25.8",
+        "sources": [
+         "Ownership data for Madras Fertilizers",
+         "50% calculation for Madras Fertilizers"
+        ]
+       },
+       {
+        "value": "59.5",
+        "sources": [
+         "Ownership data for Madras Fertilizers"
+        ]
+       },
+       {
+        "value": "23",
+        "sources": [
+         "Regulation (EU) No 267/2012, asset freezes (Iran)"
+        ]
+       },
+       {
+        "value": "267",
+        "sources": [
+         "Regulation (EU) No 267/2012, asset freezes (Iran)",
+         "EU listing of Naftiran Intertrade"
+        ]
+       },
+       {
+        "value": "2012",
+        "sources": [
+         "Regulation (EU) No 267/2012, asset freezes (Iran)",
+         "EU listing of Naftiran Intertrade"
+        ]
+       },
+       {
+        "value": "64",
+        "sources": [
+         "EU Best Practices for the effective implementation of restrictive measures"
+        ]
+       },
+       {
+        "value": "3",
+        "sources": [
+         "EU Best Practices for the effective implementation of restrictive measures",
+         "Regulation (EU) No 267/2012, asset freezes (Iran)"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "NK-KxcncJ3f4EHhkCD8NdLPBm": {
+   "reply": {
+    "outcome": "findings",
+    "verdict": "look_closer",
+    "headline": "It is unclear whether Rosneft Deutschland remains protected from the transaction ban by public trusteeship.",
+    "points": [
+     "Rosneft holds 100% of Rosneft Deutschland and is not on the EU asset-freeze list. [1] National Settlement Depository is listed and holds 10.7% of Rosneft, but that stake does not carry through to Rosneft Deutschland in the ownership calculation. [1][2]",
+     "Article 2(1) of Regulation 269/2014 freezes funds belonging to, owned, held or controlled by listed entities, including National Settlement Depository. [3][4]",
+     "Rosneft is subject to a transaction ban, not an asset freeze. [5] Article 5aa(2f) of Regulation 833/2014 provides an exception for EU entities acting for a covered entity when public trusteeship has been imposed on them. [6]",
+     "The German ministry says Rosneft Deutschland is under public trusteeship, which protects it from the transaction ban. [7] The trustee manages the company and does not own it. [7]"
+    ],
+    "next_step": "Check whether the public trusteeship remains in force and the exception still applies.",
+    "sources": [
+     {
+      "n": 1,
+      "document": null,
+      "title": "Ownership data for Rosneft Deutschland GmbH",
+      "place": "",
+      "detail": "OpenSanctions collection of 26 December 2026",
+      "kind": "data",
+      "url": null,
+      "quote": "Rosneft (not on the EU asset-freeze list) holds 100% of Rosneft Deutschland GmbH.\nRosneftegaz (not on the EU asset-freeze list) holds 40.4% of Rosneft.\nBP Russian Investments Limited (not on the EU asset-freeze list) holds 19.8% of Rosneft.\nQH Oil Investments LLC (not on the EU asset-freeze list) holds 18.5% of Rosneft.\nNational Settlement Depository (on the EU asset-freeze list) holds 10.7% of Rosneft.\nRN-NeftKapitalInvest (not on the EU asset-freeze list) holds 9.6% of Rosneft.\nRAO Rosneftegazstroy (not on the EU asset-freeze list) holds a share that isn't recorded of Rosneft.\nRosneft (not on the EU asset-freeze list) holds 100% of RN-NeftKapitalInvest.\nQatar Holding (not on the EU asset-freeze list) holds 100% of QH Oil Investments LLC.\nQatar Investment Authority (not on the EU asset-freeze list) holds a share that isn't recorded of QH Oil Investments LLC, since 2016-12-30.\nBP International (not on the EU asset-freeze list) holds 100% of BP Russian Investments Limited.\nRosneft (not on the EU asset-freeze list) holds a share that isn't recorded of RAO Rosneftegazstroy.\nFederal Agency FOR State Property Management (not on the EU asset-freeze list) holds 100% of Rosneftegaz.\nBP (not on the EU asset-freeze list) holds 100% of BP International.\nThe Government Of Qatar (not on the EU asset-freeze list) holds 100% of Qatar Investment Authority.\nQatar Investment Authority (not on the EU asset-freeze list) holds 100% of Qatar Holding.\nGovernment of Russia (not on the EU asset-freeze list) holds 100% of Federal Agency FOR State Property Management.\nUkaz Prezidenta Rosiyskoy Federatsii OT 12.05.2008 No 724 Voprosy Sistemy I Struktury Federalnykh Organov Ispolnitelnoy Vlasti (not on the EU asset-freeze list) holds a share that isn't recorded of Federal Agency FOR State Property Management, since 2008-07-10.\nGuaranty Nominees (not on the EU asset-freeze list) holds 26.2% of BP.\nBlackRock (not on the EU asset-freeze list) holds 9.2% of BP.\nThe Vanguard Group Inc. (not on the EU asset-freeze list) holds 8.7% of BlackRock.\nBlackrock Advisors (not on the EU asset-freeze list) holds 5.1% of BlackRock.\nJ.P. Morgan Capital Holdings (not on the EU asset-freeze list) holds 100% of Guaranty Nominees.\nRosneft Deutschland GmbH is not on the EU asset-freeze list and not in the EU's other restriction lists in the data of 2026-12-26."
+     },
+     {
+      "n": 2,
+      "document": null,
+      "title": "50% calculation for Rosneft Deutschland GmbH",
+      "place": "",
+      "detail": "calculated by code from the ownership data",
+      "kind": "calculation",
+      "url": null,
+      "quote": "None of the recorded owners of Rosneft Deutschland GmbH is listed or counts as owned by listed owners.\nNational Settlement Depository is listed and holds 10.7% of Rosneft. That stake is too small to carry through to Rosneft Deutschland GmbH."
+     },
+     {
+      "n": 3,
+      "document": "reg-269-2014",
+      "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+      "place": "Article 2(1)",
+      "detail": "Council of the EU, 2026-11-16, consolidated version of 16 November 2026",
+      "kind": "law",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02014R0269-20261116",
+      "quote": "All funds and economic resources belonging to, owned, held or controlled by any natural or legal persons, entities or bodies listed in Annex I shall be frozen."
+     },
+     {
+      "n": 4,
+      "document": "listing-NK-SXDXPMxgGdFd3BaZzyWUXa",
+      "title": "EU listing of National Settlement Depository",
+      "place": "Reasons",
+      "detail": "Regulation 269/2014, Annex, entry 101, 2022-06-03",
+      "kind": "listing",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32014R0269",
+      "quote": "National Settlement Depository."
+     },
+     {
+      "n": 5,
+      "document": "rosneft-listing",
+      "title": "Which EU measures apply to Rosneft",
+      "place": "Our own check of the EU lists",
+      "detail": "Our own check of the EU lists, 2026-12-26",
+      "kind": "note",
+      "url": null,
+      "quote": "Rosneft is not on the EU's asset-freeze list in Annex I of Regulation 269/2014. It is subject to the transaction ban in Article 5aa of Regulation 833/2014, which is a different measure."
+     },
+     {
+      "n": 6,
+      "document": "reg-833-2014",
+      "title": "Regulation (EU) No 833/2014, trade and financial restrictions (Russia)",
+      "place": "Article 5aa(2f)",
+      "detail": "Council of the EU, 2026-11-27, consolidated version of 27 November 2026, Articles 5a and 5aa and Annex XIX only",
+      "kind": "law",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02014R0833-20261127",
+      "quote": "(a) competent authorities have imposed a public trusteeship or similar public firewall measure on such an entity, or;"
+     },
+     {
+      "n": 7,
+      "document": "rosneft-trusteeship",
+      "title": "Germany places Rosneft's German companies under trusteeship",
+      "place": "Federal Ministry for Economic Affairs and Energy, press release",
+      "detail": "Federal Ministry for Economic Affairs and Energy, press release, 2026-02-28",
+      "kind": "note",
+      "url": "https://www.bundeswirtschaftsministerium.de/Redaktion/DE/Pressemitteilungen/2026/02/20260228-bundesregierung-ordnet-treuhandverwaltung-ueber-deutsche-rosneft-toechter-auf-neuer-rechtsgrundlage-an.html",
+      "quote": "The German government has placed Rosneft Deutschland GmbH and RN Refining & Marketing GmbH under trusteeship."
+     }
+    ],
+    "seconds": 14.8,
+    "cost_usd": 0.00833
+   },
+   "steps": [
+    {
+     "n": 3,
+     "kind": "shares",
+     "text": "Adding up the shares",
+     "done": true,
+     "ms": 0,
+     "data": {
+      "status": "none",
+      "share": "0%",
+      "limit": "50%",
+      "text": "None of the recorded owners of Rosneft Deutschland GmbH is listed or counts as owned by listed owners.",
+      "parts": []
+     }
+    },
+    {
+     "n": 4,
+     "kind": "facts",
+     "text": "Collecting the evidence",
+     "done": true,
+     "ms": 0,
+     "data": {
+      "documents": [
+       {
+        "title": "Germany places Rosneft's German companies under trusteeship",
+        "publisher": "Federal Ministry for Economic Affairs and Energy, press release",
+        "date": "2026-02-28"
+       },
+       {
+        "title": "Which EU measures apply to Rosneft",
+        "publisher": "Our own check of the EU lists",
+        "date": "2026-12-26"
+       }
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "kind": "search",
+     "text": "Finding the rule",
+     "done": true,
+     "ms": 837,
+     "data": {
+      "query": "claim concerning mistaken identity, similar name to a designated entity",
+      "meaning": true,
+      "candidates": 46,
+      "hits": [
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 8, Claims concerning mistaken identity",
+        "by_meaning": 4,
+        "by_words": 1
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 9, Claims concerning mistaken identity",
+        "by_meaning": 8,
+        "by_words": 3
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 11, Claims concerning mistaken identity",
+        "by_meaning": 2,
+        "by_words": 13
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 46, Funds",
+        "by_meaning": 9,
+        "by_words": 5
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 15, Claims concerning mistaken identity",
+        "by_meaning": 13,
+        "by_words": 4
+       }
+      ]
+     }
+    },
+    {
+     "n": 6,
+     "kind": "ai",
+     "text": "Asking the AI",
+     "done": true,
+     "ms": 2574,
+     "data": {
+      "model": "openai/gpt-6.1-terra",
+      "cost_usd": 0.00093,
+      "chose": [
+       "Search for “Regulation 833/2014 Article 5aa prohibition transaction public trusteeship paragraph 2f entities”",
+       "Search for “Rosneft Deutschland GmbH trusteeship 26 December 2026 Federal Network Agency transaction ban”",
+       "Search for “National Settlement Depository Regulation asset freeze funds economic resources making available Article 2”"
+      ],
+      "read": 4245,
+      "written": 143
+     }
+    },
+    {
+     "n": 7,
+     "kind": "search",
+     "text": "Searching again",
+     "done": true,
+     "ms": 551,
+     "data": {
+      "query": "Regulation 833/2014 Article 5aa prohibition transaction public trusteeship paragraph 2f entities",
+      "meaning": true,
+      "candidates": 55,
+      "hits": [
+       {
+        "title": "Regulation (EU) No 833/2014, trade and financial restrictions (Russia)",
+        "heading": "Article 5aa(2f)",
+        "by_meaning": 1,
+        "by_words": 3
+       },
+       {
+        "title": "Regulation (EU) No 833/2014, trade and financial restrictions (Russia)",
+        "heading": "Article 5aa(3)",
+        "by_meaning": 28,
+        "by_words": 2
+       },
+       {
+        "title": "Regulation (EU) No 833/2014, trade and financial restrictions (Russia)",
+        "heading": "Article 5aa(1b)",
+        "by_meaning": 15,
+        "by_words": 9
+       },
+       {
+        "title": "Regulation (EU) No 833/2014, trade and financial restrictions (Russia)",
+        "heading": "Article 5aa(3)",
+        "by_meaning": 25,
+        "by_words": 5
+       },
+       {
+        "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+        "heading": "Article 6b(5j)",
+        "by_meaning": null,
+        "by_words": 1
+       }
+      ]
+     }
+    },
+    {
+     "n": 8,
+     "kind": "search",
+     "text": "Searching again",
+     "done": true,
+     "ms": 1062,
+     "data": {
+      "query": "Rosneft Deutschland GmbH trusteeship 26 December 2026 Federal Network Agency transaction ban",
+      "meaning": true,
+      "candidates": 3,
+      "hits": [
+       {
+        "title": "Germany places Rosneft's German companies under trusteeship",
+        "heading": "Federal Ministry for Economic Affairs and Energy, press release",
+        "by_meaning": 1,
+        "by_words": 1
+       },
+       {
+        "title": "Which EU measures apply to Rosneft",
+        "heading": "Our own check of the EU lists",
+        "by_meaning": 2,
+        "by_words": 2
+       },
+       {
+        "title": "EU listing of National Settlement Depository",
+        "heading": "Reasons",
+        "by_meaning": 3,
+        "by_words": 3
+       }
+      ]
+     }
+    },
+    {
+     "n": 9,
+     "kind": "search",
+     "text": "Searching again",
+     "done": true,
+     "ms": 1066,
+     "data": {
+      "query": "National Settlement Depository Regulation asset freeze funds economic resources making available Article 2",
+      "meaning": true,
+      "candidates": 57,
+      "hits": [
+       {
+        "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+        "heading": "Article 5b(1)",
+        "by_meaning": 20,
+        "by_words": 6
+       },
+       {
+        "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+        "heading": "Article 5a(1)",
+        "by_meaning": 18,
+        "by_words": 10
+       },
+       {
+        "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+        "heading": "Article 2a(2)",
+        "by_meaning": 25,
+        "by_words": 15
+       },
+       {
+        "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+        "heading": "Article 6b(5l)",
+        "by_meaning": null,
+        "by_words": 1
+       },
+       {
+        "title": "Regulation (EU) 2024/2642, asset freezes (Russia's destabilising activities)",
+        "heading": "Article 2(2)",
+        "by_meaning": 2,
+        "by_words": null
+       }
+      ]
+     }
+    },
+    {
+     "n": 10,
+     "kind": "ai",
+     "text": "Asking the AI",
+     "done": true,
+     "ms": 1983,
+     "data": {
+      "model": "openai/gpt-6.1-terra",
+      "cost_usd": 0.00396,
+      "chose": [
+       "Search for “Regulation 269/2014 Article 2(2) no funds economic resources made available directly indirectly benefit listed Annex I”"
+      ],
+      "read": 6849,
+      "written": 98
+     }
+    },
+    {
+     "n": 11,
+     "kind": "search",
+     "text": "Searching again",
+     "done": true,
+     "ms": 2401,
+     "data": {
+      "query": "Regulation 269/2014 Article 2(2) no funds economic resources made available directly indirectly benefit listed Annex I",
+      "meaning": true,
+      "candidates": 53,
+      "hits": [
+       {
+        "title": "EU Court of Justice, C-84/24 EM System",
+        "heading": "Paragraph 95",
+        "by_meaning": 1,
+        "by_words": 30
+       },
+       {
+        "title": "EU Court of Justice, C-84/24 EM System",
+        "heading": "Paragraph 97",
+        "by_meaning": 8,
+        "by_words": 17
+       },
+       {
+        "title": "Regulation (EU) 2026/2828, latest changes to Regulation 269/2014",
+        "heading": "Article 1",
+        "by_meaning": 17,
+        "by_words": 19
+       },
+       {
+        "title": "EU Court of Justice, C-147/25 Inter Rao Lietuva",
+        "heading": "Paragraph 36",
+        "by_meaning": 21,
+        "by_words": 10
+       },
+       {
+        "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+        "heading": "Article 6b(5ea)",
+        "by_meaning": null,
+        "by_words": 1
+       }
+      ]
+     }
+    },
+    {
+     "n": 12,
+     "kind": "ai",
+     "text": "Asking the AI",
+     "done": true,
+     "ms": 4307,
+     "data": {
+      "model": "openai/gpt-6.1-terra",
+      "cost_usd": 0.00344,
+      "chose": [
+       "Write the findings"
+      ],
+      "read": 8053,
+      "written": 318
+     }
+    },
+    {
+     "n": 13,
+     "kind": "check",
+     "text": "Checking every claim",
+     "done": true,
+     "ms": 6,
+     "data": {
+      "passed": true,
+      "cited": 7,
+      "problems": [],
+      "numbers": [
+       {
+        "value": "100",
+        "sources": [
+         "Ownership data for Rosneft Deutschland GmbH"
+        ]
+       },
+       {
+        "value": "10.7",
+        "sources": [
+         "Ownership data for Rosneft Deutschland GmbH",
+         "50% calculation for Rosneft Deutschland GmbH"
+        ]
+       },
+       {
+        "value": "2",
+        "sources": [
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+         "Regulation (EU) No 833/2014, trade and financial restrictions (Russia)",
+         "Germany places Rosneft's German companies under trusteeship"
+        ]
+       },
+       {
+        "value": "1",
+        "sources": [
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+         "EU listing of National Settlement Depository",
+         "Regulation (EU) No 833/2014, trade and financial restrictions (Russia)"
+        ]
+       },
+       {
+        "value": "269",
+        "sources": [
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+         "EU listing of National Settlement Depository",
+         "Which EU measures apply to Rosneft"
+        ]
+       },
+       {
+        "value": "2014",
+        "sources": [
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+         "EU listing of National Settlement Depository",
+         "Which EU measures apply to Rosneft",
+         "Regulation (EU) No 833/2014, trade and financial restrictions (Russia)"
+        ]
+       },
+       {
+        "value": "5",
+        "sources": [
+         "Which EU measures apply to Rosneft",
+         "Regulation (EU) No 833/2014, trade and financial restrictions (Russia)"
+        ]
+       },
+       {
+        "value": "833",
+        "sources": [
+         "Which EU measures apply to Rosneft",
+         "Regulation (EU) No 833/2014, trade and financial restrictions (Russia)"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "NK-Jr6jYf2WydqF4p8VL6RCZR": {
+   "reply": {
+    "outcome": "findings",
+    "verdict": "look_closer",
+    "headline": "It is unclear whether PCK falls under the Rosneft transaction ban despite the trusteeship.",
+    "points": [
+     "Rosneft Deutschland holds 37.5% of PCK, and AET holds 25%. Rosneft’s German companies together stand behind 54.17% of PCK. [1][2]",
+     "The ownership data names the German state as owner of RN Refining & Marketing, but the check says Rosneft owns it and the state is only the trustee. The calculation found no listed owner whose stake carries through to PCK. [3][4][2]",
+     "Rosneft is subject to a transaction ban, not an asset freeze. Article 5aa(1) of Regulation 833/2014 also prohibits transactions with entities acting on behalf of or at the direction of specified entities. [5][6]",
+     "Article 5aa(2f) provides an exception for EU entities under public trusteeship that act on behalf of or at the direction of those entities. The ministry says the trusteeship protects Rosneft’s two German companies from the ban themselves. [7][8]"
+    ],
+    "next_step": "Check whether PCK acts on behalf of or at the direction of a company covered by the ban, and whether the trusteeship exception applies to PCK.",
+    "sources": [
+     {
+      "n": 1,
+      "document": "pck-owners",
+      "title": "Shareholders of PCK Raffinerie",
+      "place": "PCK company website",
+      "detail": "PCK company website, 2026-12-26",
+      "kind": "note",
+      "url": "https://www.pck.de/en/company",
+      "quote": "Rosneft Deutschland holds 37.5% of the refinery company PCK, Shell holds 37.5% and AET holds 25%."
+     },
+     {
+      "n": 2,
+      "document": "pck-calculation",
+      "title": "Rosneft's combined part of PCK",
+      "place": "Our own check of the data",
+      "detail": "Our own check of the data, 2026-12-26",
+      "kind": "note",
+      "url": null,
+      "quote": "AET belongs to RN Refining & Marketing for two thirds (66.7%) and to Eni for one third."
+     },
+     {
+      "n": 3,
+      "document": null,
+      "title": "Ownership data for PCK Raffinerie GmbH",
+      "place": "",
+      "detail": "OpenSanctions collection of 26 December 2026",
+      "kind": "data",
+      "url": null,
+      "quote": "Shell Deutschland (not on the EU asset-freeze list) holds 37.5% of PCK Raffinerie GmbH.\nRosneft Deutschland GmbH (not on the EU asset-freeze list) holds 37.5% of PCK Raffinerie GmbH.\nAET-Raffineriebeteiligungsgesellschaft (not on the EU asset-freeze list) holds 25% of PCK Raffinerie GmbH.\nRN Refining & Marketing (not on the EU asset-freeze list) holds 66.7% of AET-Raffineriebeteiligungsgesellschaft.\nEni (not on the EU asset-freeze list) holds 33.3% of AET-Raffineriebeteiligungsgesellschaft.\nDeutsche Shell Holding (not on the EU asset-freeze list) holds 100% of Shell Deutschland.\nRosneft (not on the EU asset-freeze list) holds 100% of Rosneft Deutschland GmbH.\nGovernment of Germany (not on the EU asset-freeze list) holds 100% of RN Refining & Marketing.\nRosneftegaz (not on the EU asset-freeze list) holds 40.4% of Rosneft.\nBP Russian Investments Limited (not on the EU asset-freeze list) holds 19.8% of Rosneft.\nQH Oil Investments LLC (not on the EU asset-freeze list) holds 18.5% of Rosneft.\nNational Settlement Depository (on the EU asset-freeze list) holds 10.7% of Rosneft.\nRN-NeftKapitalInvest (not on the EU asset-freeze list) holds 9.6% of Rosneft.\nRAO Rosneftegazstroy (not on the EU asset-freeze list) holds a share that isn't recorded of Rosneft.\nCassa Depositi e Prestiti (not on the EU asset-freeze list) holds 28.5% of Eni.\nRosneft (not on the EU asset-freeze list) holds 100% of RN-NeftKapitalInvest.\nQatar Holding (not on the EU asset-freeze list) holds 100% of QH Oil Investments LLC.\nQatar Investment Authority (not on the EU asset-freeze list) holds a share that isn't recorded of QH Oil Investments LLC, since 2016-12-30.\nBP International (not on the EU asset-freeze list) holds 100% of BP Russian Investments Limited.\nRosneft (not on the EU asset-freeze list) holds a share that isn't recorded of RAO Rosneftegazstroy.\nFederal Agency FOR State Property Management (not on the EU asset-freeze list) holds 100% of Rosneftegaz.\nGovernment of Italy (not on the EU asset-freeze list) holds 82.8% of Cassa Depositi e Prestiti.\nBP (not on the EU asset-freeze list) holds 100% of BP International.\nThe Government Of Qatar (not on the EU asset-freeze list) holds 100% of Qatar Investment Authority.\nQatar Investment Authority (not on the EU asset-freeze list) holds 100% of Qatar Holding.\nGovernment of Russia (not on the EU asset-freeze list) holds 100% of Federal Agency FOR State Property Management.\nUkaz Prezidenta Rosiyskoy Federatsii OT 12.05.2008 No 724 Voprosy Sistemy I Struktury Federalnykh Organov Ispolnitelnoy Vlasti (not on the EU asset-freeze list) holds a share that isn't recorded of Federal Agency FOR State Property Management, since 2008-07-10.\nGuaranty Nominees (not on the EU asset-freeze list) holds 26.2% of BP.\nBlackRock (not on the EU asset-freeze list) holds 9.2% of BP.\nPCK Raffinerie GmbH is not on the EU asset-freeze list and not in the EU's other restriction lists in the data of 2026-12-26."
+     },
+     {
+      "n": 4,
+      "document": null,
+      "title": "50% calculation for PCK Raffinerie GmbH",
+      "place": "",
+      "detail": "calculated by code from the ownership data",
+      "kind": "calculation",
+      "url": null,
+      "quote": "None of the recorded owners of PCK Raffinerie GmbH is listed or counts as owned by listed owners.\nNational Settlement Depository is listed and holds 10.7% of Rosneft. That stake is too small to carry through to PCK Raffinerie GmbH."
+     },
+     {
+      "n": 5,
+      "document": "rosneft-listing",
+      "title": "Which EU measures apply to Rosneft",
+      "place": "Our own check of the EU lists",
+      "detail": "Our own check of the EU lists, 2026-12-26",
+      "kind": "note",
+      "url": null,
+      "quote": "It is subject to the transaction ban in Article 5aa of Regulation 833/2014, which is a different measure. A transaction ban forbids doing business with a company."
+     },
+     {
+      "n": 6,
+      "document": "reg-833-2014",
+      "title": "Regulation (EU) No 833/2014, trade and financial restrictions (Russia)",
+      "place": "Article 5aa(1)",
+      "detail": "Council of the EU, 2026-11-27, consolidated version of 27 November 2026, Articles 5a and 5aa and Annex XIX only",
+      "kind": "law",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02014R0833-20261127",
+      "quote": "It shall be prohibited to directly or indirectly engage in any transaction with:"
+     },
+     {
+      "n": 7,
+      "document": "rosneft-trusteeship",
+      "title": "Germany places Rosneft's German companies under trusteeship",
+      "place": "Federal Ministry for Economic Affairs and Energy, press release",
+      "detail": "Federal Ministry for Economic Affairs and Energy, press release, 2026-02-28",
+      "kind": "note",
+      "url": "https://www.bundeswirtschaftsministerium.de/Redaktion/DE/Pressemitteilungen/2026/02/20260228-bundesregierung-ordnet-treuhandverwaltung-ueber-deutsche-rosneft-toechter-auf-neuer-rechtsgrundlage-an.html",
+      "quote": "The trusteeship therefore protects both companies from falling under the ban themselves."
+     },
+     {
+      "n": 8,
+      "document": "reg-833-2014",
+      "title": "Regulation (EU) No 833/2014, trade and financial restrictions (Russia)",
+      "place": "Article 5aa(2f)",
+      "detail": "Council of the EU, 2026-11-27, consolidated version of 27 November 2026, Articles 5a and 5aa and Annex XIX only",
+      "kind": "law",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02014R0833-20261127",
+      "quote": "The prohibition in paragraph 1 shall not apply with regard to entities established in the Union and acting on behalf of or at the direction of entities referred to in paragraph 1, point (a) or (b), provided that:"
+     }
+    ],
+    "seconds": 9.4,
+    "cost_usd": 0.005245
+   },
+   "steps": [
+    {
+     "n": 3,
+     "kind": "shares",
+     "text": "Adding up the shares",
+     "done": true,
+     "ms": 0,
+     "data": {
+      "status": "none",
+      "share": "0%",
+      "limit": "50%",
+      "text": "None of the recorded owners of PCK Raffinerie GmbH is listed or counts as owned by listed owners.",
+      "parts": []
+     }
+    },
+    {
+     "n": 4,
+     "kind": "facts",
+     "text": "Collecting the evidence",
+     "done": true,
+     "ms": 0,
+     "data": {
+      "documents": [
+       {
+        "title": "Germany places Rosneft's German companies under trusteeship",
+        "publisher": "Federal Ministry for Economic Affairs and Energy, press release",
+        "date": "2026-02-28"
+       },
+       {
+        "title": "Which EU measures apply to Rosneft",
+        "publisher": "Our own check of the EU lists",
+        "date": "2026-12-26"
+       },
+       {
+        "title": "Shareholders of PCK Raffinerie",
+        "publisher": "PCK company website",
+        "date": "2026-12-26"
+       },
+       {
+        "title": "Rosneft's combined part of PCK",
+        "publisher": "Our own check of the data",
+        "date": "2026-12-26"
+       }
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "kind": "search",
+     "text": "Finding the rule",
+     "done": true,
+     "ms": 462,
+     "data": {
+      "query": "claim concerning mistaken identity, similar name to a designated entity",
+      "meaning": true,
+      "candidates": 46,
+      "hits": [
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 8, Claims concerning mistaken identity",
+        "by_meaning": 4,
+        "by_words": 1
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 9, Claims concerning mistaken identity",
+        "by_meaning": 8,
+        "by_words": 3
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 11, Claims concerning mistaken identity",
+        "by_meaning": 2,
+        "by_words": 13
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 46, Funds",
+        "by_meaning": 9,
+        "by_words": 5
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 15, Claims concerning mistaken identity",
+        "by_meaning": 13,
+        "by_words": 4
+       }
+      ]
+     }
+    },
+    {
+     "n": 6,
+     "kind": "ai",
+     "text": "Asking the AI",
+     "done": true,
+     "ms": 2508,
+     "data": {
+      "model": "openai/gpt-6.1-terra",
+      "cost_usd": 0.000803,
+      "chose": [
+       "Search for “Regulation 833/2014 Article 5aa paragraph 1 entity owned more than 50 percent Rosneft public trusteeship”",
+       "Search for “National Settlement Depository asset freeze listing regulation prohibition making funds available”"
+      ],
+      "read": 4693,
+      "written": 113
+     }
+    },
+    {
+     "n": 7,
+     "kind": "search",
+     "text": "Searching again",
+     "done": true,
+     "ms": 602,
+     "data": {
+      "query": "Regulation 833/2014 Article 5aa paragraph 1 entity owned more than 50 percent Rosneft public trusteeship",
+      "meaning": true,
+      "candidates": 53,
+      "hits": [
+       {
+        "title": "Regulation (EU) No 833/2014, trade and financial restrictions (Russia)",
+        "heading": "Article 5aa(1b)",
+        "by_meaning": 5,
+        "by_words": 5
+       },
+       {
+        "title": "Regulation (EU) No 833/2014, trade and financial restrictions (Russia)",
+        "heading": "Article 5aa(1)",
+        "by_meaning": 2,
+        "by_words": 10
+       },
+       {
+        "title": "EU Court of Justice, C-84/24 EM System",
+        "heading": "Paragraph 92",
+        "by_meaning": 8,
+        "by_words": 2
+       },
+       {
+        "title": "Regulation (EU) No 833/2014, trade and financial restrictions (Russia)",
+        "heading": "Article 5aa(2f)",
+        "by_meaning": 3,
+        "by_words": 28
+       },
+       {
+        "title": "Regulation (EU) No 833/2014, trade and financial restrictions (Russia)",
+        "heading": "Article 5aa(1c)",
+        "by_meaning": 13,
+        "by_words": 13
+       }
+      ]
+     }
+    },
+    {
+     "n": 8,
+     "kind": "search",
+     "text": "Searching again",
+     "done": true,
+     "ms": 1082,
+     "data": {
+      "query": "National Settlement Depository asset freeze listing regulation prohibition making funds available",
+      "meaning": true,
+      "candidates": 57,
+      "hits": [
+       {
+        "title": "EU Court of Justice, C-84/24 EM System",
+        "heading": "Paragraph 97",
+        "by_meaning": 8,
+        "by_words": 19
+       },
+       {
+        "title": "Regulation (EU) No 36/2012, asset freezes (Syria)",
+        "heading": "Article 14(2)",
+        "by_meaning": 1,
+        "by_words": null
+       },
+       {
+        "title": "Regulation (EU) 2024/2642, asset freezes (Russia's destabilising activities)",
+        "heading": "Article 2(2)",
+        "by_meaning": 2,
+        "by_words": null
+       },
+       {
+        "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+        "heading": "Article 5b(1)",
+        "by_meaning": 28,
+        "by_words": 22
+       },
+       {
+        "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+        "heading": "Article 6b(5h)",
+        "by_meaning": null,
+        "by_words": 3
+       }
+      ]
+     }
+    },
+    {
+     "n": 9,
+     "kind": "ai",
+     "text": "Asking the AI",
+     "done": true,
+     "ms": 4637,
+     "data": {
+      "model": "openai/gpt-6.1-terra",
+      "cost_usd": 0.004443,
+      "chose": [
+       "Write the findings"
+      ],
+      "read": 6641,
+      "written": 354
+     }
+    },
+    {
+     "n": 10,
+     "kind": "check",
+     "text": "Checking every claim",
+     "done": true,
+     "ms": 9,
+     "data": {
+      "passed": true,
+      "cited": 8,
+      "problems": [],
+      "numbers": [
+       {
+        "value": "37.5",
+        "sources": [
+         "Shareholders of PCK Raffinerie",
+         "Rosneft's combined part of PCK",
+         "Ownership data for PCK Raffinerie GmbH"
+        ]
+       },
+       {
+        "value": "25",
+        "sources": [
+         "Shareholders of PCK Raffinerie",
+         "Rosneft's combined part of PCK",
+         "Ownership data for PCK Raffinerie GmbH"
+        ]
+       },
+       {
+        "value": "54.17",
+        "sources": [
+         "Rosneft's combined part of PCK"
+        ]
+       },
+       {
+        "value": "5",
+        "sources": [
+         "Which EU measures apply to Rosneft",
+         "Regulation (EU) No 833/2014, trade and financial restrictions (Russia)"
+        ]
+       },
+       {
+        "value": "1",
+        "sources": [
+         "Rosneft's combined part of PCK",
+         "Regulation (EU) No 833/2014, trade and financial restrictions (Russia)"
+        ]
+       },
+       {
+        "value": "833",
+        "sources": [
+         "Which EU measures apply to Rosneft",
+         "Regulation (EU) No 833/2014, trade and financial restrictions (Russia)"
+        ]
+       },
+       {
+        "value": "2014",
+        "sources": [
+         "Which EU measures apply to Rosneft",
+         "Regulation (EU) No 833/2014, trade and financial restrictions (Russia)"
+        ]
+       },
+       {
+        "value": "2",
+        "sources": [
+         "Rosneft's combined part of PCK",
+         "Germany places Rosneft's German companies under trusteeship",
+         "Regulation (EU) No 833/2014, trade and financial restrictions (Russia)"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "NK-9wqXxXSy4UGYREurBKewmF": {
+   "reply": {
+    "outcome": "findings",
+    "verdict": "look_closer",
+    "headline": "Pilsen Steel’s current ownership is unclear after the steelworks was sold.",
+    "points": [
+     "The ownership data says listed VEB.RF owns 100% of Pilsen Steel, so the calculation says Pilsen Steel counts as owned by a listed owner. [1][2][3]",
+     "Article 2(1) of Regulation 269/2014 freezes funds owned, held or controlled by a name listed under that regulation. Article 1(i) defines ownership as 50% or more of proprietary rights or a majority interest. [4][5]",
+     "The ownership data omits the bankruptcy and sale of the steelworks to Max Aicher Pilsen. The sale does not establish who owns the old company today. [1][6][7]"
+    ],
+    "next_step": "Check a current Czech company register extract to establish who owns Pilsen Steel s.r.o. today. [7]",
+    "sources": [
+     {
+      "n": 1,
+      "document": null,
+      "title": "Ownership data for Pilsen Steel s.r.o.",
+      "place": "",
+      "detail": "OpenSanctions collection of 26 December 2026",
+      "kind": "data",
+      "url": null,
+      "quote": "VEB.RF (Russian state development bank) (on the EU asset-freeze list) holds 100% of Pilsen Steel s.r.o., since 2015-07-01.\nPilsen Steel s.r.o. is not on the EU asset-freeze list and not in the EU's other restriction lists in the data of 2026-12-26."
+     },
+     {
+      "n": 2,
+      "document": null,
+      "title": "50% calculation for Pilsen Steel s.r.o.",
+      "place": "",
+      "detail": "calculated by code from the ownership data",
+      "kind": "calculation",
+      "url": null,
+      "quote": "VEB.RF (Russian state development bank) 100% = 100%. That reaches 50%, so Pilsen Steel s.r.o. counts as owned by listed owners."
+     },
+     {
+      "n": 3,
+      "document": "listing-NK-b3fcbf4CHMfChZi52uVcjS",
+      "title": "EU listing of VEB.RF (Russian state development bank)",
+      "place": "Reasons",
+      "detail": "Regulation 269/2014, Annex, entry 55, 2022-02-23",
+      "kind": "listing",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32014R0269",
+      "quote": "Listed since 2022-02-23 in Regulation 269/2014, entry 55."
+     },
+     {
+      "n": 4,
+      "document": "reg-269-2014",
+      "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+      "place": "Article 2(1)",
+      "detail": "Council of the EU, 2026-11-16, consolidated version of 16 November 2026",
+      "kind": "law",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02014R0269-20261116",
+      "quote": "All funds and economic resources belonging to, owned, held or controlled by any natural or legal persons, entities or bodies listed in Annex I shall be frozen."
+     },
+     {
+      "n": 5,
+      "document": "reg-269-2014",
+      "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+      "place": "Article 1(i)",
+      "detail": "Council of the EU, 2026-11-16, consolidated version of 16 November 2026",
+      "kind": "law",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02014R0269-20261116",
+      "quote": "(i) ‘owning’ a legal person, entity or body means being in possession of 50 % or more of the proprietary rights of a legal person, entity or body, or having a majority interest therein;"
+     },
+     {
+      "n": 6,
+      "document": "pilsen-steel-sale",
+      "title": "Max Aicher takes over the bankrupt Pilsen Steel",
+      "place": "ČT24, Czech public television",
+      "detail": "ČT24, Czech public television, 2020-06-30",
+      "kind": "note",
+      "url": "https://ct24.ceskatelevize.cz/clanek/ekonomika/zkrachovalou-firmu-pilsen-steel-prevezme-nemecka-skupina-max-aicher-47807",
+      "quote": "The insolvency administrator sold the steelworks to Max Aicher Pilsen, part of the German group Max Aicher, from 1 July 2020."
+     },
+     {
+      "n": 7,
+      "document": "pilsen-steel-data",
+      "title": "Limits of the ownership data for Pilsen Steel",
+      "place": "Our own check of the data",
+      "detail": "Our own check of the data, 2026-12-26",
+      "kind": "note",
+      "url": null,
+      "quote": "A current extract from the Czech company register would settle it."
+     }
+    ],
+    "seconds": 4.1,
+    "cost_usd": 0.005553
+   },
+   "steps": [
+    {
+     "n": 3,
+     "kind": "shares",
+     "text": "Adding up the shares",
+     "done": true,
+     "ms": 0,
+     "data": {
+      "status": "owned",
+      "share": "100%",
+      "limit": "50%",
+      "text": "VEB.RF (Russian state development bank) 100% = 100%. That reaches 50%, so Pilsen Steel s.r.o. counts as owned by listed owners.",
+      "parts": [
+       {
+        "name": "VEB.RF (Russian state development bank)",
+        "share": "100%",
+        "listed": true
+       }
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "kind": "facts",
+     "text": "Collecting the evidence",
+     "done": true,
+     "ms": 0,
+     "data": {
+      "documents": [
+       {
+        "title": "Max Aicher takes over the bankrupt Pilsen Steel",
+        "publisher": "ČT24, Czech public television",
+        "date": "2020-06-30"
+       },
+       {
+        "title": "Limits of the ownership data for Pilsen Steel",
+        "publisher": "Our own check of the data",
+        "date": "2026-12-26"
+       },
+       {
+        "title": "EU listing of VEB.RF (Russian state development bank)",
+        "publisher": "Regulation 269/2014, Annex, entry 55",
+        "date": "2022-02-23"
+       }
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "kind": "search",
+     "text": "Finding the rule",
+     "done": true,
+     "ms": 693,
+     "data": {
+      "query": "company not itself listed but owned 50% or more by a listed person, funds presumed frozen",
+      "meaning": true,
+      "candidates": 52,
+      "hits": [
+       {
+        "title": "EU Court of Justice, C-84/24 EM System",
+        "heading": "Paragraph 73",
+        "by_meaning": 4,
+        "by_words": 12
+       },
+       {
+        "title": "EU Court of Justice, C-84/24 EM System",
+        "heading": "Ruling",
+        "by_meaning": 22,
+        "by_words": 2
+       },
+       {
+        "title": "Regulation (EU) No 267/2012, asset freezes (Iran)",
+        "heading": "Article 23(2)",
+        "by_meaning": null,
+        "by_words": 1
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 35, Scope of financial restrictive measures",
+        "by_meaning": 18,
+        "by_words": 17
+       },
+       {
+        "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+        "heading": "Article 6b(5m)",
+        "by_meaning": null,
+        "by_words": 3
+       }
+      ]
+     }
+    },
+    {
+     "n": 6,
+     "kind": "ai",
+     "text": "Asking the AI",
+     "done": true,
+     "ms": 3328,
+     "data": {
+      "model": "openai/gpt-6.1-terra",
+      "cost_usd": 0.005553,
+      "chose": [
+       "Write the findings"
+      ],
+      "read": 4506,
+      "written": 249
+     }
+    },
+    {
+     "n": 7,
+     "kind": "check",
+     "text": "Checking every claim",
+     "done": true,
+     "ms": 3,
+     "data": {
+      "passed": true,
+      "cited": 7,
+      "problems": [],
+      "numbers": [
+       {
+        "value": "100",
+        "sources": [
+         "Ownership data for Pilsen Steel s.r.o.",
+         "50% calculation for Pilsen Steel s.r.o.",
+         "Limits of the ownership data for Pilsen Steel"
+        ]
+       },
+       {
+        "value": "2",
+        "sources": [
+         "EU listing of VEB.RF (Russian state development bank)",
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "1",
+        "sources": [
+         "Ownership data for Pilsen Steel s.r.o.",
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+         "Max Aicher takes over the bankrupt Pilsen Steel"
+        ]
+       },
+       {
+        "value": "269",
+        "sources": [
+         "EU listing of VEB.RF (Russian state development bank)",
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "2014",
+        "sources": [
+         "EU listing of VEB.RF (Russian state development bank)",
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "50",
+        "sources": [
+         "50% calculation for Pilsen Steel s.r.o.",
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "NK-8LhJSkZv4zgjehBUuTfGWD": {
+   "reply": {
+    "outcome": "findings",
+    "verdict": "no_match",
+    "headline": "The data shows no asset-freeze match for ZF Friedrichshafen AG or its foundation owners.",
+    "points": [
+     "The Zeppelin Foundation holds 93.8%, and the Dr. Jürgen and Irmgard Ulderup Foundation holds 6.2%. Neither foundation appears on the EU asset-freeze list or counts as owned by owners on that list. [1][2][3]",
+     "Article 2(1) of Regulation 269/2014 freezes funds belonging to, owned, held or controlled by names in its Annex I. [4]",
+     "The data records no EU asset-freeze or other restriction-list entry for the company. [1]"
+    ],
+    "next_step": "",
+    "sources": [
+     {
+      "n": 1,
+      "document": null,
+      "title": "Ownership data for ZF Friedrichshafen AG",
+      "place": "",
+      "detail": "OpenSanctions collection of 26 December 2026",
+      "kind": "data",
+      "url": null,
+      "quote": "Zeppelin Foundation (not on the EU asset-freeze list) holds 93.8% of ZF Friedrichshafen AG.\nDr. Jürgen and Irmgard Ulderup Foundation (not on the EU asset-freeze list) holds 6.2% of ZF Friedrichshafen AG.\nZF Friedrichshafen AG is not on the EU asset-freeze list and not in the EU's other restriction lists in the data of 2026-12-26."
+     },
+     {
+      "n": 2,
+      "document": null,
+      "title": "50% calculation for ZF Friedrichshafen AG",
+      "place": "",
+      "detail": "calculated by code from the ownership data",
+      "kind": "calculation",
+      "url": null,
+      "quote": "None of the recorded owners of ZF Friedrichshafen AG is listed or counts as owned by listed owners."
+     },
+     {
+      "n": 3,
+      "document": "zf-owners",
+      "title": "Shareholders of ZF",
+      "place": "ZF company website",
+      "detail": "ZF company website, 2026-12-26",
+      "kind": "note",
+      "url": "https://www.zf.com/mobile/en/company/company.html",
+      "quote": "Jürgen and Irmgard Ulderup Foundation holds 6.2%."
+     },
+     {
+      "n": 4,
+      "document": "reg-269-2014",
+      "title": "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)",
+      "place": "Article 2(1)",
+      "detail": "Council of the EU, 2026-11-16, consolidated version of 16 November 2026",
+      "kind": "law",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02014R0269-20261116",
+      "quote": "All funds and economic resources belonging to, owned, held or controlled by any natural or legal persons, entities or bodies listed in Annex I shall be frozen."
+     }
+    ],
+    "seconds": 13.3,
+    "cost_usd": 0.003994
+   },
+   "steps": [
+    {
+     "n": 3,
+     "kind": "shares",
+     "text": "Adding up the shares",
+     "done": true,
+     "ms": 0,
+     "data": {
+      "status": "none",
+      "share": "0%",
+      "limit": "50%",
+      "text": "None of the recorded owners of ZF Friedrichshafen AG is listed or counts as owned by listed owners.",
+      "parts": []
+     }
+    },
+    {
+     "n": 4,
+     "kind": "facts",
+     "text": "Collecting the evidence",
+     "done": true,
+     "ms": 0,
+     "data": {
+      "documents": [
+       {
+        "title": "Shareholders of ZF",
+        "publisher": "ZF company website",
+        "date": "2026-12-26"
+       }
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "kind": "search",
+     "text": "Finding the rule",
+     "done": true,
+     "ms": 348,
+     "data": {
+      "query": "claim concerning mistaken identity, similar name to a designated entity",
+      "meaning": true,
+      "candidates": 46,
+      "hits": [
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 8, Claims concerning mistaken identity",
+        "by_meaning": 4,
+        "by_words": 1
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 9, Claims concerning mistaken identity",
+        "by_meaning": 8,
+        "by_words": 3
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 11, Claims concerning mistaken identity",
+        "by_meaning": 2,
+        "by_words": 13
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 46, Funds",
+        "by_meaning": 9,
+        "by_words": 5
+       },
+       {
+        "title": "EU Best Practices for the effective implementation of restrictive measures",
+        "heading": "Paragraph 15, Claims concerning mistaken identity",
+        "by_meaning": 13,
+        "by_words": 4
+       }
+      ]
+     }
+    },
+    {
+     "n": 6,
+     "kind": "ai",
+     "text": "Asking the AI",
+     "done": true,
+     "ms": 1810,
+     "data": {
+      "model": "openai/gpt-6.1-terra",
+      "cost_usd": 0.000619,
+      "chose": [
+       "Search for “ZF Friedrichshafen similar name listed different company asset freeze”",
+       "Search for “ZF Friedrichshafen foundations ownership restrictive measures transaction ban”"
+      ],
+      "read": 3613,
+      "written": 87
+     }
+    },
+    {
+     "n": 7,
+     "kind": "search",
+     "text": "Searching again",
+     "done": true,
+     "ms": 1323,
+     "data": {
+      "query": "ZF Friedrichshafen similar name listed different company asset freeze",
+      "meaning": true,
+      "candidates": 1,
+      "hits": [
+       {
+        "title": "Shareholders of ZF",
+        "heading": "ZF company website",
+        "by_meaning": 1,
+        "by_words": 1
+       }
+      ]
+     }
+    },
+    {
+     "n": 8,
+     "kind": "search",
+     "text": "Searching again",
+     "done": true,
+     "ms": 2598,
+     "data": {
+      "query": "ZF Friedrichshafen foundations ownership restrictive measures transaction ban",
+      "meaning": true,
+      "candidates": 1,
+      "hits": [
+       {
+        "title": "Shareholders of ZF",
+        "heading": "ZF company website",
+        "by_meaning": 1,
+        "by_words": 1
+       }
+      ]
+     }
+    },
+    {
+     "n": 9,
+     "kind": "ai",
+     "text": "Asking the AI",
+     "done": true,
+     "ms": 3602,
+     "data": {
+      "model": "openai/gpt-6.1-terra",
+      "cost_usd": 0.001552,
+      "chose": [
+       "Write the findings"
+      ],
+      "read": 3736,
+      "written": 243
+     }
+    },
+    {
+     "n": 10,
+     "kind": "check",
+     "text": "Checking every claim",
+     "done": true,
+     "ms": 3,
+     "data": {
+      "passed": false,
+      "cited": 4,
+      "problems": [
+       "Not on the asset-freeze list, but described as if they were: ZF Friedrichshafen AG."
+      ],
+      "numbers": [
+       {
+        "value": "93.8",
+        "sources": [
+         "Ownership data for ZF Friedrichshafen AG",
+         "Shareholders of ZF"
+        ]
+       },
+       {
+        "value": "6.2",
+        "sources": [
+         "Ownership data for ZF Friedrichshafen AG",
+         "Shareholders of ZF"
+        ]
+       },
+       {
+        "value": "2",
+        "sources": [
+         "Shareholders of ZF",
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "1",
+        "sources": [
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "269",
+        "sources": [
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "2014",
+        "sources": [
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "n": 11,
+     "kind": "ai",
+     "text": "Asking the AI",
+     "done": true,
+     "ms": 3621,
+     "data": {
+      "model": "openai/gpt-6.1-terra",
+      "cost_usd": 0.001823,
+      "chose": [
+       "Write the findings"
+      ],
+      "read": 4019,
+      "written": 256
+     }
+    },
+    {
+     "n": 12,
+     "kind": "check",
+     "text": "Checking every claim",
+     "done": true,
+     "ms": 2,
+     "data": {
+      "passed": true,
+      "cited": 4,
+      "problems": [],
+      "numbers": [
+       {
+        "value": "93.8",
+        "sources": [
+         "Ownership data for ZF Friedrichshafen AG",
+         "Shareholders of ZF"
+        ]
+       },
+       {
+        "value": "6.2",
+        "sources": [
+         "Ownership data for ZF Friedrichshafen AG",
+         "Shareholders of ZF"
+        ]
+       },
+       {
+        "value": "2",
+        "sources": [
+         "Shareholders of ZF",
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "1",
+        "sources": [
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "269",
+        "sources": [
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       },
+       {
+        "value": "2014",
+        "sources": [
+         "Regulation (EU) No 269/2014, asset freezes (Russia and Ukraine)"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

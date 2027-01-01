@@ -43,4 +43,4 @@ def test_nobody_unlisted_has_a_name(db):
 
 def test_database_refuses_an_unlisted_name(db):
     with pytest.raises(psycopg.errors.CheckViolation), db.transaction():
-        db.execute("INSERT INTO entity VALUES ('x', 'Ivan Example', 'person', '', false)")
+        db.execute("INSERT INTO entity VALUES ('x', 'Ivan Example', 'Ivan Example', 'person', '', false)")
