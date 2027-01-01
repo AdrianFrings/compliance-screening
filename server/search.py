@@ -29,7 +29,8 @@ WITH hit AS (
     (SELECT entity, name, similarity(key, %(k)s) FROM alias WHERE key %% %(k)s ORDER BY key <-> %(k)s LIMIT 60)
 )
 SELECT h.entity AS id, h.name, e.label, e.countries, e.frozen, e.kind,
-       EXISTS (SELECT 1 FROM link WHERE asset = e.id) AS has_owners, COALESCE(c.facts ? 'wikidata', false) AS known
+       EXISTS (SELECT 1 FROM link WHERE asset = e.id) AS has_owners,
+       EXISTS (SELECT 1 FROM link l JOIN entity o ON o.id = l.owner WHERE l.asset = e.id AND o.frozen) AS listed_owner, COALESCE(c.facts ? 'wikidata', false) AS known
 FROM hit h JOIN entity e ON e.id = h.entity LEFT JOIN company c ON c.entity = e.id
 WHERE e.kind = 'company' OR e.frozen
 """
@@ -48,8 +49,8 @@ async def companies(query, limit=8):
             if not old or r["match"] > old["match"]:
                 best[r["id"]] = r
     # equally good matches: with the full name a listed company first, so it isn't overlooked, then a well-known one,
-    # then the one whose main name is closest, then one with known owners
-    order = sorted(best.values(), key=lambda r: (round(r["match"], 2), r["frozen"] and r["match"] > 0.95, r["known"], round(names.likeness(query, r["label"]), 1), r["has_owners"], -len(r["label"])), reverse=True)
+    # then one with a listed owner, then the one whose main name is closest, then one with known owners
+    order = sorted(best.values(), key=lambda r: (round(r["match"], 2), r["frozen"] and r["match"] > 0.95, r["known"], r["listed_owner"] and r["match"] > 0.95, round(names.likeness(query, r["label"]), 1), r["has_owners"], -len(r["label"])), reverse=True)
     top = order[0]["match"] if order else 0
     return [{**r, "match": round(r["match"], 3), "exact": r["match"] == 1} for r in order[:limit] if r["match"] > max(0.55, top - 0.35)]
 

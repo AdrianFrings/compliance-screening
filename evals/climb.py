@@ -1,6 +1,6 @@
 """Improve the assistant one change at a time.
 
-uv run python -m evals.climb run NAME [setting=value ...] [--locked|--fresh]   answers and grades the practice questions (or the held-out ones)
+uv run python -m evals.climb run NAME [setting=value ...] [--locked|--fresh|--used|--unseen]   answers and grades the practice questions (or the held-out ones)
 uv run python -m evals.climb compare OLD NEW                          pairs the runs question by question; "base" stands for base, base.2, base.3 ...
 uv run python -m evals.climb regrade NAME                              grades the kept answers again
 uv run python -m evals.climb show NAME                                 prints the wrong answers
@@ -40,11 +40,13 @@ TOOL = {"type": "function", "function": {"name": "grade", "description": "Hand i
 
 
 def load(part="practice"):
+    if part == "used":  # everything that was looked at already, for the third round
+        return [t for p in ("practice", "locked", "fresh") for t in load(p)]
     return yaml.safe_load((config.ROOT / f"evals/hard_{part}.yaml").read_text())
 
 
 def everything():
-    return [t for part in ("practice", "locked", "fresh") for t in load(part)]
+    return [t for part in ("practice", "locked", "fresh", "unseen") for t in load(part)]
 
 
 async def answer(task):
@@ -201,12 +203,20 @@ def report():
         seconds, searches = sorted(r["seconds"] for r in on_server), [s["ms"] / 1000 for r in on_server for s in r["steps"] if s["kind"] == "search"]
         return {"right": round(n["right"], 5), "runs": n["repeats"], "usd": round(statistics.mean(r["cost_usd"] for r in on_server), 6), "median_s": round(statistics.median(seconds), 1), "p95_s": round(seconds[int(len(seconds) * 0.95)], 1), "search_s": round(statistics.median(searches), 2)}
 
+    def rejected(name):
+        """Share of answers with at least one draft sent back by the check."""
+        every = [r for one in runs(name) for r in one.values()]
+        return round(sum(any(s.get("problems") for s in r["steps"]) for r in every) / len(every), 3)
+
     PAGE.write_text(json.dumps({
         "practice": len(load()), "locked": len(load("locked")), "old": row("locked-old"), "new": row("locked-final"), "test": test("locked-old", "locked-final"), "together": test("luna", "6-luna"),
         "steps": [row(name) for name in STEPS],
         "models": [{"name": label, "before": row(old) if old else None, "after": row(new)} for label, old, new in MODELS],
         "fresh": {"questions": len(load("fresh")), "old": numbers_of("fresh-old"), "new": numbers_of("fresh-new"), "test": test("fresh-old", "fresh-new")},
         "round_two": {"before": numbers_of("6-luna"), "after": numbers_of("10-luna"), "test": test("6-luna", "10-luna")},
+        "third": {"questions": len(load("unseen")), "old": numbers_of("unseen-old"), "new": numbers_of("unseen-new"), "test": test("unseen-old", "unseen-new"),
+                  "used": len(load("used")), "used_old": numbers_of("used-old"), "used_new": numbers_of("used-e"), "used_test": test("used-old", "used-e"),
+                  "rejected_old": rejected("used-old"), "rejected_new": rejected("used-e"), "look": numbers_of("used-f"), "assumes": numbers_of("used-b"), "situation": numbers_of("used-g")},
         "spent": round(budget.spent(), 2)}, indent=1) + "\n")
     print(PAGE.read_text())
 

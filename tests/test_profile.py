@@ -48,3 +48,38 @@ def test_shortened_texts_are_checked(text, bad):
 ])
 def test_unknown_names_in_two_languages(text, odd):
     assert strange_names(text, "UniCredit is an Italian bank in Milan. rules") == odd
+
+
+@pytest.mark.parametrize("text, odd", [
+    ("It belongs to Société Générale and to the Österreichische Beteiligungs.", []),
+    ("It belongs to the Ministry of Finance.", []),
+    ("It belongs to Erika.", ["Erika"]),
+])
+def test_accents_and_translations_are_not_strange(text, odd):
+    assert strange_names(text, "Societe Generale, Osterreichische Beteiligungs") == odd
+
+
+def test_german_nouns_are_not_names():
+    assert strange_names("Volkswagen hat 633.000 Menschen als Beschäftigte.", "Volkswagen staff", german=True) == []
+    assert strange_names("Volkswagen gehört Erika Muster.", "Volkswagen staff", german=True) == ["Erika Muster"]
+
+
+@pytest.mark.parametrize("text, fine", [
+    ("With 12 percentage points more, his 38.17% would become 50.17%. [1]", True),
+    ("Founded in 1904, it is 122 years old in 2026. [1]", True),
+    ("He holds 38.17%. With more he would have 50.17%. [1]", False),
+    ("He holds 38.17% and could reach 61% with 12% more. [1]", False),
+])
+def test_sums_must_show_their_figures(text, fine):
+    from server.verify import problems
+
+    assert (problems(text, {1: "founded 1904, share 38.17%"}, "What if he bought another 12 percent?") == []) is fine
+
+
+@pytest.mark.parametrize("text, question, bad", [
+    ("Yes. It reported a loss of 4.5 billion EUR. [1]", "Did it make a profit?", True), ("Yes, a profit of 2 billion. [1] In 2020 it made a loss.", "Is it profitable?", False),
+    ("Yes, a loss. [1]", "Did it make a loss or a profit?", False), ("No, a loss. [1]", "Did it make a profit?", False)])
+def test_a_loss_is_not_a_profit(text, question, bad):
+    from server.verify import wrong_profit
+
+    assert wrong_profit(text, question) is bad

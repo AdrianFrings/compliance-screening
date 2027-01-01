@@ -7,7 +7,7 @@ import re
 import pytest
 from fastapi.testclient import TestClient
 
-from server import ai, config, limits, screen, search
+from server import ai, assistant, config, limits, screen, search
 from server.main import app
 
 NAA, MTS, ROSNEFT, ZF = "ru-inn-7731320369", "NK-hhaaQyrQs6VrarNdyxBGqa", "NK-KxcncJ3f4EHhkCD8NdLPBm", "NK-8LhJSkZv4zgjehBUuTfGWD"
@@ -271,3 +271,39 @@ def test_everyday_questions_find_the_article(web, monkeypatch):
     search._vectors.clear()
     found = web.portal.call(search.passages, "definition of owning: 50 % or more of the proprietary rights")
     assert "Article 1(i)" in [r["place"] for r in found]  # keyword search works alone when the AI service is down
+
+
+def test_a_two_part_question_reaches_the_ai_as_two_parts(web, fake):
+    kind, args = plan("ZF Friedrichshafen", "business")
+    fake[0].extend([(kind, {**args, "language": "English", "parts": ["the head office", "the revenue"]}), ("give_answer", {"outcome": "not_found", "text": "The data doesn't say."})])
+    steps, _ = ask(web, None, "Where is ZF Friedrichshafen and what is its revenue?")
+    last = fake[1][1][-1]["content"]
+    assert last.endswith("such as the head office for where a company works.") and "2 things: the head office; the revenue" in last and "Answer in English." in last
+    assert steps[0]["data"]["parts"] == ["the head office", "the revenue"]
+
+
+@pytest.mark.parametrize(("wanted", "needs", "picked"), [
+    ("Siemens", ["business"], "a"), ("Trafigura", ["business"], "c"), ("Enel", ["owners"], "c"), ("Enel", ["sanctions"], "c")])
+def test_the_company_the_reader_means(wanted, needs, picked):
+    from server.assistant import intended
+
+    hit = lambda id, name, known=False, frozen=False: {"id": id, "name": name, "known": known, "frozen": frozen, "exact": name == wanted}
+    found = {"Siemens": [hit("a", "Siemens"), hit("b", "Siemens Energy", True)], "Trafigura": [hit("a", "Trafigura"), hit("c", "Trafigura Group", True)],
+             "Enel": [hit("a", "Enel", frozen=True), hit("c", "Enel", True)]}[wanted]
+    assert intended(wanted, found, needs)["id"] == picked
+
+
+def test_german_amounts():
+    assert assistant.german_amounts("Umsatz: 31.2 billion EUR (2023), Gewinn 45 million USD.") == "Umsatz: 31,2 Milliarden EUR (2023), Gewinn 45 Millionen USD."
+    assert assistant.german_amounts("1,5 Billionen Euro und 4,500 Mitarbeiter") == "1,5 Billionen Euro und 4,500 Mitarbeiter"
+
+
+def test_ipv6_addresses_of_one_connection_count_as_one():
+    assert limits.network("2a02:8109:1:2::5") == limits.network("2a02:8109:1:2:ffff::9") != limits.network("2a02:8109:1:3::5")
+    assert limits.network("203.0.113.7") == "203.0.113.7" and limits.network("testclient") == "testclient"
+
+
+def test_a_plan_without_the_company_is_asked_for_again(web, fake):
+    fake[0].extend([plan("", "business"), plan("ZF Friedrichshafen", "business"), ("give_answer", {"outcome": "not_found", "text": "The data doesn't say."})])
+    steps, _ = ask(web, None, "What does ZF Friedrichshafen make?")
+    assert steps[0]["data"]["company"] == "ZF Friedrichshafen" and len(fake[1]) == 3

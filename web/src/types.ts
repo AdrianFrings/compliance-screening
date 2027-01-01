@@ -32,7 +32,7 @@ export type Answer = Reply & (
 )
 
 interface Data {
-  read: { company: string; needs: ('owners' | 'business' | 'sanctions')[]; model: string; cost_usd: number; read?: number; written?: number }
+  read: { company: string; needs: ('owners' | 'business' | 'sanctions')[]; parts?: string[]; model: string; cost_usd: number; read?: number; written?: number }
   match: { query: string; plain?: string; spellings?: number; hits: { id?: string; name: string; country: string | null; match?: number; listed?: boolean; chosen?: boolean }[] }
   owners: { links: number; owners: number; levels: number; listed: string[] }
   shares: { status: string; share: string; limit: string; text: string; parts: { name: string; share: string | null; listed: boolean }[] }
@@ -55,8 +55,9 @@ export interface Results {
   date: string; model: string
   summary: { name: string; what: string; basic: string; final: string }[]
   answers: { median_s: number; p95_s: number; mean_usd: number; n: number }
-  improvement: { practice: number; locked: number; spent: number; old: Run; new: Run; test: Paired; together: Paired; steps: Run[]; models: { name: string; before: Run | null; after: Run }[]; fresh: { questions: number; old: Speed; new: Speed; test: Paired }; round_two: { before: Speed; after: Speed; test: Paired } }
+  improvement: { practice: number; locked: number; spent: number; old: Run; new: Run; test: Paired; together: Paired; steps: Run[]; models: { name: string; before: Run | null; after: Run }[]; fresh: { questions: number; old: Speed; new: Speed; test: Paired }; round_two: { before: Speed; after: Speed; test: Paired }; third: Third }
 }
 export interface Run { right: number; hit: number; usd: number; median_s: number; p95_s: number; runs: number; plan_usd: number; rerank_usd: number; answer_usd: number; calls: number; tokens_in: number; tokens_out: number }
 interface Speed { right: number; runs: number; usd: number; median_s: number; p95_s: number; search_s: number }
+interface Third { questions: number; old: Speed; new: Speed; test: Paired; used: number; used_old: Speed; used_new: Speed; used_test: Paired; rejected_old: number; rejected_new: number; look: Speed; assumes: Speed; situation: Speed }
 interface Paired { better: number; worse: number; p: number }
