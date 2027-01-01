@@ -1,0 +1,178 @@
+"""The web server with the real database and a fake AI."""
+
+import json
+import re
+
+import pytest
+from fastapi.testclient import TestClient
+
+from server import ai, config, limits, screen, search
+from server.main import app
+
+NAA, MTS, ROSNEFT, ZF = "ru-inn-7731320369", "NK-hhaaQyrQs6VrarNdyxBGqa", "NK-KxcncJ3f4EHhkCD8NdLPBm", "NK-8LhJSkZv4zgjehBUuTfGWD"
+
+
+@pytest.fixture(scope="module")
+def web(db):
+    with TestClient(app) as client:
+        yield client
+
+
+@pytest.fixture
+def fake(monkeypatch, db, web):
+    """Set the AI's next replies. A reply is (tool, arguments) or an exception."""
+    replies, seen = [], []
+
+    async def chat(messages, tools, *_, usage=None):
+        seen.append([*messages])
+        reply = replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return {"role": "assistant", "content": "", "tool_calls": [{"id": f"t{len(seen)}", "function": {"name": reply[0], "arguments": json.dumps(reply[1])}}]}, 0.001
+
+    async def embed(*_):
+        raise ai.AIError("no network in tests")
+
+    monkeypatch.setattr(ai, "chat", chat)
+    monkeypatch.setattr(ai, "embed", embed)
+    monkeypatch.setattr(config, "API_KEY", "test")
+    recorded, app.state.recorded = app.state.recorded, {}
+    limits._recent.clear()
+    before = db.execute("SELECT who, day, usd FROM spending").fetchall()
+    db.commit()
+    yield replies, seen
+    app.state.recorded = recorded
+    db.execute("DELETE FROM spending")  # the tests leave the counters as they were
+    with db.cursor() as c:
+        c.executemany("INSERT INTO spending VALUES (%s, %s, %s)", before)
+    db.commit()
+
+
+def ask(web, company, question=None):
+    web.cookies.clear()
+    r = web.post("/api/ask", json={"company": company, "question": question})
+    assert r.status_code == 200
+    events = [(re.search(r"event: (\w+)", e)[1], json.loads(e.split("data: ", 1)[1])) for e in r.text.split("\n\n") if e]
+    assert [k for k, _ in events].count("answer") == 1 and events[-1][0] == "answer"
+    return [d for k, d in events if k == "step" and d["done"]], events[-1][1]
+
+
+def good(verdict="no_match", point="The Zeppelin Foundation holds 93.8% of ZF Friedrichshafen AG. [1]"):
+    return "give_findings", {"verdict": verdict, "headline": "No listed owner was found.", "points": [point, "Nothing in the data points to a listed owner. [2]"], "next_step": ""}
+
+
+def test_findings(web, fake):
+    fake[0].append(good())
+    steps, a = ask(web, ZF)
+    assert a["outcome"] == "findings" and a["verdict"] == "no_match" and len(a["sources"]) == 2
+    assert [s["kind"] for s in steps] == ["shares", "facts", "search", "ai", "check"]
+    assert "_seen" not in a
+
+
+@pytest.mark.parametrize("bad, complaint", [
+    (good(point="The Zeppelin Foundation holds 94.7% of the company. [1]"), "94.7"),
+    (good(point="The Zeppelin Foundation holds 93.8% of the company."), "source number"),
+    (good(point="The Zeppelin Foundation holds 93.8% of the company. [99]"), "do not exist"),
+    (good(point="The Zeppelin Foundation is listed. [1]"), "Not on the asset-freeze list"),
+    (good(point="The owner is Zeppelin and also Gigantia. [1]"), "Gigantia"),
+    (good("blocked"), "doesn't fit"),
+])
+def test_wrong_drafts_go_back(web, fake, bad, complaint):
+    fake[0].extend([bad, good()])
+    steps, a = ask(web, ZF)
+    checks = [s["data"] for s in steps if s["kind"] == "check"]
+    assert [c["passed"] for c in checks] == [False, True] and complaint in " ".join(checks[0]["problems"])
+    assert a["outcome"] == "findings"
+    assert "Rejected by the check" in fake[1][1][-1]["content"]
+
+
+def test_a_draft_that_never_passes_is_not_shown(web, fake):
+    fake[0].extend([good("blocked")] * 3)
+    _, a = ask(web, ZF)
+    assert a["outcome"] == "unconfirmed" and "frozen" not in a["text"]
+
+
+def test_ai_failure_ends_the_stream(web, fake):
+    fake[0].append(ai.AIError("503"))
+    assert ask(web, ZF)[1]["outcome"] == "error"
+
+
+def test_question_about_another_company(web, fake):
+    fake[0].extend([("look_up_company", {"name": "Sberbank of Russia"}), ("give_answer", {"outcome": "answer", "text": "Nothing here."}), ("give_answer", {"outcome": "not_found", "text": "The data doesn't say."})])
+    steps, a = ask(web, ZF, "Is Sberbank on the list?")
+    assert next(s for s in steps if s["kind"] == "match")["data"]["hits"][0]["listed"]
+    assert a["outcome"] == "not_found"
+
+
+def test_visitor_budget(web, fake, monkeypatch):
+    monkeypatch.setattr(config, "VISITOR_LIMIT_USD", 0.01)
+    _, a = ask(web, ZF)
+    assert a["outcome"] == "limit" and not fake[1]
+
+
+def test_too_many_questions(web, fake, monkeypatch):
+    monkeypatch.setattr(config, "QUESTIONS_PER_MINUTE", 1)
+    fake[0].append(good())
+    ask(web, ZF)
+    assert ask(web, ZF)[1]["outcome"] == "limit"
+
+
+def test_recorded_findings_are_free_and_complete(web, monkeypatch):
+    monkeypatch.setattr(config, "API_KEY", None)
+    for case in screen.CASES:
+        steps, a = ask(web, case["id"])
+        assert a["recorded"] and a["verdict"] == case["answer"] and steps[-1]["data"]["passed"]
+
+
+def test_pages_and_errors(web):
+    world = web.get("/api/world").json()
+    assert len(world["cases"]) == 13
+    assert web.get("/api/company", params={"id": "nobody"}).status_code == 404
+    assert web.get("/api/document", params={"id": "nothing"}).status_code == 404
+    assert web.get("/api/unknown").status_code == 404
+    assert web.get("/api/search", params={"q": "x"}).status_code == 422
+    assert web.post("/api/ask", json={"company": ZF, "question": "x" * 50_000}).status_code == 413
+    assert "BEGIN" not in web.get("/..%2f..%2fpyproject.toml").text and "[project]" not in web.get("/..%2f..%2fpyproject.toml").text
+    r = web.get("/api/health")
+    assert r.json() == {"ok": True} and "default-src 'self'" in r.headers["content-security-policy"]
+
+
+def test_search(web):
+    def first(q):
+        return web.get("/api/search", params={"q": q}).json()[0]["label"]
+    assert first("Альфа-Банк") == "Alfa-Bank JSC"
+    assert first("Pilsen Steal") == "Pilsen Steel s.r.o."
+    assert web.get("/api/search", params={"q": "%%%"}).json() == []
+
+
+@pytest.mark.parametrize("case", screen.CASES, ids=lambda c: c["name"])
+def test_graph(web, case):
+    g = web.get("/api/company", params={"id": case["id"]}).json()["graph"]
+    ids = {n["id"] for n in g["nodes"]}
+    assert len(ids) == len(g["nodes"]) <= screen.MAX_NODES and [n["level"] for n in g["nodes"]].count(0) == 1
+    assert all(link["owner"] in ids and link["asset"] in ids for link in g["links"])
+    assert all(n["listed"] or n["label"] in ("Private person", "Not named") for n in g["nodes"] if n["kind"] == "person")
+
+
+def test_only_stakes_that_carry_through_are_red(web):
+    def red(id_):
+        g = web.get("/api/company", params={"id": id_}).json()["graph"]
+        name = {n["id"]: n["label"] for n in g["nodes"]}
+        return {name[x["owner"]] for x in g["links"] if x["counts"]}
+    assert red(NAA) == {"VGTRK (Russian state TV)", "National Media Group"}
+    assert red(MTS) == {"Sistema"}
+    assert red(ROSNEFT) == set()  # a listed custodian holds 10.7% of the parent
+
+
+def test_suspended_freeze_is_not_a_freeze(db):
+    rows = db.execute("SELECT e.frozen FROM listing l JOIN entity e ON e.id = l.entity WHERE l.kind = 'suspended'").fetchall()
+    assert rows and not any(r[0] for r in rows)
+
+
+def test_everyday_questions_find_the_article(web, monkeypatch):
+    async def embed(*_):
+        raise ai.AIError("no network in tests")
+    monkeypatch.setattr(ai, "embed", embed)
+    search._vectors.clear()
+    found = web.portal.call(search.passages, "definition of owning: 50 % or more of the proprietary rights")
+    assert "Article 1(i)" in [r["place"] for r in found]  # keyword search works alone when the AI service is down

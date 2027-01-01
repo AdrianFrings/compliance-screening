@@ -23,7 +23,7 @@ export function Architecture({ world, onClose, onResults }: { world: World; onCl
         <div className="a-row">
           <Box title="Public data">{n(world.counts.companies)} companies and {n(world.counts.links)} stakes, EU lists, legal texts and rulings</Box>
           <Arrow />
-          <Box title="Clean and embed" by="AI">Names of unlisted people removed. {n(world.counts.passages)} text passages turned into vectors</Box>
+          <Box title="Prepare" by="AI">Names of unlisted people removed. The AI writes everyday questions for each legal passage, {n(world.counts.passages)} passages become vectors</Box>
           <Arrow />
           <Box title="Store" by="Database">Postgres holds the owners as a graph and the texts with pgvector</Box>
         </div>
@@ -42,7 +42,7 @@ export function Architecture({ world, onClose, onResults }: { world: World; onCl
           <Arrow />
           <Box title="4. Collect the evidence" by="Database">Documents about the company, the EU’s reasons for listing its owners</Box>
           <Arrow />
-          <Box title="5. Find the rule" by="Database">Search by meaning and by keywords in {n(world.counts.documents)} documents</Box>
+          <Box title="5. Find the rule" by="Database">Search by meaning and by keywords in regulations, guidance and rulings</Box>
         </div>
         <Arrow />
         <div className="a-loop">

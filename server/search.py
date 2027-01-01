@@ -45,7 +45,8 @@ async def companies(query, limit=8):
         old = best.get(r["id"])
         if not old or r["match"] > old["match"]:
             best[r["id"]] = r
-    order = sorted(best.values(), key=lambda r: (round(r["match"], 2), r["has_owners"] or r["frozen"], -len(r["label"])), reverse=True)
+    # equally good matches: a listed company first, so it isn't overlooked, then one with known owners
+    order = sorted(best.values(), key=lambda r: (round(r["match"], 2), r["frozen"], r["has_owners"], -len(r["label"])), reverse=True)
     top = order[0]["match"] if order else 0
     return [{**r, "match": round(r["match"], 3), "exact": r["match"] == 1} for r in order[:limit] if r["match"] > max(0.55, top - 0.35)]
 
@@ -65,6 +66,28 @@ async def above(company, steps=config.MAX_STEPS):
 FIELDS = "p.id, p.document, p.place, p.body, d.title, d.short, d.kind, d.publisher, d.date, d.version, d.url, d.about"
 KINDS = {"rules": ["law", "guidance", "ruling"], "facts": ["listing", "note"]}
 _vectors = {}
+WORDS_WEIGHT = 0.3  # meaning finds everyday questions better, words find names, numbers and legal terms
+
+SIMPLE = "SELECT {fields} FROM passage p JOIN document d ON d.id = p.document WHERE {where} ORDER BY p.embedding <=> %(v)s::vector LIMIT 30"
+# A passage is as close as its text or the closest of its everyday questions.
+NEAREST = """
+WITH close AS (
+    SELECT id, min(far) AS far FROM (
+        SELECT id, embedding <=> %(v)s::vector AS far FROM passage
+        UNION ALL SELECT passage, embedding <=> %(v)s::vector FROM question) x GROUP BY id)
+SELECT {fields} FROM close JOIN passage p ON p.id = close.id JOIN document d ON d.id = p.document WHERE {where} ORDER BY close.far LIMIT 30
+"""
+# BM25: a rare word counts more than a common one such as "company", and long passages get no bonus for their length.
+KEYWORDS = """
+WITH q AS (SELECT DISTINCT lexeme FROM unnest(to_tsvector('english', %(q)s) || to_tsvector('german', %(q)s))),
+pool AS (SELECT p.id, p.words, length(p.words) AS size FROM passage p JOIN document d ON d.id = p.document WHERE {where}),
+total AS (SELECT count(*) AS n, avg(size) AS size FROM pool),
+hit AS (SELECT pool.id, pool.size, cardinality(u.positions) AS times, count(*) OVER (PARTITION BY u.lexeme) AS spread
+        FROM pool, unnest(pool.words) u WHERE u.lexeme IN (SELECT lexeme FROM q)),
+best AS (SELECT hit.id, sum(ln(1 + (total.n - spread + 0.5) / (spread + 0.5)) * times * 2.2 / (times + 1.2 * (0.25 + 0.75 * hit.size / total.size))) AS score
+         FROM hit, total GROUP BY hit.id ORDER BY score DESC LIMIT 30)
+SELECT {fields} FROM best JOIN passage p ON p.id = best.id JOIN document d ON d.id = p.document ORDER BY best.score DESC
+"""
 
 
 async def passages(query, limit=6, kinds="rules", about=None, basic=False, trace=None):
@@ -84,20 +107,15 @@ async def passages(query, limit=6, kinds="rules", about=None, basic=False, trace
     where, values = "d.kind = ANY(%(kinds)s)", {"kinds": KINDS.get(kinds) or [*KINDS["rules"], *KINDS["facts"]], "v": vector, "about": about}
     if about is not None:
         where += " AND d.about && %(about)s"
-    values["w"] = " OR ".join(dict.fromkeys(re.findall(r"\w{2,}", query.lower())))
-    near = [] if not vector else await rows(
-        f"SELECT {FIELDS} FROM passage p JOIN document d ON d.id = p.document WHERE {where} ORDER BY p.embedding <=> %(v)s::vector LIMIT 30", values)
+    near = [] if not vector else await rows((SIMPLE if basic else NEAREST).format(fields=FIELDS, where=where), values)
     if basic:
         return near[:limit]
-    same = await rows(
-        f"""SELECT {FIELDS} FROM passage p JOIN document d ON d.id = p.document,
-            (SELECT websearch_to_tsquery('english', %(w)s) || websearch_to_tsquery('german', %(w)s) AS q) x
-            WHERE {where} AND p.words @@ x.q ORDER BY ts_rank_cd(p.words, x.q, 1) DESC LIMIT 30""", values)
+    same = await rows(KEYWORDS.format(fields=FIELDS, where=where), {**values, "q": query})
     score, found = {}, {}
-    for ranked in (near, same):
+    for ranked, weight in ((near, 1), (same, WORDS_WEIGHT)):
         for rank, r in enumerate(ranked):
             found[r["id"]] = r
-            score[r["id"]] = score.get(r["id"], 0) + 1 / (20 + rank)
+            score[r["id"]] = score.get(r["id"], 0) + weight / (20 + rank)
     for i, r in found.items():
         # the law decides, guidance and rulings explain it, and a ruling's background isn't the court's view
         score[i] *= 0.6 if r["place"].endswith("background") else 1.15 if r["kind"] in ("law", "note") else 1

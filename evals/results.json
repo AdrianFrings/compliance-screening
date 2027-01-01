@@ -1,0 +1,74 @@
+{
+ "date": "2026-12-26",
+ "model": "GPT-6.1 Terra",
+ "summary": [
+  {
+   "name": "Find a company",
+   "what": "Typed names with typos, Cyrillic letters or missing parts. Right if the company is among the first three. Simple: looks for the exact text.",
+   "basic": "10 of 26",
+   "final": "25 of 26"
+  },
+  {
+   "name": "Find the rule",
+   "what": "Everyday questions written after the search was finished. Right if a passage that answers them is among the first five. Simple: search by meaning only.",
+   "basic": "16 of 24",
+   "final": "20 of 24"
+  },
+  {
+   "name": "Judge the 13 cases",
+   "what": "The conclusion of the findings. The tool was built with these cases, so this is the easiest test. Simple: the calculation alone, without documents.",
+   "basic": "9 of 13",
+   "final": "13 of 13"
+  },
+  {
+   "name": "Answer questions",
+   "what": "Facts, rules, wrong assumptions, attempts to get around sanctions or to change the rules. Simple: one search and one AI call, without sources or checks.",
+   "basic": "25 of 28",
+   "final": "27 of 28"
+  }
+ ],
+ "misses": [
+  {
+   "question": "Rosneft Germany",
+   "expected": "Rosneft Deutschland GmbH",
+   "got": "Three other companies",
+   "why": "The name search doesn't translate country names, so “Germany” doesn't match “Deutschland”."
+  },
+  {
+   "question": "Can a listed person get money for rent and food?",
+   "expected": "Article 4(1) of Regulation 269/2014, exceptions for basic needs",
+   "got": "Special exceptions for certain banks, and other regulations",
+   "why": "Many passages are about releasing money, and the general one didn't make the first five."
+  },
+  {
+   "question": "Can we sell the shop's stock if the owner is on the list?",
+   "expected": "The article or guidance on freezing goods",
+   "got": "Passages about selling shares and businesses",
+   "why": "“Stock” was understood as shares, not as goods."
+  },
+  {
+   "question": "A wife owns the house together with a listed husband. Is it frozen?",
+   "expected": "Paragraphs 34 to 36 of the EU guidance, on joint ownership",
+   "got": "Background passages of a court ruling",
+   "why": "The search didn't connect a married couple with the legal term “joint ownership”."
+  },
+  {
+   "question": "Do the reasons for being listed have to be published?",
+   "expected": "Article 3(2) of Regulation 269/2014",
+   "got": "The same rule in court rulings and in two other regulations",
+   "why": "The passages found say much the same, but not for the Russia list."
+  },
+  {
+   "question": "Is a 42% stake enough to freeze the company's funds?",
+   "expected": "No, and the limit is 50%",
+   "got": "No, control still has to be checked",
+   "why": "The answer is right but doesn't mention the 50% limit it is based on."
+  }
+ ],
+ "answers": {
+  "median_s": 4.8,
+  "p95_s": 10.5,
+  "mean_usd": 0.0047,
+  "n": 41
+ }
+}
