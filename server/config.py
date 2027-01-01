@@ -25,6 +25,8 @@ STRONG_MODEL = os.environ.get("STRONG_MODEL", "openai/gpt-6.1-terra")  # writes 
 EFFORT = os.environ.get("EFFORT", "low")  # how long the model thinks
 FAST_MODEL = os.environ.get("FAST_MODEL", "openai/gpt-6-luna")  # picks passages, reads questions
 EMBED_MODEL = os.environ.get("EMBED_MODEL", "intfloat/multilingual-e5-large")
+EMBED_FOLDER = os.environ.get("EMBED_FOLDER", "")  # the same model as an ONNX file on this machine, see server/local.py
+CANDIDATES = int(os.environ.get("CANDIDATES", "20"))  # passages the small AI chooses from
 
 TRUST_PROXY = os.environ.get("TRUST_PROXY", "0") == "1"
 VISITOR_LIMIT_USD = float(os.environ.get("VISITOR_LIMIT_USD", "0.50"))

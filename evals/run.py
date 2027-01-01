@@ -20,7 +20,7 @@ RESULTS = config.ROOT / "evals/results.json"
 NAME = "GPT-6 Luna"
 ABOUT = {
     "names": ("Entity matching", "26 queries with typos, Cyrillic and missing parts, hit in the top 3. Baseline: ILIKE on the raw text. Now: pg_trgm on a phonetic key, reranked by string similarity."),
-    "rules": ("Rule retrieval", "24 everyday questions with reference passages. Baseline: top 5 by cosine distance. Now: two hybrid searches and reranking, top 4. Range over five runs, because the reranker is not deterministic."),
+    "rules": ("Rule retrieval", "24 everyday questions with reference passages. Baseline: top 5 by cosine distance. Now: two hybrid searches and reranking, top 4. Range over five runs, because the planning call words the legal query differently each time."),
     "cases": ("Case verdicts", "The 13 practice cases, written by GPT-6.1 Terra. Baseline: the 50% calculation alone. Now: with legal texts and documents. These cases were used during development."),
     "questions": ("Regression questions", "41 questions with regex checks, including prompt injection and evasion attempts. Baseline: top 5 passages and one call, no tools and no check. Now: the full pipeline."),
 }
@@ -49,8 +49,14 @@ async def rules():
         (final, _), basic = await search.rules(query, plan["rule_query"] or query), await search.passages(query, 5, basic=True)
         return query, wanted, final, right(final, wanted), right(basic, wanted)
 
+    gate = asyncio.Semaphore(4)
+
+    async def gated(x):
+        async with gate:
+            return await one(*x)
+
     async def once():
-        return await asyncio.gather(*(one(*x) for x in sets.RULES))
+        return await asyncio.gather(*map(gated, sets.RULES))
 
     repeats = [await once() for _ in range(5)]
     scores = sorted(sum(d[3] for d in done) for done in repeats)

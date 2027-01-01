@@ -333,6 +333,8 @@ thead th{color:var(--soft);font-size:13px}
 .results ul{padding-left:21px;margin-top:8px}
 .results .chart{table-layout:fixed}
 .results table+p{margin-top:12px}
+.results .effect{table-layout:fixed}
+.results .effect td{vertical-align:top}
 .chart th.plot{width:22%}
 .chart th:nth-child(3){width:96px}
 .chart th:nth-child(4){width:92px}

@@ -98,3 +98,19 @@ def quote(answer, passage, limit=320):
     if best + 1 < len(parts) and len(out) + len(parts[best + 1]) < limit and rank(parts[best + 1]) > 1:
         out += " " + re.sub(r"\s+", " ", parts[best + 1])
     return out if len(out) <= limit else out[:limit].rsplit(" ", 1)[0] + " …"
+
+
+FREEZE = re.compile(r"\b(?:frozen|freez\w*|block(?:s|ed)?|eingefroren|einfrier\w*|gesperrt|50 ?%[ -]?(?:rule|regel))\b", re.I)
+TURNED = re.compile(r"\b(?:not|nicht|kein\w*|never|without|exempt\w*|unless)\b|n['’]t\b", re.I)
+
+
+def wrong_way(text, question, status):
+    """The first word against the calculation: "Yes" to "is it frozen?" although no listed owner reaches 50%, or "No" although one does.
+
+    Only for plain questions about one company. "So it isn't frozen, right?" can be answered either way.
+    """
+    start = re.match(r"\W*(yes|ja|no|nein)\b", text, re.I)
+    if not start or not FREEZE.search(question) or TURNED.search(question):
+        return False
+    yes = start[1].lower() in ("yes", "ja")
+    return status in ("below", "none", "no_owners") if yes else status in ("owned", "listed")

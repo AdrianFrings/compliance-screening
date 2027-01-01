@@ -256,5 +256,52 @@
    }
   }
  ],
- "spent": 3.88
+ "fresh": {
+  "questions": 40,
+  "old": {
+   "right": 0.9125,
+   "runs": 4,
+   "usd": 0.000354,
+   "median_s": 3.3,
+   "p95_s": 7.1,
+   "search_s": 1.87
+  },
+  "new": {
+   "right": 0.90625,
+   "runs": 4,
+   "usd": 0.000416,
+   "median_s": 3.4,
+   "p95_s": 6.8,
+   "search_s": 0.91
+  },
+  "test": {
+   "better": 4,
+   "worse": 7,
+   "p": 0.5488
+  }
+ },
+ "round_two": {
+  "before": {
+   "right": 0.90625,
+   "runs": 2,
+   "usd": 0.000433,
+   "median_s": 3.7,
+   "p95_s": 9.1,
+   "search_s": 1.88
+  },
+  "after": {
+   "right": 0.94375,
+   "runs": 2,
+   "usd": 0.000517,
+   "median_s": 2.8,
+   "p95_s": 6.6,
+   "search_s": 0.7
+  },
+  "test": {
+   "better": 7,
+   "worse": 4,
+   "p": 0.5488
+  }
+ },
+ "spent": 4.92
 }

@@ -12,14 +12,14 @@ Demo, not legal advice. The app runs locally and is not online yet.
 3. **Follow the owners:** one recursive SQL query, up to six steps.
 4. **Collect the evidence:** revenue, staff, industry, holdings, public documents.
 5. **Add up the shares:** plain code, never the AI. Only if the question is about sanctions.
-6. **Find the rule:** two searches by meaning and keywords in EU regulations, guidance and court rulings. A small AI picks from the best 16 passages. Also only for sanctions.
+6. **Find the rule:** two searches by meaning and keywords in EU regulations, guidance and court rulings. A small AI picks from the best 20 passages. Also only for sanctions.
 7. **Ask the AI:** it answers from these sources. It can search again or look up another company.
 8. **Check every claim:** code checks sources, numbers and names. Failed drafts go back to the AI.
 
 There are also 13 practice cases: the visitor decides first whether a company's funds are frozen, then compares.
 
 ## Test results
-40 held-out questions, two runs per version. Before: baseline pipeline with GPT-6.1 Terra. Now: current pipeline with GPT-6 Luna. Paired sign test on accuracy: 6 questions better, 5 worse, p = 1.00.
+40 held-out questions, two runs per version. Before: baseline pipeline with GPT-6.1 Terra. Now: pipeline after the first round with GPT-6 Luna. Paired sign test on accuracy: 6 questions better, 5 worse, p = 1.00.
 
 | | Before | Now |
 |---|---|---|
@@ -42,6 +42,18 @@ Luna from baseline to last row: 28 questions better, 3 worse, p < 0.001. No sing
 
 Rejected: embedding timeout of 2.5 s (86%), reasoning effort medium (91%, $0.71), cascade to Terra after `not_found` or a failed check (91%, $0.62).
 
+### Second round
+40 new held-out questions, written before the changes, four runs per version: accuracy 91% before and 91% after (4 better, 7 worse, p = 0.55). The 80 development questions went from 91% to 94% (p = 0.55). The round removed single failures. It did not raise the average.
+
+| Change | Effect |
+|---|---|
+| Verdict check: a draft whose first word contradicts the 50% calculation goes back to the model (added after the held-out runs) | 9 of 2,018 recorded answers flagged, all with a wrong first word. Live: 10 of 32 drafts caught, no wrong verdict left |
+| Local embeddings: e5-large as 8-bit ONNX on two server cores | Search step p50 from 1.9 to 0.9 s, total p50 unchanged at 3.4 s |
+| 20 instead of 16 candidates for the reranker | Reference passage among them: 125 instead of 122 of 129 |
+| Richer context: country of owners, regulation and date of their listing | Cost per 1,000 answers from $0.35 to $0.42 |
+
+Rejected: notes before the answer (92%, without them 94%), a second legal query (124 instead of 125 of 129), local rerankers (77 to 80 of 89 hits, Luna 85).
+
 Limits:
 - Claude Haiku 5.5 grades with a reference answer. A second reading by Claude Opus agreed on 25 of 30 answers; the five others were rejected by the grader.
 - The unchanged Luna baseline ranged from 66% to 80% over three runs.
@@ -52,8 +64,8 @@ Component tests:
 
 | Component | Baseline | Now |
 |---|---|---|
-| Entity matching | 10 of 26 | **25 of 26** |
-| Rule retrieval, five runs | 16 of 24 | **22 to 24 of 24** |
+| Entity matching | 10 of 26 | **26 of 26** |
+| Rule retrieval, five runs | 16 of 24 | **23 to 24 of 24** |
 | Case verdicts | 9 of 13 | **13 of 13** |
 | Regression questions | 28 of 41 | **40 of 41** |
 
@@ -83,6 +95,20 @@ uv run python -m evals.cases --save                           # records the find
 uv run python checks/recount.py path/to/entities.ftm.json     # second calculation from the raw file
 ```
 The raw file is the OpenSanctions "default" collection of 26 December 2026 (`entities.ftm.json`, 2.6 GB). It is not in Git. Its licence is CC BY-NC 4.0.
+
+## Run it on a server
+Two containers with fixed limits (app 1.5 GB, database 768 MB). The app listens on `127.0.0.1:8095` only, the database is not reachable from outside.
+```sh
+# next to compose.yaml: .env with DB_PASSWORD and APP_DB_PASSWORD, secrets/openrouter_key (readable for user 10001),
+# data/ from the import, and models/e5 with model.onnx and tokenizer.json:
+#   huggingface.co/intfloat/multilingual-e5-large, onnx/model_qint8_avx512_vnni.onnx (needs AVX-512 VNNI)
+docker compose build app
+docker compose up -d db
+docker compose run --rm tools python -m server.load           # about 90 seconds on two cores
+docker compose up -d app
+ssh -L 8095:127.0.0.1:8095 SERVER                             # then open http://localhost:8095
+```
+Without `EMBED_FOLDER` the vectors come from OpenRouter.
 
 ## How the calculation works
 - **50% or more counts.** Shares of several listed owners are added up.

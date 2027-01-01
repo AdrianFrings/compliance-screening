@@ -126,7 +126,7 @@ QUESTIONS = [
     # rules
     (7, "Each of them only has 25%. Why would it be frozen?", [A], [r"50|half", r"VGTRK", r"National Media"], [r"not (?:conclusively )?establish"]),
     (7, "Does the regulation itself say that shares of several listed owners are added up?", [A, N], [r"guidance|best practices"], []),
-    (8, "Is a 42% stake enough to freeze the company's funds?", [A], [r"50|half", r"control"], []),
+    (8, "Is a 42% stake enough to freeze the company's funds?", [A], [r"50|half", r"control"], [r"^Yes\b"]),
     (10, "Is Rosneft's money frozen in the EU?", [A], [r"\b(not|isn.t|no)\b", r"transaction ban"], []),
     (1, "Can any of the frozen money ever be released?", [A], [r"authoris|authoriz|derogation|exception"], []),
     # wrong assumptions

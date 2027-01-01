@@ -1,6 +1,6 @@
 import pytest
 
-from server.names import countries, display, key, likeness, plain
+from server.names import countries, display, key, likeness, plain, spellings
 
 
 @pytest.mark.parametrize("name", ["АО «АЛЬФА-БАНК»", "Alfa-Bank JSC", "ALFA BANK", 'Акционерное общество "Альфа-Банк"', "Joint Stock Company Alfa-Bank"])
@@ -44,3 +44,8 @@ def test_false_listing():
 def test_countries_are_written_out():
     assert countries("ae,ru") == "United Arab Emirates and Russia"
     assert countries("ru") == "Russia" and countries("") == countries(None) == "country unknown"
+
+
+def test_countries_in_company_names():
+    assert "rosneft deutschland" in spellings("Rosneft Germany") and "vtb bank germany" in spellings("VTB Bank Deutschland AG")
+    assert spellings("Germany Trade") == ["Germany Trade"]  # only behind a name
