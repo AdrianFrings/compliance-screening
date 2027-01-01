@@ -1,0 +1,260 @@
+{
+ "practice": 80,
+ "locked": 40,
+ "old": {
+  "right": 0.875,
+  "hit": 0.94444,
+  "usd": 0.004533,
+  "median_s": 5.2,
+  "p95_s": 17.3,
+  "runs": 2,
+  "plan_usd": 0.000633,
+  "answer_usd": 0.0039,
+  "rerank_usd": 0.0,
+  "calls": 1.86,
+  "tokens_in": 4500,
+  "tokens_out": 173
+ },
+ "new": {
+  "right": 0.8875,
+  "hit": 1.0,
+  "usd": 0.000486,
+  "median_s": 3.3,
+  "p95_s": 9.1,
+  "runs": 2,
+  "plan_usd": 5.8e-05,
+  "answer_usd": 0.000236,
+  "rerank_usd": 0.000193,
+  "calls": 1.21,
+  "tokens_in": 2782,
+  "tokens_out": 141
+ },
+ "test": {
+  "better": 6,
+  "worse": 5,
+  "p": 1
+ },
+ "together": {
+  "better": 28,
+  "worse": 3,
+  "p": 0.0
+ },
+ "steps": [
+  {
+   "right": 0.8875,
+   "hit": 0.80769,
+   "usd": 0.004269,
+   "median_s": 5.9,
+   "p95_s": 15.6,
+   "runs": 2,
+   "plan_usd": 0.000599,
+   "answer_usd": 0.00367,
+   "rerank_usd": 0.0,
+   "calls": 1.89,
+   "tokens_in": 4713,
+   "tokens_out": 178
+  },
+  {
+   "right": 0.74583,
+   "hit": 0.66667,
+   "usd": 0.000341,
+   "median_s": 2.9,
+   "p95_s": 9.6,
+   "runs": 3,
+   "plan_usd": 5e-05,
+   "answer_usd": 0.000291,
+   "rerank_usd": 0,
+   "calls": 1.42,
+   "tokens_in": 3116,
+   "tokens_out": 149
+  },
+  {
+   "right": 0.75625,
+   "hit": 0.88462,
+   "usd": 0.000467,
+   "median_s": 3.8,
+   "p95_s": 10.6,
+   "runs": 2,
+   "plan_usd": 5.1e-05,
+   "answer_usd": 0.000235,
+   "rerank_usd": 0.000181,
+   "calls": 1.41,
+   "tokens_in": 2857,
+   "tokens_out": 148
+  },
+  {
+   "right": 0.85417,
+   "hit": 0.89744,
+   "usd": 0.000448,
+   "median_s": 3.2,
+   "p95_s": 8.0,
+   "runs": 3,
+   "plan_usd": 5.7e-05,
+   "answer_usd": 0.000237,
+   "rerank_usd": 0.000155,
+   "calls": 1.25,
+   "tokens_in": 2674,
+   "tokens_out": 132
+  },
+  {
+   "right": 0.9125,
+   "hit": 0.97436,
+   "usd": 0.000446,
+   "median_s": 3.4,
+   "p95_s": 8.3,
+   "runs": 3,
+   "plan_usd": 5.7e-05,
+   "answer_usd": 0.000218,
+   "rerank_usd": 0.000171,
+   "calls": 1.32,
+   "tokens_in": 3073,
+   "tokens_out": 153
+  },
+  {
+   "right": 0.90625,
+   "hit": 0.92308,
+   "usd": 0.000433,
+   "median_s": 3.7,
+   "p95_s": 9.1,
+   "runs": 2,
+   "plan_usd": 5.8e-05,
+   "answer_usd": 0.000205,
+   "rerank_usd": 0.00017,
+   "calls": 1.41,
+   "tokens_in": 3286,
+   "tokens_out": 164
+  }
+ ],
+ "models": [
+  {
+   "name": "GPT-6 Luna",
+   "before": {
+    "right": 0.74583,
+    "hit": 0.66667,
+    "usd": 0.000341,
+    "median_s": 2.9,
+    "p95_s": 9.6,
+    "runs": 3,
+    "plan_usd": 5e-05,
+    "answer_usd": 0.000291,
+    "rerank_usd": 0,
+    "calls": 1.42,
+    "tokens_in": 3116,
+    "tokens_out": 149
+   },
+   "after": {
+    "right": 0.90625,
+    "hit": 0.92308,
+    "usd": 0.000433,
+    "median_s": 3.7,
+    "p95_s": 9.1,
+    "runs": 2,
+    "plan_usd": 5.8e-05,
+    "answer_usd": 0.000205,
+    "rerank_usd": 0.00017,
+    "calls": 1.41,
+    "tokens_in": 3286,
+    "tokens_out": 164
+   }
+  },
+  {
+   "name": "Mistral 5 Flash",
+   "before": null,
+   "after": {
+    "right": 0.9375,
+    "hit": 0.92308,
+    "usd": 0.000879,
+    "median_s": 4.8,
+    "p95_s": 17.7,
+    "runs": 1,
+    "plan_usd": 5.8e-05,
+    "answer_usd": 0.000583,
+    "rerank_usd": 0.000238,
+    "calls": 1.74,
+    "tokens_in": 5122,
+    "tokens_out": 592
+   }
+  },
+  {
+   "name": "DeepSeek V4.1 Flash",
+   "before": null,
+   "after": {
+    "right": 0.95,
+    "hit": 1.0,
+    "usd": 0.000904,
+    "median_s": 5.0,
+    "p95_s": 21.5,
+    "runs": 1,
+    "plan_usd": 5.8e-05,
+    "answer_usd": 0.000558,
+    "rerank_usd": 0.000288,
+    "calls": 2.26,
+    "tokens_in": 7606,
+    "tokens_out": 894
+   }
+  },
+  {
+   "name": "Claude Haiku 5.5",
+   "before": {
+    "right": 0.8375,
+    "hit": 0.53846,
+    "usd": 0.001267,
+    "median_s": 7.4,
+    "p95_s": 13.8,
+    "runs": 1,
+    "plan_usd": 0.000176,
+    "answer_usd": 0.001091,
+    "rerank_usd": 0.0,
+    "calls": 1.45,
+    "tokens_in": 5594,
+    "tokens_out": 1062
+   },
+   "after": {
+    "right": 0.95,
+    "hit": 1.0,
+    "usd": 0.001381,
+    "median_s": 6.4,
+    "p95_s": 15.1,
+    "runs": 1,
+    "plan_usd": 5.8e-05,
+    "answer_usd": 0.001179,
+    "rerank_usd": 0.000145,
+    "calls": 1.39,
+    "tokens_in": 5896,
+    "tokens_out": 1179
+   }
+  },
+  {
+   "name": "GPT-6.1 Terra",
+   "before": {
+    "right": 0.8875,
+    "hit": 0.80769,
+    "usd": 0.004269,
+    "median_s": 5.9,
+    "p95_s": 15.6,
+    "runs": 2,
+    "plan_usd": 0.000599,
+    "answer_usd": 0.00367,
+    "rerank_usd": 0.0,
+    "calls": 1.89,
+    "tokens_in": 4713,
+    "tokens_out": 178
+   },
+   "after": {
+    "right": 0.9125,
+    "hit": 1.0,
+    "usd": 0.003152,
+    "median_s": 5.3,
+    "p95_s": 16.4,
+    "runs": 1,
+    "plan_usd": 5.8e-05,
+    "answer_usd": 0.0029,
+    "rerank_usd": 0.000195,
+    "calls": 1.73,
+    "tokens_in": 4470,
+    "tokens_out": 174
+   }
+  }
+ ],
+ "spent": 3.88
+}

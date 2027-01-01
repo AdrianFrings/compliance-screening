@@ -61,7 +61,7 @@ def strange_names(text, known_text):
         pairs = re.findall(r"(?<=[a-zäöüß0-9,;)] )([A-ZÄÖÜ][\wäöüß-]{2,}) ([A-ZÄÖÜ][\wäöüß-]{2,})", text)
         return sorted({f"{a} {b}" for a, b in pairs if not {*re.findall(r"\w+", f"{a} {b}".lower())} & there})
     found = re.findall(r"(?<=[a-z0-9,;)\]] )[A-ZÄÖÜ][\wäöüß]{3,}", text)
-    return sorted({w for w in found if w.lower() not in there and w.lower().rstrip("s") not in there})
+    return sorted({w for w in found if w.lower() not in there and re.sub("e?s$", "", w.lower()) not in there})
 
 
 def false_listing(text, unlisted):

@@ -25,6 +25,8 @@ def fake(monkeypatch, db, web):
     replies, seen = [], []
 
     async def chat(messages, tools, *_, usage=None):
+        if tools[0]["function"]["name"] == "pick":  # without a pick the order of the search stays
+            raise ai.AIError("no network in tests")
         seen.append([*messages])
         reply = replies.pop(0)
         if isinstance(reply, Exception):
@@ -50,7 +52,7 @@ def fake(monkeypatch, db, web):
 
 
 def plan(company="", *needs, rule=""):
-    return "plan", {"company": company, "needs": list(needs), "rule_query": rule}
+    return "plan", {"companies": company if isinstance(company, list) else [company] if company else [], "needs": list(needs), "rule_query": rule}
 
 
 def ask(web, company, question=None):
@@ -130,6 +132,14 @@ def test_question_about_another_company(web, fake):
     assert ask.opened == [] and next(s for s in steps if s["kind"] == "match")["data"]["hits"][0]["listed"]
     assert next(s for s in steps if s["kind"] == "ai")["data"]["why"] == ["To compare."]
     assert a["outcome"] == "not_found"
+
+
+def test_a_comparison_collects_both_companies(web, fake):
+    fake[0].extend([plan(["Bayer", "BASF"], "business"), ("give_answer", {"outcome": "not_found", "text": "The data doesn't say."})])
+    _, reply = ask(web, None, "Which is older, Bayer or BASF?")
+    assert reply["outcome"] == "not_found"
+    material = fake[1][1][-1]["content"]
+    assert "Founded: 1863" in material and "Founded: 1865" in material
 
 
 def test_unknown_company(web, fake):

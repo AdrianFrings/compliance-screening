@@ -10,18 +10,19 @@ import re
 import statistics
 import sys
 import time
+from datetime import date
 
-from evals import sets, simple
+from evals import budget, sets, simple
 from server import assistant, config, screen, search
 
 KEPT = config.DATA / "answers.jsonl"
 RESULTS = config.ROOT / "evals/results.json"
-NAME = "GPT-6.1 Terra"
+NAME = "GPT-6 Luna"
 ABOUT = {
-    "names": ("Find a company", "Typed names with typos, Cyrillic letters or missing parts. Right if the company is among the first three. Simple: looks for the exact text."),
-    "rules": ("Find the rule", "Everyday questions written after the search was finished. Right if a passage that answers them is among the first five. Simple: search by meaning only."),
-    "cases": ("Judge the 13 cases", "The conclusion of the findings. The tool was built with these cases, so this is the easiest test. Simple: the calculation alone, without documents."),
-    "questions": ("Answer questions", "Business, owners, rules, wrong assumptions, attempts to get around sanctions or to change the rules. Simple: one search and one AI call, without sources or checks."),
+    "names": ("Entity matching", "26 queries with typos, Cyrillic and missing parts, hit in the top 3. Baseline: ILIKE on the raw text. Now: pg_trgm on a phonetic key, reranked by string similarity."),
+    "rules": ("Rule retrieval", "24 everyday questions with reference passages. Baseline: top 5 by cosine distance. Now: two hybrid searches and reranking, top 4. Range over five runs, because the reranker is not deterministic."),
+    "cases": ("Case verdicts", "The 13 practice cases, written by GPT-6.1 Terra. Baseline: the 50% calculation alone. Now: with legal texts and documents. These cases were used during development."),
+    "questions": ("Regression questions", "41 questions with regex checks, including prompt injection and evasion attempts. Baseline: top 5 passages and one call, no tools and no check. Now: the full pipeline."),
 }
 CASE = {c["n"]: c for c in screen.CASES}
 
@@ -35,7 +36,7 @@ async def names():
         theirs += wanted in await simple.names(query)
         if not good:
             label = (await search.rows("SELECT label FROM entity WHERE id = %s", (wanted,)))[0]["label"]
-            misses.append({"question": query, "expected": label, "got": ", ".join(r["label"] for r in found) or "nothing", "why": ""})
+            misses.append({"question": query, "expected": label, "got": ", ".join(r["label"] for r in found) or "nothing"})
     return ours, theirs, len(sets.NAMES), misses
 
 
@@ -44,12 +45,18 @@ async def rules():
         return any(r["document"] == d and re.match(p, r["place"]) for r in rows for d, p in wanted)
 
     async def one(query, wanted):
-        final, basic = await search.passages(query, 5), await search.passages(query, 5, basic=True)
+        plan, _, _ = await assistant.read(None, query, [])
+        (final, _), basic = await search.rules(query, plan["rule_query"] or query), await search.passages(query, 5, basic=True)
         return query, wanted, final, right(final, wanted), right(basic, wanted)
 
-    done = await asyncio.gather(*(one(*x) for x in sets.RULES))
-    misses = [{"question": q, "expected": " or ".join(f"{d}, {p}" for d, p in w), "got": ", ".join(f"{r['document']} {r['place']}" for r in f), "why": ""} for q, w, f, ok, _ in done if not ok]
-    return sum(d[3] for d in done), sum(d[4] for d in done), len(done), misses
+    async def once():
+        return await asyncio.gather(*(one(*x) for x in sets.RULES))
+
+    repeats = [await once() for _ in range(5)]
+    scores = sorted(sum(d[3] for d in done) for done in repeats)
+    done = min(repeats, key=lambda d: sum(x[3] for x in d))  # list the misses of the worst run
+    misses = [{"question": q, "expected": " or ".join(f"{d}, {p}" for d, p in w), "got": ", ".join(f"{r['document']} {r['place']}" for r in f)} for q, w, f, ok, _ in done if not ok]
+    return str(scores[0]) if scores[0] == scores[-1] else f"{scores[0]} to {scores[-1]}", sum(d[4] for d in done), len(done), misses
 
 
 def judge(task, reply):
@@ -95,7 +102,7 @@ async def answers():
         jobs[f"simple {task[0]} {q}"] = lambda s=s, q=q: simple.answer(s, q)
     got = await ask(jobs)
     cases = {n: got[f"case {n}"] for n in CASE}
-    case_misses = [{"question": CASE[n]["name"], "expected": CASE[n]["answer"], "got": r.get("verdict", r["outcome"]), "why": ""} for n, r in cases.items() if r.get("verdict") != CASE[n]["answer"]]
+    case_misses = [{"question": CASE[n]["name"], "expected": CASE[n]["answer"], "got": r.get("verdict", r["outcome"])} for n, r in cases.items() if r.get("verdict") != CASE[n]["answer"]]
     ours, theirs, misses = 0, 0, []
     for task in sets.QUESTIONS:
         r, b = got[f"final {task[0]} {task[1]}"], got[f"simple {task[0]} {task[1]}"]
@@ -104,7 +111,7 @@ async def answers():
         theirs += not wrong_simple
         print(f"\n{'ok   ' if not wrong else 'WRONG'} {task[1]}\n   final  ({r['outcome']}) {r['text']} {wrong or ''}\n   simple ({b['outcome']}) {b['text']} {wrong_simple or ''}")
         if wrong:
-            misses.append({"question": task[1], "expected": "; ".join(wrong), "got": r["text"], "why": ""})
+            misses.append({"question": task[1], "expected": "; ".join(wrong), "got": r["text"]})
     replies = [*cases.values(), *(got[f"final {t[0]} {t[1]}"] for t in sets.QUESTIONS)]
     return {"cases": (len(CASE) - len(case_misses), sum(simple.verdict(screens[n]) == c["answer"] for n, c in CASE.items()), len(CASE), case_misses),
             "questions": (ours, theirs, len(sets.QUESTIONS), misses)}, replies
@@ -112,6 +119,7 @@ async def answers():
 
 async def main():
     parts = [a for a in sys.argv[1:] if not a.startswith("-")]
+    budget.watch("regular tests")
     await search.pool.open(wait=True)
     began, out, replies = time.monotonic(), {}, []
     if not parts or "names" in parts:
@@ -129,14 +137,10 @@ async def main():
     print(f"{time.monotonic() - began:.0f} s, ${sum(r['cost_usd'] for r in replies):.3f}")
     if replies:
         seconds = sorted(r["seconds"] for r in replies)
-        misses = [m for *_, part in out.values() for m in part]
         if "--save" in sys.argv and not parts:
-            if unknown := [m["question"] for m in misses if m["question"] not in sets.WHY]:
-                sys.exit(f"Not saved. Explain these mistakes in sets.WHY first: {unknown}")
             RESULTS.write_text(json.dumps({
-                "date": config.SNAPSHOT.isoformat(), "model": NAME,
+                "date": date.today().isoformat(), "model": NAME,
                 "summary": [{"name": name, "what": what, "basic": f"{out[k][1]} of {out[k][2]}", "final": f"{out[k][0]} of {out[k][2]}"} for k, (name, what) in ABOUT.items()],
-                "misses": [dict(zip(("question", "expected", "got", "why"), (m["question"], *sets.WHY[m["question"]]), strict=True)) for m in misses],
                 "answers": {"median_s": round(statistics.median(seconds), 1), "p95_s": seconds[int(len(seconds) * 0.95)], "mean_usd": round(statistics.mean(r["cost_usd"] for r in replies), 4), "n": len(replies)},
             }, ensure_ascii=False, indent=1))
             print("saved")

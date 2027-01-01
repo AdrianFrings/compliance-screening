@@ -8,7 +8,7 @@ import json
 import sys
 
 from server import assistant, screen, search
-from server.config import MODEL, ROOT, SNAPSHOT
+from server.config import ROOT, SNAPSHOT, STRONG_MODEL
 
 
 async def one(case, gate):
@@ -43,7 +43,7 @@ async def main():
             saved[case["id"]] = {"reply": {k: v for k, v in r.items() if k != "_seen"}, "steps": steps}
     print(f"\n{right} of {len(done)} right, ${sum(r['cost_usd'] for *_, r in done):.3f}")
     if "--save" in sys.argv and right == len(screen.CASES):
-        (ROOT / "cases/findings.json").write_text(json.dumps({"date": SNAPSHOT.isoformat(), "model": MODEL, "findings": saved}, ensure_ascii=False, indent=1))
+        (ROOT / "cases/findings.json").write_text(json.dumps({"date": SNAPSHOT.isoformat(), "model": STRONG_MODEL, "findings": saved}, ensure_ascii=False, indent=1))
         print("saved")
 
 

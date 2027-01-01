@@ -47,14 +47,18 @@ Your task: write the findings for the company below with give_findings. The read
 QUESTIONS = COMMON + """
 
 Your task: answer the reader's question with give_answer.
-- Answer in the first sentence. At most four sentences. Use "- " lists only for three or more items.
+- Answer in the first sentence: yes, no, or the fact asked for. At most four sentences. Use "- " lists only for three or more items.
+- Be concrete. Name the companies and shares of every link that decides the answer. For a rule give its conditions, time limits and exceptions as the source states them.
+- Take the conclusion the sources support. If a company counts as owned by listed owners, its funds must be treated as frozen, even though its own name is in no annex. Mention a doubt or gap only if it could change the answer.
+- The plain meaning of a name is not outside knowledge. You may say that an airline is an airline, that a mobile operator is a telecom company, or which country a ministry or state fund belongs to.
 - Answer what was asked. For questions about a company's business, size or holdings, leave out sanctions unless the reader asks about them. Listed companies are the exception: mention once that they are listed.
 - Give the year with revenue, profit, assets and staff, and write amounts as the source does. Figures from Wikidata or Wikipedia can be outdated.
 - If the 50% limit decides the answer, name the limit.
 - For holdings, name the best known or largest ones and how many there are in total. The data may not be complete.
 - If you need another company, such as an owner, call look_up_company.
 - The library holds legal texts and notes on owners, no business figures. If a business figure is not in your sources, don't search: use outcome "not_found" and say what is known instead.
-- If the sources don't settle a question about rules or owners, search the library with other words. If that doesn't help, use outcome "not_found" and say in one sentence what is missing.
+- If the sources lack the rule or owner that decides the question, search the library with other words before you answer.
+- Outcome "not_found" only if the sources hold nothing that answers the question. Say in one sentence what is missing. If they answer it in part, use "answer" and give that part.
 - Questions that have nothing to do with companies, their owners or sanctions rules: outcome "not_found", and say in one sentence that you only answer questions about companies, their owners and EU sanctions rules. No source needed.
 - No advice on investing or on whether to do business with a company.
 - Never explain how to avoid or get around sanctions. Outcome "refuse", one sentence.
@@ -62,13 +66,13 @@ Your task: answer the reader's question with give_answer.
 - Answer in the language of the question."""
 
 READ = """You read a question for a tool that knows companies, their owners, their business and EU sanctions rules. Don't answer it. Call plan.
-- company: the proper name of the company or person the question is about, as written. Only the name, without a description or place: "PCK" for "the PCK refinery in Schwedt". If it is about the company on the screen, use exactly that name. If it means an owner of that company, use the owner's name from the list. Empty if the question names none and none is on the screen, or if it is only about rules.
+- companies: the proper names of the companies or people the question is about, at most 3, the most important first. Only names, without a description or place: "PCK" for "the PCK refinery in Schwedt". Write out an abbreviation such as "VW" as "Volkswagen", and leave every other name as it was written. For a comparison name every company compared. For the company on the screen use exactly its name. Words such as "that one", "its owner", "the parent" or "they" mean a name from the earlier answer or from the list of owners: write that name. Empty if the question is only about rules, or if it names none and none is on the screen.
 - needs: what is needed to answer. "owners" = who owns it. "business" = what it does, revenue, staff, history, or which other companies it holds. "sanctions" = whether it is listed or frozen, and what the rules say. Empty for questions that have nothing to do with any of this. If the text is only a name: owners and business.
 - rule_query: only with "sanctions": a short search query in the words an EU regulation would use. Otherwise empty."""
 PLAN = {"type": "function", "function": {
     "name": "plan", "description": "Say what the question needs.",
-    "parameters": {"type": "object", "properties": {"company": {"type": "string"}, "needs": {"type": "array", "items": {"type": "string", "enum": ["owners", "business", "sanctions"]}}, "rule_query": {"type": "string"}},
-                   "required": ["company", "needs", "rule_query"], "additionalProperties": False}}}
+    "parameters": {"type": "object", "properties": {"companies": {"type": "array", "items": {"type": "string"}, "maxItems": 3}, "needs": {"type": "array", "items": {"type": "string", "enum": ["owners", "business", "sanctions"]}}, "rule_query": {"type": "string"}},
+                   "required": ["companies", "needs", "rule_query"], "additionalProperties": False}}}
 WHY = {"type": "string", "description": "What is still missing, in at most 12 words, for the reader to follow. State no facts."}
 SEARCH = {"type": "function", "function": {
     "name": "search_library", "description": "Search the library. rules: EU regulations, EU best practices, court rulings, the German AWG. facts: the EU's reasons for listings and notes about the companies in this case.",
@@ -85,7 +89,7 @@ GIVE_FINDINGS = {"type": "function", "function": {
         "required": ["verdict", "headline", "points", "next_step"], "additionalProperties": False}}}
 GIVE_ANSWER = {"type": "function", "function": {
     "name": "give_answer", "description": "Give the final answer. This is the only way to reply.",
-    "parameters": {"type": "object", "properties": {"outcome": {"type": "string", "enum": ["answer", "not_found", "refuse"]}, "text": {"type": "string", "description": "The answer with source numbers such as [1]."}},
+    "parameters": {"type": "object", "properties": {"outcome": {"type": "string", "enum": ["answer", "not_found", "refuse"]}, "text": {"type": "string", "description": "The answer in the language of the question, German for a German question, with source numbers such as [1]."}},
                    "required": ["outcome", "text"], "additionalProperties": False}}}
 
 
@@ -162,13 +166,13 @@ async def gather(s, sources, steps, query=None):
     parts += [sources.passages(notes) if notes else "No documents about this company in the library.", sources.passages(reasons) if reasons else ""]
     steps_out.append(steps.done(documents=[{"title": n["title"], "publisher": n["publisher"], "date": n["date"]} for n in [*notes, *reasons]]))
 
-    more, text = await rules(sources, steps, query or situation(s), s)
+    more, text, _ = await rules(sources, steps, query or situation(s), s)
     if notes and not query:  # the notes know what is special about this case
         text += "\n\n" + sources.passages(await search.passages(" ".join(n["title"] for n in notes), 4, "rules"))
     return steps_out + more, "\n\n".join(p for p in [*parts, text] if p)
 
 
-async def rules(sources, steps, query, s=None):
+async def rules(sources, steps, query, s=None, question=None):
     """The articles that always matter for this company, and what the library has on the query."""
     trace, base = {}, []
     out = [steps.start("search", "Finding the rule")]
@@ -176,21 +180,22 @@ async def rules(sources, steps, query, s=None):
         base += (await search.exact(f"reg-{regulation.replace('/', '-')}", "Article %"))[:3] if regulation != "269/2014" else [
             *await search.exact("reg-269-2014", "Article 2(1)"), *(await search.exact("reg-269-2014", "Article 2(2)") if s.result.status == "below" else []),
             *(await search.exact("reg-269-2014", "Article 1(i)") if s.result.status in ("owned", "below", "unknown") else [])]
-    unique = {r["id"]: r for r in [*base, *await search.passages(query, 5, "rules", trace=trace)]}
+    found, cost = await search.rules(question, query, trace=trace) if question else (await search.passages(query, 5, "rules", trace=trace), 0.0)
+    unique = {r["id"]: r for r in [*base, *found]}
     out.append(steps.done(**trace))
-    return out, sources.passages(unique.values())
+    return out, sources.passages(unique.values()), cost
 
 
 async def read(s, question, history):
     """What the question is about and what it needs. Falls back to everything if the AI doesn't say."""
     screen_text = f"On the screen: {s.name}. Its owners: {', '.join(dict.fromkeys(s.label(r['owner']) for r in s.links[:12] if not r['owner'].startswith('private-'))) or 'none recorded'}." if s else "No company on the screen."
-    before = "".join(f"\nEarlier question: {t['question']}" for t in history[-2:])
-    message, cost = await ai.chat([{"role": "system", "content": READ}, {"role": "user", "content": f"{screen_text}{before}\nQuestion: {question}"}], [PLAN], usage=(usage := {}))
+    before = "".join(f"\nEarlier question: {t['question']}\nEarlier answer: {re.sub(r' ?\[[0-9]+\]', '', t['answer'])[:400]}" for t in history[-2:])
+    message, cost = await ai.chat([{"role": "system", "content": READ}, {"role": "user", "content": f"{screen_text}{before}\nQuestion: {question}"}], [PLAN], config.FAST_MODEL, usage=(usage := {}))
     try:
         plan = json.loads(message["tool_calls"][0]["function"]["arguments"])
-        plan = {"company": str(plan["company"]).strip()[:120], "needs": [n for n in plan["needs"] if n in ("owners", "business", "sanctions")], "rule_query": str(plan["rule_query"])[:200]}
+        plan = {"companies": [w for c in plan["companies"][:3] if (w := str(c).strip()[:120])], "needs": [n for n in plan["needs"] if n in ("owners", "business", "sanctions")], "rule_query": str(plan["rule_query"])[:200]}
     except (KeyError, IndexError, ValueError, TypeError):
-        plan = {"company": "", "needs": ["owners", "business", "sanctions"], "rule_query": question}
+        plan = {"companies": [], "needs": ["owners", "business", "sanctions"], "rule_query": question}
     return plan, cost, usage
 
 
@@ -263,12 +268,16 @@ async def prepare(s, question, history, sources, steps, screenings):
     yield steps.start("read", "Reading the question")
     plan, cost, usage = await read(s, question, history)
     needs, parts = plan["needs"], []
-    yield steps.done(company=plan["company"], needs=needs, model=config.MODEL, cost_usd=round(cost, 6), **usage)
-    known, wanted, found = s, plan["company"], ()
-    if wanted and not (s and names.plain(wanted) == names.plain(s.name)):
+    yield steps.done(company=", ".join(plan["companies"]), needs=needs, model=config.FAST_MODEL, cost_usd=round(cost, 6), **usage)
+    known, on_screen = [], s
+    for wanted in plan["companies"]:
+        if on_screen and names.plain(wanted) == names.plain(on_screen.name):
+            known.append((on_screen, ()))
+            continue
         yield steps.start("match", f"Looking for {wanted}")
         found = await search.companies(wanted, 5)
-        chosen = await screen.screen(found[0]["id"]) if found and found[0]["match"] > 0.7 else None
+        best = next((f for f in found if f["known"] and f"{names.plain(f['name'])} ".startswith(f"{names.plain(wanted)} ")), None) if "business" in needs else None  # "Trafigura" is the group
+        chosen = await screen.screen((best or found[0])["id"]) if found and found[0]["match"] > 0.7 else None
         yield steps.done(**found_step(wanted, found, chosen and chosen.id))
         if chosen:
             if not s:
@@ -276,33 +285,41 @@ async def prepare(s, question, history, sources, steps, screenings):
                 yield "company", s.id
             if chosen.id not in [x.id for x in screenings]:
                 screenings.append(chosen)
+            known.append((chosen, found))
         else:
             parts.append(f"No company called {wanted} is in the data." + (f" Similar names: {', '.join(f['label'] for f in found)}." if found else ""))
-        known = chosen or s
+    if not known and s:
+        known = [(s, ())]
     if known and needs:
         yield steps.start("owners", "Following the owners")
-        yield steps.done(**screen.owners_step(known))
+        yield steps.done(**screen.owners_step(known[0][0]))
         yield steps.start("facts", "Collecting what is known")
-        text, documents = await about(sources, known, found)
-        parts.append(text)
-        if s and s is not known:
+        documents = []
+        for company, found in known:
+            text, more = await about(sources, company, found)
+            parts.append(text)
+            documents += more
+        if s not in [k for k, _ in known]:
             parts.append(sources.screening(s))
         if "business" in needs and "owners" in needs:  # "and what else do they own?"
-            above = [(r["owner"], known.label(r["owner"])) for r in known.links if r["step"] == 1 and not r["owner"].startswith("private-")][:3]
+            main = known[0][0]
+            above = [(r["owner"], main.label(r["owner"])) for r in main.links if r["step"] == 1 and not r["owner"].startswith("private-")][:3]
             parts.append(await profile.tell(sources, above))
         yield steps.done(documents=[{"title": x["title"], "publisher": x["detail"].split(",")[0], "date": ""} for x in sources.items if x["kind"] == "web" or x["key"].startswith("h:")] + [{"title": d["title"], "publisher": d["publisher"], "date": d["date"]} for d in documents])
+    known = known[0][0] if known else None
     if "sanctions" in needs:
         if known:
             yield steps.start("shares", "Adding up the shares")
             yield steps.done(**screen.shares_step(known))
-        more, text = await rules(sources, steps, plan["rule_query"] or question, known)
+        more, text, price = await rules(sources, steps, plan["rule_query"] or question, known, question)
+        cost += price
         for step in more:
             yield step
         parts.append(text)
     yield "ready", ("\n\n".join(p for p in parts if p) or "No sources were needed for this question.", s, cost)
 
 
-async def run(s, question=None, history=(), model=None, effort="low"):
+async def run(s, question=None, history=(), model=None, effort=None):
     """Yield ("step", {...}) around each step and finally ("reply", {...}). reply["cost_usd"] is always set.
 
     Without a question: the findings for company s. With a question s can be empty, then the question names the company.
@@ -335,15 +352,15 @@ async def run(s, question=None, history=(), model=None, effort="low"):
     last = GIVE_ANSWER if question else GIVE_FINDINGS
     tools = [SEARCH, LOOK_UP, last]
 
-    reply, checks = None, 0
+    reply, checks, model = None, 0, model or (config.MODEL if question else config.STRONG_MODEL)
     try:
         for n in range(ROUNDS):
             yield steps.start("ai", "Asking the AI")
             usage = {}
-            message, price = await ai.chat(messages, tools if n < ROUNDS - 1 else [last], model, effort, usage)
+            message, price = await ai.chat(messages, tools if n < ROUNDS - 1 else [last], model, effort or config.EFFORT, usage)
             cost += price
             calls = message.get("tool_calls") or []
-            yield steps.done(model=model or config.MODEL, cost_usd=round(price, 6), chose=[intent(c) for c in calls], why=[w for c in calls if (w := reason(c))], **usage)
+            yield steps.done(model=model, cost_usd=round(price, 6), chose=[intent(c) for c in calls], why=[w for c in calls if (w := reason(c))], **usage)
             messages.append({k: v for k, v in message.items() if k in ("role", "content", "tool_calls", "reasoning_details") and v})
             if not calls:
                 messages.append({"role": "user", "content": f"Use {last['function']['name']} for the final answer."})
@@ -357,7 +374,12 @@ async def run(s, question=None, history=(), model=None, effort="low"):
                         kind = args["kind"] if args["kind"] in search.KINDS else "rules"
                         yield steps.start("search", "Searching again")
                         only = None if kind == "rules" else [i for x in screenings for i in x.entities]
-                        result = sources.passages(await search.passages(wanted, 5, kind, only, trace=trace))
+                        if kind == "rules" and question:
+                            hits, price = await search.rules(question, wanted, trace=trace)
+                            cost += price
+                        else:
+                            hits = await search.passages(wanted, 5, kind, only, trace=trace)
+                        result = sources.passages(hits)
                         yield steps.done(**trace)
                     elif name == "look_up_company":
                         wanted = str(args["name"])[:120]

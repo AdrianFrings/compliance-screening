@@ -20,7 +20,10 @@ OWNER_DSN = os.environ.get("OWNER_DSN", "postgresql://postgres:dev@127.0.0.1:544
 APP_DSN = os.environ.get("APP_DSN", "postgresql://screening_app:dev@127.0.0.1:5440/screening")
 APP_DB_PASSWORD = os.environ.get("APP_DB_PASSWORD", "dev")
 
-MODEL = os.environ.get("MODEL", "openai/gpt-6.1-terra")
+MODEL = os.environ.get("MODEL", "openai/gpt-6-luna")  # answers questions
+STRONG_MODEL = os.environ.get("STRONG_MODEL", "openai/gpt-6.1-terra")  # writes the findings of a case
+EFFORT = os.environ.get("EFFORT", "low")  # how long the model thinks
+FAST_MODEL = os.environ.get("FAST_MODEL", "openai/gpt-6-luna")  # picks passages, reads questions
 EMBED_MODEL = os.environ.get("EMBED_MODEL", "intfloat/multilingual-e5-large")
 
 TRUST_PROXY = os.environ.get("TRUST_PROXY", "0") == "1"

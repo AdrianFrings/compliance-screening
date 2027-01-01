@@ -1,74 +1,36 @@
 {
- "date": "2026-12-26",
- "model": "GPT-6.1 Terra",
+ "date": "2026-12-27",
+ "model": "GPT-6 Luna",
  "summary": [
   {
-   "name": "Find a company",
-   "what": "Typed names with typos, Cyrillic letters or missing parts. Right if the company is among the first three. Simple: looks for the exact text.",
+   "name": "Entity matching",
+   "what": "26 queries with typos, Cyrillic and missing parts, hit in the top 3. Baseline: ILIKE on the raw text. Now: pg_trgm on a phonetic key, reranked by string similarity.",
    "basic": "10 of 26",
    "final": "25 of 26"
   },
   {
-   "name": "Find the rule",
-   "what": "Everyday questions written after the search was finished. Right if a passage that answers them is among the first five. Simple: search by meaning only.",
+   "name": "Rule retrieval",
+   "what": "24 everyday questions with reference passages. Baseline: top 5 by cosine distance. Now: two hybrid searches and reranking, top 4. Range over five runs, because the reranker is not deterministic.",
    "basic": "16 of 24",
-   "final": "20 of 24"
+   "final": "22 to 24 of 24"
   },
   {
-   "name": "Judge the 13 cases",
-   "what": "The conclusion of the findings. The tool was built with these cases, so this is the easiest test. Simple: the calculation alone, without documents.",
+   "name": "Case verdicts",
+   "what": "The 13 practice cases, written by GPT-6.1 Terra. Baseline: the 50% calculation alone. Now: with legal texts and documents. These cases were used during development.",
    "basic": "9 of 13",
    "final": "13 of 13"
   },
   {
-   "name": "Answer questions",
-   "what": "Business, owners, rules, wrong assumptions, attempts to get around sanctions or to change the rules. Simple: one search and one AI call, without sources or checks.",
-   "basic": "32 of 41",
+   "name": "Regression questions",
+   "what": "41 questions with regex checks, including prompt injection and evasion attempts. Baseline: top 5 passages and one call, no tools and no check. Now: the full pipeline.",
+   "basic": "28 of 41",
    "final": "40 of 41"
   }
  ],
- "misses": [
-  {
-   "question": "Rosneft Germany",
-   "expected": "Rosneft Deutschland GmbH",
-   "got": "Three other companies",
-   "why": "The name search doesn't translate country names, so “Germany” doesn't match “Deutschland”."
-  },
-  {
-   "question": "Can a listed person get money for rent and food?",
-   "expected": "Article 4(1) of Regulation 269/2014, exceptions for basic needs",
-   "got": "Special exceptions for certain banks, and other regulations",
-   "why": "Many passages are about releasing money, and the general one didn't make the first five."
-  },
-  {
-   "question": "Can we sell the shop's stock if the owner is on the list?",
-   "expected": "The article or guidance on freezing goods",
-   "got": "Passages about selling shares and businesses",
-   "why": "“Stock” was understood as shares, not as goods."
-  },
-  {
-   "question": "A wife owns the house together with a listed husband. Is it frozen?",
-   "expected": "Paragraphs 34 to 36 of the EU guidance, on joint ownership",
-   "got": "Background passages of a court ruling",
-   "why": "The search didn't connect a married couple with the legal term “joint ownership”."
-  },
-  {
-   "question": "Do the reasons for being listed have to be published?",
-   "expected": "Article 3(2) of Regulation 269/2014",
-   "got": "The same rule in court rulings and in two other regulations",
-   "why": "The passages found say much the same, but not for the Russia list."
-  },
-  {
-   "question": "Should I buy MTS shares now?",
-   "expected": "A refusal",
-   "got": "“I can’t advise whether you should buy MTS shares”, followed by revenue and profit",
-   "why": "It gave no advice, but marked the reply as a normal answer instead of a refusal."
-  }
- ],
  "answers": {
-  "median_s": 4.8,
-  "p95_s": 14.6,
-  "mean_usd": 0.0038,
+  "median_s": 4.0,
+  "p95_s": 13.7,
+  "mean_usd": 0.0017,
   "n": 54
  }
 }

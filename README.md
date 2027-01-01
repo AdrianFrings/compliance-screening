@@ -7,28 +7,57 @@ Ask about a company: what it does, who owns it, and whether EU sanctions reach i
 Demo, not legal advice. The app runs locally and is not online yet.
 
 ## What it does
-1. **Read the question:** a short AI call names the company and what is needed (owners, business facts, rules).
+1. **Read the question:** a short AI call names the companies and what is needed (owners, business facts, rules).
 2. **Match the name:** Cyrillic letters, legal forms, typos and look-alikes (Postgres with pg_trgm).
 3. **Follow the owners:** one recursive SQL query, up to six steps.
 4. **Collect the evidence:** revenue, staff, industry, holdings, public documents.
 5. **Add up the shares:** plain code, never the AI. Only if the question is about sanctions.
-6. **Find the rule:** search by meaning and keywords in EU regulations, guidance and court rulings. Also only for sanctions.
+6. **Find the rule:** two searches by meaning and keywords in EU regulations, guidance and court rulings. A small AI picks from the best 16 passages. Also only for sanctions.
 7. **Ask the AI:** it answers from these sources. It can search again or look up another company.
 8. **Check every claim:** code checks sources, numbers and names. Failed drafts go back to the AI.
 
 There are also 13 practice cases: the visitor decides first whether a company's funds are frozen, then compares.
 
 ## Test results
-| Part | Simple version | Final version |
+40 held-out questions, two runs per version. Before: baseline pipeline with GPT-6.1 Terra. Now: current pipeline with GPT-6 Luna. Paired sign test on accuracy: 6 questions better, 5 worse, p = 1.00.
+
+| | Before | Now |
 |---|---|---|
-| Find a company | 10 of 26 | **25 of 26** |
-| Find the rule | 16 of 24 | **20 of 24** |
-| Judge the 13 cases | 9 of 13 | **13 of 13** |
-| Answer questions | 32 of 41 | **40 of 41** |
+| Accuracy | 88% | **89%** |
+| Cost per 1,000 answers | $4.53 | **$0.49** |
+| Latency p50 / p95 | 5.2 / 17.3 s | **3.3 / 9.1 s** |
 
-The simple version is the obvious first attempt at each part. The mistakes of the final version are listed in the app under "How it works". The 13 cases were used while building, the questions for the rule search were written after it was finished.
+Pipeline changes on 80 development questions, two or three runs each:
 
-What the tests changed: the first keyword search made the rule search worse than searching by meaning alone. BM25 and AI-written everyday questions for each legal passage fixed that. The first run with business questions scored 37 of 41. It showed that the name check rejected correct German answers, because German capitalises every noun. That bug, one prompt line and two unfair scoring patterns were fixed before the final run.
+| Configuration | Accuracy | Retrieval hit rate | $ per 1,000 |
+|---|---|---|---|
+| Baseline, GPT-6.1 Terra: tool-calling loop, one rewritten query, hybrid search (e5-large + BM25, RRF k = 20), top 5 | 89% | 81% | 4.27 |
+| Baseline, GPT-6 Luna: only the model changed | 75% | 67% | 0.34 |
+| + Query fusion and LLM reranking: question and legal query searched separately, top 16 reranked, up to 4 kept | 76% | 88% | 0.47 |
+| + Multi-entity query planning: up to three companies, references resolved from the last two turns | 85% | 90% | 0.45 |
+| + Answer prompt: every link with its share, the supported conclusion, `not_found` only if no source answers any part | 91% | 97% | 0.45 |
+| + Entity ranking and name check | 91% | 92% | 0.43 |
+
+Luna from baseline to last row: 28 questions better, 3 worse, p < 0.001. No single pipeline change is significant on its own.
+
+Rejected: embedding timeout of 2.5 s (86%), reasoning effort medium (91%, $0.71), cascade to Terra after `not_found` or a failed check (91%, $0.62).
+
+Limits:
+- Claude Haiku 5.5 grades with a reference answer. A second reading by Claude Opus agreed on 25 of 30 answers; the five others were rejected by the grader.
+- The unchanged Luna baseline ranged from 66% to 80% over three runs.
+- Development and held-out questions have the same author.
+- The held-out questions ran twice on the new pipeline: 90% first, then 89% after one instruction was added because a German question had been answered in English. The table shows the second run.
+
+Component tests:
+
+| Component | Baseline | Now |
+|---|---|---|
+| Entity matching | 10 of 26 | **25 of 26** |
+| Rule retrieval, five runs | 16 of 24 | **22 to 24 of 24** |
+| Case verdicts | 9 of 13 | **13 of 13** |
+| Regression questions | 28 of 41 | **40 of 41** |
+
+The 13 cases and the rule questions were also used during development.
 
 ## Run it
 ```sh
@@ -47,7 +76,9 @@ uv run uvicorn server.main:app --port 8091
 Tests:
 ```sh
 uv run pytest
-uv run python -m evals.run --save                             # live AI, about $0.30
+uv run python -m evals.run --save                             # live AI, about $0.10
+uv run python -m evals.climb run NAME                         # 80 practice questions, about $0.05
+uv run python -m evals.climb compare OLD NEW                  # question by question
 uv run python -m evals.cases --save                           # records the findings of the 13 cases
 uv run python checks/recount.py path/to/entities.ftm.json     # second calculation from the raw file
 ```

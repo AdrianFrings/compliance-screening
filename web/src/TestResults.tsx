@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getResults, HttpError } from './api'
 import type { Results } from './types'
+import { Improvement } from './Improvement'
 import { formatDate } from './util'
 
 export function TestResults() {
@@ -25,20 +26,13 @@ export function TestResults() {
 function View({ r }: { r: Results }) {
   return (
     <>
-      <p>Tested on {formatDate(r.date)} with the model {r.model}. “Simple” is a first basic version of each part. “Final” is the version on this page.</p>
+      <Improvement r={r.improvement} />
+      <h3>Component tests</h3>
       <table>
-        <caption>What was tested</caption>
-        <thead><tr><th scope="col">Part</th><th scope="col" className="num">Simple</th><th scope="col" className="num">Final</th></tr></thead>
+        <thead><tr><th scope="col">Component</th><th scope="col" className="num">Baseline</th><th scope="col" className="num">Now</th></tr></thead>
         <tbody>{r.summary.map((s) => <tr key={s.name}><th scope="row">{s.name}<span>{s.what}</span></th><td className="num">{s.basic}</td><td className="num"><b>{s.final}</b></td></tr>)}</tbody>
       </table>
-      <h3>Time and cost</h3>
-      <p>Half of the {r.answers.n} AI answers took less than {r.answers.median_s} seconds, and 95% took less than {r.answers.p95_s} seconds. An answer costs ${r.answers.mean_usd.toFixed(4)} on average.</p>
-      <h3>What the final version got wrong</h3>
-      {r.misses.length === 0 ? <p>Nothing in this run.</p> : (
-        <ul className="misses">{r.misses.map((m, i) => (
-          <li key={i}><b>{m.question}</b><dl><dt>Expected</dt><dd>{m.expected}</dd><dt>Got</dt><dd>{m.got}</dd><dt>Why</dt><dd>{m.why}</dd></dl></li>
-        ))}</ul>
-      )}
+      <p className="as">Last run on {formatDate(r.date)}.</p>
     </>
   )
 }
