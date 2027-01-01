@@ -118,6 +118,7 @@
     AET belongs to RN Refining & Marketing for two thirds (66.7%) and to Eni for one third. RN Refining & Marketing is a German subsidiary of Rosneft.
     Together, Rosneft's two German companies stand behind 54.17% of PCK (37.5% directly plus two thirds of AET's 25%).
     The ownership data names the German state as owner of RN Refining & Marketing. That is a mistake: the state is only the trustee.
+  link: {owner: NK-cCNhd3BeFQUa6Fy8QqUiRT, asset: NK-Ne3GRJHuwSV6JDUaWr4PUf, text: trustee only}
 - id: pilsen-steel-sale
   about: [NK-9wqXxXSy4UGYREurBKewmF]
   title: Max Aicher takes over the bankrupt Pilsen Steel
@@ -135,6 +136,7 @@
   text: >
     The ownership data still shows VEB.RF as owner of 100% of Pilsen Steel s.r.o. since July 2015. It doesn't mention the bankruptcy or the sale of the steelworks.
     We found no source saying who owns the old company Pilsen Steel s.r.o. today. A current extract from the Czech company register would settle it.
+  link: {owner: NK-b3fcbf4CHMfChZi52uVcjS, asset: NK-9wqXxXSy4UGYREurBKewmF, text: "2015, may be outdated"}
 - id: zf-owners
   about: [NK-8LhJSkZv4zgjehBUuTfGWD]
   title: Shareholders of ZF

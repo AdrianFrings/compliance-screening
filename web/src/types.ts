@@ -1,0 +1,53 @@
+export type Verdict = 'blocked' | 'look_closer' | 'no_match'
+export type Page = 'home' | 'company' | 'results' | 'about'
+
+export interface Case { n: number; id: string; name: string; label: string; country: string }
+export interface World {
+  date: string; live: boolean; cases: Case[]
+  counts: { companies: number; links: number; listed: number; documents: number; passages: number }
+}
+export interface Hit { id: string; label: string; name: string; countries: string[]; person: boolean; exact: boolean; has_owners: boolean }
+
+export interface GraphNode {
+  id: string; level: number; label: string; name: string; kind: 'company' | 'person' | 'unknown'; countries: string[]
+  listed: boolean; counts: boolean; since: string | null; others: number; sample: string[]
+}
+export interface GraphLink {
+  owner: string; asset: string; share: string | null; at_least: boolean; since: string | null; counts: boolean
+  note: { text: string; source: string } | null
+}
+export interface Graph { nodes: GraphNode[]; links: GraphLink[]; hidden: number }
+export interface Company { id: string; label: string; written: string; countries: string[]; graph: Graph; steps: Step[] }
+
+export interface Source { n: number; document: string | null; title: string; place: string; detail: string; kind: string; url: string | null; quote: string }
+interface Reply { sources: Source[]; seconds: number; cost_usd: number; recorded?: boolean }
+export type Answer = Reply & (
+  | { outcome: 'findings'; verdict: Verdict; headline: string; points: string[]; next_step: string; text?: undefined }
+  | { outcome: 'answer' | 'not_found' | 'refuse' | 'error' | 'unconfirmed' | 'limit'; text: string; verdict?: undefined }
+)
+
+interface Data {
+  match: { query: string; plain?: string; spellings?: number; hits: { name: string; country: string | null; match?: number; listed?: boolean; chosen?: boolean }[] }
+  owners: { links: number; owners: number; levels: number; listed: string[] }
+  shares: { status: string; share: string; limit: string; text: string; parts: { name: string; share: string | null; listed: boolean }[] }
+  facts: { documents: { title: string; publisher: string; date: string }[] }
+  search: { query: string; meaning: boolean; candidates: number; hits: { title: string; heading: string; by_meaning: number | null; by_words: number | null }[] }
+  ai: { model: string; cost_usd: number; read?: number; written?: number; chose: string[] }
+  check: { passed: boolean; cited: number; problems: string[]; numbers: { value: string; sources: string[] }[] }
+}
+export type StepKind = keyof Data
+export type Step = { [K in StepKind]: { n: number; kind: K; text: string; ms?: number } & ({ done: false } | { done: true; data: Data[K] & { failed?: boolean } }) }[StepKind]
+
+/** The findings (question is empty) or one question about a company. */
+export interface Turn { id: number; question: string; steps: Step[]; state: 'pending' | 'done' | 'stopped' | 'failed'; answer?: Answer; error?: string }
+
+export interface Doc {
+  id: string; title: string; kind: string; publisher: string; date: string; version: string | null; url: string | null
+  parts: { id: number; place: string; body: string }[]
+}
+export interface Results {
+  date: string; model: string
+  summary: { name: string; what: string; basic: string; final: string }[]
+  misses: { question: string; expected: string; got: string; why: string }[]
+  answers: { median_s: number; p95_s: number; mean_usd: number; n: number }
+}

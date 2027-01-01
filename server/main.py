@@ -74,7 +74,7 @@ async def company(id: Annotated[str, StringConstraints(max_length=200)]):
     spellings = [r["name"] for r in await search.rows("SELECT DISTINCT name FROM alias WHERE entity = %s ORDER BY name", (id,))]
     alike = [c for c in await search.companies(s.name, 8) if c["id"] != id and names.plain(c["label"]) and c["match"] > 0.75]
     return {"id": id, "label": s.name, "written": written, "countries": (s.entities[id]["countries"] or "").split(",") if s.entities[id]["countries"] else [],
-            "graph": screen.graph(s), "steps": [
+            "graph": await screen.graph(s), "steps": [
                 {"n": 1, "kind": "match", "text": "Matching the name", "done": True, "data": {
                     "query": written, "plain": names.plain(written), "spellings": len(spellings), "hits": [{"name": s.name, "country": s.entities[id]["countries"], "chosen": True},
                     *({"name": c["label"], "country": c["countries"], "match": c["match"], "listed": c["frozen"]} for c in alike[:4])]}},

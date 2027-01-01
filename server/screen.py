@@ -13,7 +13,8 @@ CASES = yaml.safe_load((ROOT / "cases/cases.yaml").read_text())
 CASE_OF = {c["id"]: c for c in CASES}
 NOTES = yaml.safe_load((ROOT / "cases/notes.yaml").read_text())
 ON_LINK = {(n["link"]["owner"], n["link"]["asset"]): {"text": n["link"]["text"], "source": n["title"]} for n in NOTES if "link" in n}
-MAX_NODES = 11
+MAX_NODES = 12
+MAX_ROW = 5
 
 
 @dataclass
@@ -76,27 +77,32 @@ def pct(share):
 
 # ---------- for the page ----------
 
-def graph(s):
-    """The part of the network worth drawing: everything that counts, then the nearest and largest owners."""
-    keep, shown = {s.id}, []
-    important = lambda r: (r["owner"] not in s.path, r["step"], -(r["share"] or 0))
-    for must in (True, False):
-        grew = True
-        while grew:
-            grew = False
-            for r in sorted(s.links, key=important):
-                if r in shown or r["asset"] not in keep or (r["owner"] in s.path) != must and r["step"] > 1:
-                    continue
-                if r["owner"] not in keep and len(keep) >= MAX_NODES:
-                    continue
-                keep.add(r["owner"])
-                shown.append(r)
-                grew = True
-    nodes = [{"id": i, "label": s.label(i), "name": s.entities[i]["name"], "kind": s.entities[i]["kind"], "countries": (s.entities[i]["countries"] or "").split(",") if s.entities[i]["countries"] else [],
-              "listed": s.entities[i]["frozen"], "counts": i in s.path, "since": next((x["since"] for x in s.entities[i].get("listings", []) if x["kind"] == "freeze"), None)} for i in keep]
+async def graph(s):
+    """The part of the network worth drawing: the path to listed owners first, then the largest owners, in tidy rows."""
+    level, shown, row = {s.id: 0}, [], {0: 1}
+    for r in sorted(s.links, key=lambda r: (r["owner"] not in s.path, r["step"], -(r["share"] or 0))):
+        if r["asset"] not in level:
+            continue
+        if r["owner"] not in level:
+            n = level[r["asset"]] + 1
+            if row.get(n, 0) >= MAX_ROW or len(level) >= MAX_NODES or (n > 2 and r["owner"] not in s.path and (r["owner"], r["asset"]) not in ON_LINK):
+                continue
+            level[r["owner"]], row[n] = n, row.get(n, 0) + 1
+        shown.append(r)
+    # The faded surroundings: what else these owners hold.
+    others = {r["owner"]: r for r in await search.rows(
+        """SELECT l.owner, count(*) AS total, (array_agg(e.label ORDER BY l.share DESC NULLS LAST, e.label))[1:6] AS names
+           FROM link l JOIN entity e ON e.id = l.asset WHERE l.owner = ANY(%s) AND NOT l.asset = ANY(%s) AND e.kind = 'company' GROUP BY l.owner""",
+        ([i for i in level if i != s.id and not i.startswith("private-")], list(level)))}
+    nodes = []
+    for i, n in level.items():
+        e = s.entities[i]
+        nodes.append({"id": i, "level": n, "label": e["label"], "name": e["name"], "kind": e["kind"], "countries": e["countries"].split(",") if e["countries"] else [],
+                      "listed": e["frozen"], "counts": i in s.path, "since": next((x["since"] for x in e.get("listings", []) if x["kind"] == "freeze"), None),
+                      "others": others[i]["total"] if i in others else 0, "sample": others[i]["names"] if i in others else []})
     links = [{"owner": r["owner"], "asset": r["asset"], "share": pct(r["share"]) if r["share"] else None, "at_least": bool(r["share"]) and not r["exact"], "since": r["since"],
-              "counts": r["owner"] in s.path, "note": ON_LINK.get((r["owner"], r["asset"]))} for r in shown]
-    return {"nodes": nodes, "links": links, "hidden": len({r["owner"] for r in s.links} - keep)}
+              "counts": r["owner"] in s.path and r["asset"] in s.path, "note": ON_LINK.get((r["owner"], r["asset"]))} for r in shown]
+    return {"nodes": nodes, "links": links, "hidden": len({r["owner"] for r in s.links} - level.keys())}
 
 
 def owners_step(s):
